@@ -79,8 +79,8 @@ export function buildShell({ spec, d, mats }: BuildContext): ShellParts {
 
   /*
    * Ceiling: a flat plane broken by shallow boxed-out bands, each recessed
-   * light sitting in the band's underside — the stepped ceiling the photos
-   * show, rather than a single decorative beam.
+   * light sitting in the band's underside — a stepped ceiling rather than a
+   * single decorative beam.
    */
   const ceiling = new THREE.Group();
   group.add(ceiling);

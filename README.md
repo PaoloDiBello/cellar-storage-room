@@ -122,7 +122,7 @@ model treats them as assumptions, not survey data.
 
 Other controls: **Dimensions**, **Contents** (crates, tubs, stool, bucket,
 carton and the ladder), **Cutaway**, **Ceiling**, **Save PNG**, **Reset view**,
-and a two-click **Reset to the sketch**.
+and a two-click **Reset to the defaults**.
 
 | Key | Action |
 | --- | --- |
@@ -218,6 +218,6 @@ scripts/screenshots.mjs regenerates docs/screenshots from the built file
 ## Scope
 
 This is a measuring tool, not a survey or an archviz render. The room defaults
-are assumptions, materials and contents are read at photo fidelity, and the
-verdict is only as good as the dimensions typed in. Use it to explore a layout,
+are assumptions, materials and contents are indicative, and the verdict is only
+as good as the dimensions typed in. Use it to explore a layout,
 then check the numbers on site.

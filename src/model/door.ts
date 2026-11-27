@@ -12,7 +12,7 @@ export function buildDoor({ d, mats }: BuildContext): THREE.Group {
   const group = new THREE.Group();
 
   /*
-   * The doorway in the photos has a wide architrave — a flat board standing
+   * The doorway has a wide architrave — a flat board standing
    * proud of the wall with a raised bead on its inner edge — over a reveal
    * lined through the wall thickness. There is no threshold: the studded
    * vinyl runs straight out of the room, which is why the floor extends under
@@ -73,7 +73,7 @@ export function buildDoor({ d, mats }: BuildContext): THREE.Group {
   leaf.position.set(-(doorW - 0.02) / 2, (doorH - 0.02) / 2, 0);
   hinge.add(leaf);
 
-  /* six raised panels per face — two columns of three — as the photos show */
+  /* six raised panels per face — two columns of three, a panelled leaf */
   const leafCentre = -(doorW - 0.02) / 2;
   const columnOffset = doorW * 0.22;
   for (const row of [

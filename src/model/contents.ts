@@ -211,7 +211,7 @@ export function buildContents({ spec, d, mats }: BuildContext): ContentsParts {
   shadowOn(toolbox);
 
   /* -- buckets and mop ------------------------------------------------ */
-  /* Open-topped builders' buckets: you see the inside, as in the photos. */
+  /* Open-topped builders' buckets: you see the inside. */
   const openBucket = (
     topR: number,
     bottomR: number,

@@ -57,7 +57,7 @@ const TOGGLES = [
   { id: 'tCeil', key: 'ceiling' },
 ] as const;
 
-const RESET_LABEL = 'Reset to the sketch';
+const RESET_LABEL = 'Reset to the defaults';
 const RESET_CONFIRM = 'Click again to reset';
 const RESET_WINDOW_MS = 4000;
 
@@ -67,8 +67,8 @@ function required<T extends Element>(root: ParentNode, selector: string): T {
   return element;
 }
 
-/** True when any measurement differs from the hand-drawn plan. */
-function differsFromSketch(spec: Spec): boolean {
+/** True when any measurement differs from the defaults. */
+function differsFromDefaults(spec: Spec): boolean {
   return (Object.keys(DEFAULT_SPEC) as (keyof Spec)[]).some(
     (key) => Math.abs(spec[key] - DEFAULT_SPEC[key]) > 1e-9,
   );
@@ -263,7 +263,7 @@ export function createPanel(root: HTMLElement, callbacks: PanelCallbacks): Panel
       lastSpec = specHtml;
     }
 
-    const diverged = differsFromSketch(spec);
+    const diverged = differsFromDefaults(spec);
     if (!diverged) disarm();
     resetAll.hidden = !diverged;
   }

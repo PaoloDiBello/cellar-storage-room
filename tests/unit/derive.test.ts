@@ -5,7 +5,7 @@ import { derive, sanitizeSpec } from '../../src/model/derive';
 describe('derive', () => {
   const d = derive(DEFAULT_SPEC);
 
-  it('keeps the 90 cm walkway from the sketch', () => {
+  it('keeps the 90 cm walkway from the defaults', () => {
     expect(d.walkway).toBeCloseTo(0.9, 6);
   });
 

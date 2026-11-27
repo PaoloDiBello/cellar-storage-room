@@ -99,7 +99,7 @@ export interface CeilingModel {
   /** How far each boxed-out band hangs below the main ceiling. */
   drop: number;
   bands: CeilingBand[];
-  /** Boxing running along the walls; its lower edge is the line the photos show. */
+  /** Boxing running along the walls; its lower edge is the step the design calls for. */
   soffit: CeilingSoffit;
 }
 

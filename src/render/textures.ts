@@ -73,7 +73,7 @@ function drawFloor(ctx: CanvasRenderingContext2D, w: number, h: number): void {
   }
 }
 
-/** White UK double socket faceplate, used as the photo's scale reference. */
+/** White UK double socket faceplate. */
 function drawSocket(ctx: CanvasRenderingContext2D, w: number, h: number): void {
   ctx.fillStyle = '#c6c2b9';
   ctx.fillRect(0, 0, w, h);

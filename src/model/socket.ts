@@ -3,9 +3,9 @@ import type { BuildContext } from './helpers';
 import { box, put } from './helpers';
 
 /**
- * The wall plates the photos show: a white UK double socket and, beside it, a
- * single white switch, both on the back wall at 1.18 m. The 146 × 86 mm
- * faceplate is also the photo's scale reference.
+ * The wall plates: a white UK double socket and, beside it, a single white
+ * switch, both on the back wall at 1.18 m. The 146 × 86 mm faceplate makes a
+ * useful scale reference for the room.
  */
 export function buildSocket({ spec, mats }: BuildContext): THREE.Group {
   const group = new THREE.Group();
