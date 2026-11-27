@@ -1,0 +1,41 @@
+name: CI
+
+# The published page is the repository root, so the steps that build it are the
+# steps that verify it: `build` writes `index.html`, then the artefact suite
+# opens that same file over `file://`.
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: build · check · e2e
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.12'
+          cache: npm
+
+      - run: npm ci
+
+      # tsc --noEmit → vite build → publish.mjs copies dist/index.html to the root.
+      - run: npm run build
+
+      # typecheck + eslint + 38 unit tests.
+      - run: npm run check
+
+      # playwright.config.ts uses the runner's preinstalled Google Chrome
+      # (`channel: 'chrome'`), so there is no browser download step.
+      - run: npm run test:e2e

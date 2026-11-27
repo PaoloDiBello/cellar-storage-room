@@ -33,6 +33,15 @@ Each item has an entry condition so it does not become decoration.
 Remaining polish: promote those captures to committed baselines once the layout
 is signed off.
 
+## Shipped after 2.0
+
+- **GitHub Pages hosting** — the single-file build in the repository root is
+  published at <https://paolodibello.github.io/cellar-storage-room/>; pushing a
+  rebuilt `index.html` is the deploy.
+- **MIT licence** — `LICENSE` at the root, so the model can be reused.
+- **Continuous integration** — `.github/workflows/ci.yml` runs `build`, `check`
+  and `test:e2e` on every push to `main`.
+
 ## P2 — the next level
 
 | Item                                             | Why                                         | Entry condition                                           |
@@ -44,8 +53,7 @@ is signed off.
 | glTF/GLB asset pipeline (Draco/meshopt, KTX2)    | Real furniture and scanned floor            | An actual asset to load; stays offline-inlined or sidecar |
 | CSG joinery (`three-bvh-csg`)                    | Realistic worktop cut-outs, notched shelves | Only where boxes cannot express the shape                 |
 | DXF/SVG plan import                              | Start from a real drawing                   | A drawing with a known scale                              |
-| WebXR / AR view                                  | Stand in the room with a phone              | HTTPS hosting; not compatible with `file://`              |
-| Static hosting + share links (Vercel)            | Show it without sending a file              | Public/private decision; analytics/privacy reviewed       |
+| WebXR / AR view                                  | Stand in the room with a phone              | Needs a headset test; Pages is already HTTPS              |
 
 ## Non-goals
 

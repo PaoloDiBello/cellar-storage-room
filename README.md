@@ -1,5 +1,7 @@
 # Parametric room study
 
+[![CI](https://github.com/PaoloDiBello/cellar-storage-room/actions/workflows/ci.yml/badge.svg)](https://github.com/PaoloDiBello/cellar-storage-room/actions/workflows/ci.yml)
+
 **A small storage room defined as data. Move a dimension and the geometry, the
 clearances and the verdict all rebuild from the same numbers — no drawing to
 redraw, no spreadsheet to keep in sync.**
@@ -209,6 +211,10 @@ scripts/screenshots.mjs regenerates docs/screenshots from the built file
 | `npm run screenshots` | refresh the images in this README |
 | `npm run format` | Prettier |
 
+CI runs `build`, `check` and `test:e2e` on every push to `main`
+(`.github/workflows/ci.yml`), so the file Pages serves is the file the artefact
+suite just opened.
+
 ## Documentation
 
 | Document | Contents |
@@ -218,6 +224,11 @@ scripts/screenshots.mjs regenerates docs/screenshots from the built file
 | [`docs/DECISIONS.md`](docs/DECISIONS.md) | ADRs: single file, WebGL2, state, textures, layout |
 | [`docs/STRATEGY.md`](docs/STRATEGY.md) | quality priorities and tool selection |
 | [`docs/ROADMAP.md`](docs/ROADMAP.md) | shipped work and sequenced next steps |
+
+## Licence
+
+MIT — see [`LICENSE`](LICENSE). Use it, change it, ship it; keep the copyright
+notice with it.
 
 ## Scope
 
