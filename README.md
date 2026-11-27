@@ -211,7 +211,7 @@ scripts/screenshots.mjs regenerates docs/screenshots from the built file
 | `npm run screenshots` | refresh the images in this README                        |
 | `npm run format`      | Prettier                                                 |
 
-CI runs `build`, `check` and `test:e2e` on every push to `main`
+CI runs `format:check`, `build`, `check` and `test:e2e` on every push to `main`
 (`.github/workflows/ci.yml`), so the file Pages serves is the file the artefact
 suite just opened.
 

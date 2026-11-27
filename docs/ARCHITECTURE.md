@@ -111,8 +111,8 @@ to the repository root, which is the double-click deliverable, and fails if the
 file still references an external script or stylesheet. The root file is
 generated — never edit it by hand.
 
-`.github/workflows/ci.yml` runs those same three commands on every push to
-`main`, in order, so a push is verified by the same artefact suite you run
+`.github/workflows/ci.yml` runs `format:check` and then those three commands on
+every push to `main`, in order, so a push is verified by the same gates you run
 locally and Pages publishes a file that has just been opened in a browser.
 
 ## 7. Testing strategy
