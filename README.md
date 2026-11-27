@@ -4,6 +4,10 @@
 clearances and the verdict all rebuild from the same numbers — no drawing to
 redraw, no spreadsheet to keep in sync.**
 
+**[Open the live model →](https://paolodibello.github.io/cellar-storage-room/)** — GitHub
+Pages serves the repository root, so pushing a rebuilt `index.html` is the
+deploy.
+
 ![3D view of the room](docs/screenshots/iso.jpg)
 
 Built with three.js, TypeScript (strict) and Vite, and shipped as one

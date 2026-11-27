@@ -22,9 +22,9 @@ test.describe('built file over file://', () => {
     await page.waitForFunction(() => Boolean(window.__cellar));
 
     await expect(page.locator('canvas#c')).toBeVisible();
-    await expect(page.locator('#spec')).toContainText('90 cm high');
+    await expect(page.locator('#summary')).toContainText('90 cm high');
     await expect(page.locator('#spec')).toContainText('hinged right');
-    await expect(page.locator('#warn')).not.toHaveClass(/show/);
+    await expect(page.locator('#verdict')).toHaveAttribute('data-state', 'ok');
 
     expect(errors).toEqual([]);
   });
@@ -58,7 +58,7 @@ test.describe('built file over file://', () => {
     expect(state?.spec.worktopDepth).toBeCloseTo(0.55, 6);
   });
 
-  test('clamps the walkway and warns', async ({ page }) => {
+  test('reports a narrow walkway as a check to watch', async ({ page }) => {
     await page.goto(pageUrl);
     await page.waitForFunction(() => Boolean(window.__cellar));
 
@@ -68,9 +68,11 @@ test.describe('built file over file://', () => {
       input.dispatchEvent(new Event('input', { bubbles: true }));
     });
 
-    const walkway = page.locator('#spec div').filter({ hasText: 'Clear walkway' });
+    const walkway = page.locator('#checks li[data-id="walkway"]');
     await expect(walkway).toContainText('60 cm');
-    await expect(page.locator('#warn')).toHaveClass(/show/);
+    await expect(walkway).toHaveAttribute('data-state', 'attention');
+    await expect(page.locator('#verdict')).toHaveAttribute('data-state', 'attention');
+    await expect(page.locator('#verdict')).toContainText('clear walkway');
   });
 
   test('writes per-view screenshots when VISUAL=1', async ({ page }) => {
