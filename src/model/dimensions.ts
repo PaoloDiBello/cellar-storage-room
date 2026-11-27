@@ -86,9 +86,10 @@ export function buildDimensions({ spec, d }: BuildContext): DimensionParts {
   dim([0, 0.012, -0.34], [W, 0.012, -0.34], `${W.toFixed(2)} m`, { planOnly: true });
   dim([-0.32, 0.012, 0], [-0.32, 0.012, L], `${L.toFixed(2)} m`, { planOnly: true });
 
+  /* The seat sits in the back return, so the note follows it there. */
   labels.push({
     text: 'space to sit',
-    position: [W - topD * 0.5, 0.44, 1.6],
+    position: [0.45, 0.44, L - topD / 2],
     className: 'note',
   });
   labels.push({

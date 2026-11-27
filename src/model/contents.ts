@@ -168,7 +168,7 @@ export function buildContents({ spec, d, mats }: BuildContext): ContentsParts {
     });
   }
 
-  /* 80-litre clear boxes under the worktop, clear of the seat */
+  /* 80-litre clear boxes under the worktop, one at each end */
   storageBox({
     w: 0.52,
     h: 0.4,
@@ -195,11 +195,8 @@ export function buildContents({ spec, d, mats }: BuildContext): ContentsParts {
     leg.rotation.x = -Math.sin(angle) * 0.09;
     stool.add(leg);
   }
-  stool.position.set(
-    W - 0.3,
-    0,
-    Math.max(d.worktop.startZ + 1.1, Math.min(L - depth - 0.5, (d.worktop.startZ + L - depth) / 2)),
-  );
+  /* the back return's knee space keeps the seat out of the bucket row */
+  stool.position.set(0.45, 0, L - depth / 2);
   shadowOn(stool);
   group.add(stool);
 
@@ -210,7 +207,7 @@ export function buildContents({ spec, d, mats }: BuildContext): ContentsParts {
   put(box(0.16, 0.022, 0.03, mats.steel), W - 0.3, height + 0.16, toolboxZ, group);
   shadowOn(toolbox);
 
-  /* -- buckets and mop ------------------------------------------------ */
+  /* -- buckets stowed under the worktop ------------------------------- */
   /* Open-topped builders' buckets: you see the inside. */
   const openBucket = (
     topR: number,
@@ -238,27 +235,52 @@ export function buildContents({ spec, d, mats }: BuildContext): ContentsParts {
 
     item.position.set(x, 0, z);
     shadowOn(item);
-    rightWallItems.add(item);
+    group.add(item);
   };
 
-  openBucket(0.155, 0.12, 0.3, mats.orange, 0.4, 1.05);
-  openBucket(0.15, 0.115, 0.28, mats.blue, 0.4, 1.4);
+  const buckets = [
+    { topR: 0.155, bottomR: 0.12, h: 0.3, mat: mats.orange },
+    { topR: 0.15, bottomR: 0.115, h: 0.28, mat: mats.blue },
+    { topR: 0.16, bottomR: 0.13, h: 0.3, mat: mats.green },
+  ];
 
-  /* pink mop bucket with its wringer, mop leaning in it */
-  const mopX = 0.68;
-  const mopZ = 1.22;
-  /* green bucket with the red spin-wringer basket the video shows */
-  openBucket(0.16, 0.13, 0.3, mats.green, mopX, mopZ);
-  put(box(0.2, 0.07, 0.12, mats.red), mopX, 0.33, mopZ - 0.08, rightWallItems);
+  /*
+   * The row fills the gap between the two 80-litre tubs: equal gaps, every
+   * bucket back against the wall, so the space under the top reads as storage
+   * instead of things parked in the walkway.
+   */
+  const bucketX = W - 0.18;
+  const benchFront = L - depth;
+  const secondTub = benchFront > d.worktop.startZ + 1.0;
+  const rowStart = d.worktop.startZ + 0.59;
+  const rowEnd = (secondTub ? benchFront - 0.51 : benchFront) - 0.08;
+  const rowWidth = buckets.reduce((sum, b) => sum + b.topR * 2, 0);
+  const gap = Math.max(0.02, (rowEnd - rowStart - rowWidth) / (buckets.length + 1));
 
+  let rowZ = rowStart;
+  for (const bucket of buckets) {
+    const width = bucket.topR * 2;
+    const centre = rowZ + gap + width / 2;
+    if (centre + width / 2 > rowEnd + 1e-6) break;
+    openBucket(bucket.topR, bucket.bottomR, bucket.h, bucket.mat, bucketX, centre);
+    /* red spin-wringer basket on the green bucket's rim */
+    if (bucket.mat === mats.green) {
+      put(box(0.2, 0.07, 0.12, mats.red), bucketX, bucket.h + 0.03, centre - 0.08, group);
+    }
+    rowZ = centre + width / 2;
+  }
+
+  /* mop leaning on the blank wall, between the ladder and the back run */
+  const mopX = 0.22;
+  const mopZ = 2.42;
   const mop = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 1.25, 10), mats.green);
-  mop.position.set(mopX + 0.05, 0.64, mopZ + 0.1);
-  mop.rotation.z = 0.13;
+  mop.position.set(mopX, 0.63, mopZ);
+  mop.rotation.z = 0.14;
   mop.castShadow = true;
   rightWallItems.add(mop);
 
   const mopHead = box(0.1, 0.06, 0.16, mats.trim);
-  put(mopHead, mopX + 0.12, 0.03, mopZ + 0.12, rightWallItems);
+  put(mopHead, mopX, 0.03, mopZ, rightWallItems);
 
   /* -- folding airer with washing, flat against the blank wall --------- */
   /*
