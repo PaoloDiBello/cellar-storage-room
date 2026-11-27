@@ -28,10 +28,10 @@ self-contained HTML file that opens offline by double-click.
 - **Four framed views** — dollhouse, plan, eye-level entrance and a wall
   elevation — plus PNG export, shareable URLs and keyboard control.
 
-| 3D | Plan |
-| --- | --- |
-| ![Dollhouse view](docs/screenshots/iso.jpg) | ![Plan view](docs/screenshots/plan.jpg) |
-| **Entrance** | **Left wall** |
+| 3D                                           | Plan                                              |
+| -------------------------------------------- | ------------------------------------------------- |
+| ![Dollhouse view](docs/screenshots/iso.jpg)  | ![Plan view](docs/screenshots/plan.jpg)           |
+| **Entrance**                                 | **Left wall**                                     |
 | ![Entrance view](docs/screenshots/entry.jpg) | ![Left wall elevation](docs/screenshots/left.jpg) |
 
 ## Quick start
@@ -80,13 +80,13 @@ A parametric model is only useful if it refuses the impossible. Input is
 sanitised before it reaches `derive()`, so a hand-edited link or a dragged
 slider cannot produce a plan that lies:
 
-| Invariant | Why |
-| --- | --- |
-| walkway ≥ 45 cm | a passage narrower than this is not a passage |
-| worktop run ≥ 80 cm | keeps the L usable |
-| door fits the entrance wall, hinge clear of the pier | the leaf has to open |
-| door top ≥ 12 cm below the ceiling | the head has to fit |
-| shelves below `H − 25 cm` are dropped | no boards drawn through a ceiling |
+| Invariant                                            | Why                                           |
+| ---------------------------------------------------- | --------------------------------------------- |
+| walkway ≥ 45 cm                                      | a passage narrower than this is not a passage |
+| worktop run ≥ 80 cm                                  | keeps the L usable                            |
+| door fits the entrance wall, hinge clear of the pier | the leaf has to open                          |
+| door top ≥ 12 cm below the ceiling                   | the head has to fit                           |
+| shelves below `H − 25 cm` are dropped                | no boards drawn through a ceiling             |
 
 Each clamp is reported where it happens — `300 → 260 cm · widest room in the
 study is 260 cm` — rather than silently changing the room. The rules live in
@@ -94,47 +94,47 @@ study is 260 cm` — rather than silently changing the room. The rules live in
 
 ## What the panel reports
 
-| Check | Default | Limit |
-| --- | --- | --- |
-| Clear walkway | 90 cm | ≥ 75 cm |
-| Door swing | 6 cm clear | no overlap with the worktop |
-| Knee space | 300 cm | ≥ 80 cm |
-| Shelf headroom | 42 cm | ≥ 30 cm |
-| Walkway at ladder | 60 cm | ≥ 60 cm |
+| Check             | Default    | Limit                       |
+| ----------------- | ---------- | --------------------------- |
+| Clear walkway     | 90 cm      | ≥ 75 cm                     |
+| Door swing        | 6 cm clear | no overlap with the worktop |
+| Knee space        | 300 cm     | ≥ 80 cm                     |
+| Shelf headroom    | 42 cm      | ≥ 30 cm                     |
+| Walkway at ladder | 60 cm      | ≥ 60 cm                     |
 
 ## Default layout
 
-| Item | Value |
-| --- | --- |
-| Room | 1.50 W × 3.30 L × 2.20 H m |
-| Worktop | 0.90 high × 0.60 deep, L-shaped along the left and back walls |
-| Worktop start | 0.30 m from the entrance wall |
-| Shelves | 2 open boards at 1.32 m and 1.68 m, 0.30 m deep |
-| Door | 0.78 × 2.02 m, hinged right, opening inward ~95° |
-| Clear walkway | 0.90 m |
-| Ladder | 2.00 m folded, leaning on the blank right wall, base 0.30 m out |
+| Item          | Value                                                           |
+| ------------- | --------------------------------------------------------------- |
+| Room          | 1.50 W × 3.30 L × 2.20 H m                                      |
+| Worktop       | 0.90 high × 0.60 deep, L-shaped along the left and back walls   |
+| Worktop start | 0.30 m from the entrance wall                                   |
+| Shelves       | 2 open boards at 1.32 m and 1.68 m, 0.30 m deep                 |
+| Door          | 0.78 × 2.02 m, hinged right, opening inward ~95°                |
+| Clear walkway | 0.90 m                                                          |
+| Ladder        | 2.00 m folded, leaning on the blank right wall, base 0.30 m out |
 
 Every one of these is a default you can correct in the panel or the URL; the
 model treats them as assumptions, not survey data.
 
 ## Using the view
 
-| Button | Shows |
-| --- | --- |
-| **3D** | Dollhouse view from the doorway: worktop left, back wall ahead, right wall ghosted |
-| **Plan** | Straight down — worktop band on the left, entrance at the bottom |
-| **Entrance** | Eye level in the doorway, where the ceiling and door read |
-| **Left wall** | Elevation of the worktop wall — top, shelves, knee space |
+| Button        | Shows                                                                              |
+| ------------- | ---------------------------------------------------------------------------------- |
+| **3D**        | Dollhouse view from the doorway: worktop left, back wall ahead, right wall ghosted |
+| **Plan**      | Straight down — worktop band on the left, entrance at the bottom                   |
+| **Entrance**  | Eye level in the doorway, where the ceiling and door read                          |
+| **Left wall** | Elevation of the worktop wall — top, shelves, knee space                           |
 
 Other controls: **Dimensions**, **Contents** (crates, tubs, stool, bucket,
 carton and the ladder), **Cutaway**, **Ceiling**, **Save PNG**, **Reset view**,
 and a two-click **Reset to the defaults**.
 
-| Key | Action |
-| --- | --- |
-| `1` `2` `3` `4` | 3D, Plan, Entrance, Left wall |
+| Key                   | Action                                 |
+| --------------------- | -------------------------------------- |
+| `1` `2` `3` `4`       | 3D, Plan, Entrance, Left wall          |
 | `D` / `I` / `C` / `E` | Dimensions, Contents, Cutaway, Ceiling |
-| `R` / `S` | Reset the camera / save a PNG |
+| `R` / `S`             | Reset the camera / save a PNG          |
 
 Drag to orbit, scroll to zoom, right-drag to pan. Shortcuts are ignored while a
 field or menu has focus, and `prefers-reduced-motion` turns camera moves into
@@ -150,11 +150,11 @@ index.html?view=plan
 index.html?view=left&w=160&l=340&th=95&td=55
 ```
 
-| Parameter | Meaning | Unit |
-| --- | --- | --- |
-| `view` | `iso`, `plan`, `entry`, `left` | — |
-| `w` / `l` / `h` | room width, length, height | cm |
-| `th` / `td` | worktop height, depth | cm |
+| Parameter       | Meaning                        | Unit |
+| --------------- | ------------------------------ | ---- |
+| `view`          | `iso`, `plan`, `entry`, `left` | —    |
+| `w` / `l` / `h` | room width, length, height     | cm   |
+| `th` / `td`     | worktop height, depth          | cm   |
 
 State is also kept in `localStorage` (`cellar-storage:v2`) and sanitised on load:
 the walkway can never fall below 45 cm, the door always fits, and the worktop
@@ -162,14 +162,14 @@ always keeps at least 80 cm of run.
 
 ## Stack
 
-| Layer | Choice | Why |
-| --- | --- | --- |
-| Rendering | three.js 0.187 / WebGL2 | smallest useful API; runs on integrated GPUs |
-| Language | TypeScript 6, strict | geometry is coordinate soup; the compiler reviews it |
-| Build | Vite 8 + `vite-plugin-singlefile` | dev server and HMR, one offline HTML out |
-| UI | plain DOM + a 40-line store | ten controls do not need a framework |
-| Tests | Vitest 5 + Playwright 1.65 | pure maths in Node, the built file in Chrome |
-| Lint | ESLint 10 (type-aware) + Prettier 3 | catches real three.js mistakes |
+| Layer     | Choice                              | Why                                                  |
+| --------- | ----------------------------------- | ---------------------------------------------------- |
+| Rendering | three.js 0.187 / WebGL2             | smallest useful API; runs on integrated GPUs         |
+| Language  | TypeScript 6, strict                | geometry is coordinate soup; the compiler reviews it |
+| Build     | Vite 8 + `vite-plugin-singlefile`   | dev server and HMR, one offline HTML out             |
+| UI        | plain DOM + a 40-line store         | ten controls do not need a framework                 |
+| Tests     | Vitest 5 + Playwright 1.65          | pure maths in Node, the built file in Chrome         |
+| Lint      | ESLint 10 (type-aware) + Prettier 3 | catches real three.js mistakes                       |
 
 The deliverable is generated: `vite build` emits `dist/index.html`,
 `scripts/publish.mjs` copies it to the repository root and refuses to ship a
@@ -202,14 +202,14 @@ scripts/screenshots.mjs regenerates docs/screenshots from the built file
 
 ## Commands
 
-| Command | What it does |
-| --- | --- |
-| `npm run dev` | Vite 8 dev server with HMR |
-| `npm run build` | `tsc --noEmit`, Vite, then publish the root `index.html` |
-| `npm run check` | typecheck + lint + unit tests |
-| `npm run test:e2e` | Playwright against the built file (run `build` first) |
-| `npm run screenshots` | refresh the images in this README |
-| `npm run format` | Prettier |
+| Command               | What it does                                             |
+| --------------------- | -------------------------------------------------------- |
+| `npm run dev`         | Vite 8 dev server with HMR                               |
+| `npm run build`       | `tsc --noEmit`, Vite, then publish the root `index.html` |
+| `npm run check`       | typecheck + lint + unit tests                            |
+| `npm run test:e2e`    | Playwright against the built file (run `build` first)    |
+| `npm run screenshots` | refresh the images in this README                        |
+| `npm run format`      | Prettier                                                 |
 
 CI runs `build`, `check` and `test:e2e` on every push to `main`
 (`.github/workflows/ci.yml`), so the file Pages serves is the file the artefact
@@ -217,13 +217,13 @@ suite just opened.
 
 ## Documentation
 
-| Document | Contents |
-| --- | --- |
-| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | module map, coordinate system, data flow, testing |
-| [`docs/MODEL.md`](docs/MODEL.md) | every dimension and how it is derived |
-| [`docs/DECISIONS.md`](docs/DECISIONS.md) | ADRs: single file, WebGL2, state, textures, layout |
-| [`docs/STRATEGY.md`](docs/STRATEGY.md) | quality priorities and tool selection |
-| [`docs/ROADMAP.md`](docs/ROADMAP.md) | shipped work and sequenced next steps |
+| Document                                       | Contents                                           |
+| ---------------------------------------------- | -------------------------------------------------- |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | module map, coordinate system, data flow, testing  |
+| [`docs/MODEL.md`](docs/MODEL.md)               | every dimension and how it is derived              |
+| [`docs/DECISIONS.md`](docs/DECISIONS.md)       | ADRs: single file, WebGL2, state, textures, layout |
+| [`docs/STRATEGY.md`](docs/STRATEGY.md)         | quality priorities and tool selection              |
+| [`docs/ROADMAP.md`](docs/ROADMAP.md)           | shipped work and sequenced next steps              |
 
 ## Licence
 

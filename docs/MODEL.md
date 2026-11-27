@@ -5,58 +5,58 @@ number a builder may use.
 
 ## 1. Layout the defaults describe
 
-| Item | Default | Notes |
-| --- | --- | --- |
-| Worktop height | 0.90 | editable |
-| Worktop depth | 0.60 | editable |
-| Worktop shape | **L** — left wall + back wall | fixed by the design |
-| Clear walkway | 0.90 | derived from width − worktop depth |
-| Shelves | 2 open boards above the worktop | heights filtered by ceiling |
-| Under the worktop | open knee space | no doors or drawers |
-| Right wall | blank | ghosted in the 3D view |
+| Item              | Default                         | Notes                              |
+| ----------------- | ------------------------------- | ---------------------------------- |
+| Worktop height    | 0.90                            | editable                           |
+| Worktop depth     | 0.60                            | editable                           |
+| Worktop shape     | **L** — left wall + back wall   | fixed by the design                |
+| Clear walkway     | 0.90                            | derived from width − worktop depth |
+| Shelves           | 2 open boards above the worktop | heights filtered by ceiling        |
+| Under the worktop | open knee space                 | no doors or drawers                |
+| Right wall        | blank                           | ghosted in the 3D view             |
 
 ## 2. Spec defaults
 
-| Field | Value | Notes |
-| --- | --- | --- |
-| Room width `W` | 1.50 | 0.60 worktop + 0.90 walkway |
-| Room length `L` | 3.30 | |
-| Room height `H` | 2.20 | |
-| Worktop start | 0.30 from the entrance wall | |
-| Shelf heights | 1.32 and 1.68 | dropped if above `H − 0.25` |
-| Shelf depth | 0.30 | cannot exceed the worktop depth |
-| Door leaf | 0.78 × 2.02 | must fit the entrance wall |
-| Wall thickness | 0.10 | construction constant, not in the panel |
-| Worktop thickness | 0.038 | nominal 40 mm oak block |
-| Socket | 146 × 86 faceplate, 1.18 up | UK double socket |
+| Field             | Value                       | Notes                                   |
+| ----------------- | --------------------------- | --------------------------------------- |
+| Room width `W`    | 1.50                        | 0.60 worktop + 0.90 walkway             |
+| Room length `L`   | 3.30                        |                                         |
+| Room height `H`   | 2.20                        |                                         |
+| Worktop start     | 0.30 from the entrance wall |                                         |
+| Shelf heights     | 1.32 and 1.68               | dropped if above `H − 0.25`             |
+| Shelf depth       | 0.30                        | cannot exceed the worktop depth         |
+| Door leaf         | 0.78 × 2.02                 | must fit the entrance wall              |
+| Wall thickness    | 0.10                        | construction constant, not in the panel |
+| Worktop thickness | 0.038                       | nominal 40 mm oak block                 |
+| Socket            | 146 × 86 faceplate, 1.18 up | UK double socket                        |
 
 ## 3. Derived values
 
-| Value | Formula | Default |
-| --- | --- | --- |
-| Walkway | `W − worktopDepth` | 0.90 |
-| Knee-space length | `L − worktopStart` | 3.00 |
-| Left worktop run | `z ∈ [worktopStart, L]` at `x ∈ [W − d, W]` | 0.60 × 3.00 |
-| Back worktop return | `x ∈ [0, W − d]` at `z ∈ [L − d, L]` | 0.90 × 0.60 |
-| Door hinge | `x = 0.06` (next to the blank wall) | — |
-| Door latch | `x = 0.06 + doorWidth` | 0.84 |
-| Pier to worktop wall | `W − latch` | 0.66 |
-| Door swing clearance | `W − worktopDepth − latch` | 0.06 |
-| Ladder clearance | `walkway − 0.30` | 0.60 |
+| Value                | Formula                                     | Default     |
+| -------------------- | ------------------------------------------- | ----------- |
+| Walkway              | `W − worktopDepth`                          | 0.90        |
+| Knee-space length    | `L − worktopStart`                          | 3.00        |
+| Left worktop run     | `z ∈ [worktopStart, L]` at `x ∈ [W − d, W]` | 0.60 × 3.00 |
+| Back worktop return  | `x ∈ [0, W − d]` at `z ∈ [L − d, L]`        | 0.90 × 0.60 |
+| Door hinge           | `x = 0.06` (next to the blank wall)         | —           |
+| Door latch           | `x = 0.06 + doorWidth`                      | 0.84        |
+| Pier to worktop wall | `W − latch`                                 | 0.66        |
+| Door swing clearance | `W − worktopDepth − latch`                  | 0.06        |
+| Ladder clearance     | `walkway − 0.30`                            | 0.60        |
 
 ## 4. Guard rails
 
 `sanitizeWithReport()` runs before `derive()` and records every value it had to
 change:
 
-| Rule | Consequence |
-| --- | --- |
-| walkway ≥ 0.45 | worktop depth is capped instead of narrowing the passage |
-| worktop run ≥ 0.80 | worktop start is capped |
-| door width ≤ `W − 0.30` | the opening keeps a pier to the worktop wall |
-| door height ≤ `H − 0.12` | the head clears the ceiling |
-| shelf depth ≤ worktop depth | a board cannot overhang the top |
-| shelf heights < `H − 0.25` | low rooms simply get fewer shelves |
+| Rule                        | Consequence                                              |
+| --------------------------- | -------------------------------------------------------- |
+| walkway ≥ 0.45              | worktop depth is capped instead of narrowing the passage |
+| worktop run ≥ 0.80          | worktop start is capped                                  |
+| door width ≤ `W − 0.30`     | the opening keeps a pier to the worktop wall             |
+| door height ≤ `H − 0.12`    | the head clears the ceiling                              |
+| shelf depth ≤ worktop depth | a board cannot overhang the top                          |
+| shelf heights < `H − 0.25`  | low rooms simply get fewer shelves                       |
 
 ## 5. Door
 
@@ -70,16 +70,16 @@ change:
 
 ## 6. Contents (indicative sizes)
 
-| Item | Size (m) |
-| --- | --- |
-| Really Useful–style boxes | 0.30 × 0.28 × 0.46 |
-| Clear stacking boxes | 0.60 × 0.40 × 0.35 |
-| Blue lidded tubs | 0.54 × 0.44 × 0.40 |
-| Stool | Ø 0.31 seat, 0.45 high |
-| Toolbox | 0.36 × 0.15 × 0.20 |
-| Builder's bucket | Ø 0.31, 0.30 high |
-| Carton | 0.45 × 0.35 × 0.33 |
-| Ladder (folded) | 2.00 long × 0.43 wide |
+| Item                      | Size (m)               |
+| ------------------------- | ---------------------- |
+| Really Useful–style boxes | 0.30 × 0.28 × 0.46     |
+| Clear stacking boxes      | 0.60 × 0.40 × 0.35     |
+| Blue lidded tubs          | 0.54 × 0.44 × 0.40     |
+| Stool                     | Ø 0.31 seat, 0.45 high |
+| Toolbox                   | 0.36 × 0.15 × 0.20     |
+| Builder's bucket          | Ø 0.31, 0.30 high      |
+| Carton                    | 0.45 × 0.35 × 0.33     |
+| Ladder (folded)           | 2.00 long × 0.43 wide  |
 
 Contents exist to make the clearances legible; they are sized to fit the
 default room and are not collision-checked.

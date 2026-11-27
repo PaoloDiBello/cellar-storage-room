@@ -30,6 +30,9 @@ jobs:
 
       - run: npm ci
 
+      # Cheapest gate, and the one most likely to drift: Markdown tables included.
+      - run: npm run format:check
+
       # tsc --noEmit → vite build → publish.mjs copies dist/index.html to the root.
       - run: npm run build
 
