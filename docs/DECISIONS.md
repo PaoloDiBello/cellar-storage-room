@@ -1,0 +1,173 @@
+# Decision log
+
+Short ADRs. Each records the context, the choice and what it costs. Newest last.
+
+---
+
+## ADR-001 — Deliver one self-contained HTML file
+
+**Context.** The room model must open by double-clicking `index.html`, on a
+machine with no server and possibly no network.
+
+**Decision.** Build with Vite and inline all JS/CSS through
+`vite-plugin-singlefile`. `npm run build` writes `dist/index.html` and copies it
+to the repo root.
+
+**Consequences.** No CDN, no dynamic `import()`, no external fonts or workers.
+The bundle grows by the size of three.js (~500 kB minified), which is acceptable
+for a local tool. Hash-based routing only (no History API over `file://`).
+
+---
+
+## ADR-002 — three.js on WebGL2, not WebGPU
+
+**Context.** three.js 0.187 ships a capable `WebGPURenderer`. The scene is small
+and must run everywhere, including `file://`.
+
+**Decision.** Use `WebGLRenderer` with WebGL2. Treat WebGPU as a future
+progressive enhancement, not the baseline.
+
+**Consequences.** Universal support and one renderer path. We give up compute
+shaders and some node-based effects for now. `PCFShadowMap` is the supported
+soft-shadow type in r187 (`PCFSoftShadowMap` is deprecated).
+
+---
+
+## ADR-003 — Vanilla TypeScript, no UI framework
+
+**Context.** The UI is a fixed panel: four view buttons, four toggles, five
+sliders, a spec table and two actions.
+
+**Decision.** Plain DOM plus a typed observable store. No React, Vue, Svelte,
+r3f or Threlte.
+
+**Consequences.** ~40 lines of state plumbing instead of a framework runtime.
+Slightly more manual DOM code in `panel.ts`; acceptable at this size.
+
+---
+
+## ADR-004 — Procedural geometry and seeded canvas textures
+
+**Context.** The model is boxes, cylinders and capsules. The floor and oak
+worktop are simple procedural patterns.
+
+**Decision.** Build geometry in code; draw textures on `<canvas>` with a seeded
+PRNG (`mulberry32`). No glTF, no image files, no texture downloads.
+
+**Consequences.** Tiny, offline, deterministic output. When real furniture or a
+scanned floor is needed, add a glTF pipeline (GLB + Draco/meshopt + KTX2) rather
+than switching the whole architecture.
+
+---
+
+## ADR-005 — Pure `derive(spec)` is the single source of truth
+
+**Context.** The old code mixed slider values, magic numbers and geometry in one
+file. Changing the worktop depth silently changed the walkway label.
+
+**Decision.** `Spec` holds user-editable dimensions. `derive(spec)` returns every
+derived number. Builders may not compute room dimensions themselves.
+
+**Consequences.** The numbers can be unit-tested without a browser, and the
+panel reads the same derived values as the geometry.
+
+---
+
+## ADR-006 — TypeScript 6.0, not 7.0
+
+**Context.** TypeScript 7.0 (native compiler) is the current `latest`, but
+`typescript-eslint` 8.74 declares `typescript >=4.8.4 <6.1.0`.
+
+**Decision.** Pin TypeScript 6.0.3. Use `tsc --noEmit` for checking; Vite strips
+types at build time.
+
+**Consequences.** Full type-aware linting today. Revisit the pin when
+typescript-eslint widens its peer range.
+
+---
+
+## ADR-007 — ESLint + Prettier over Biome
+
+**Context.** Biome is fast and handles lint + format in one tool. The codebase
+leans on three.js types, where `any` leaks are a real risk.
+
+**Decision.** ESLint 10 flat config with typescript-eslint's type-checked rules,
+plus Prettier and `eslint-config-prettier`.
+
+**Consequences.** Two tools and a slower lint run, in exchange for rules such as
+`no-floating-promises`, `no-unnecessary-condition` and `no-unsafe-*` that catch
+actual bugs.
+
+---
+
+## ADR-008 — Vitest for logic, Playwright for the artefact
+
+**Context.** Geometry maths and the built HTML fail in different ways.
+
+**Decision.** Vitest (node environment) tests pure modules. Playwright opens the
+**built** `index.html` over `file://` with the installed Chrome
+(`channel: 'chrome'`), so no browser download is required.
+
+**Consequences.** The e2e test covers exactly what the user double-clicks.
+Visual snapshots are opt-in (`VISUAL=1`) until the design settles.
+
+---
+
+## ADR-009 — Deterministic textures
+
+**Context.** `Math.random()` in the floor and oak textures made every load (and
+every screenshot) slightly different, which breaks visual comparison.
+
+**Decision.** Seed all procedural noise. The seed lives in the texture module and
+is part of the rendered identity.
+
+**Consequences.** Identical pixels for identical inputs; visual regression is
+possible later.
+
+---
+
+## ADR-010 — x = 0 is the blank wall, x = W is the worktop wall
+
+**Context.** The layout is drawn from the doorway, with the worktop on the left.
+three.js is right-handed with +x to the right of a +z-facing camera.
+
+**Decision.** Put the worktop at `x = W` and the blank wall at `x = 0`, and
+document that +x points to the viewer's left when looking in from the doorway.
+
+**Consequences.** The plan and the model agree visually. Every new builder must
+respect this convention; it is stated at the top of `derive.ts` and in
+[ARCHITECTURE.md](./ARCHITECTURE.md).
+
+---
+
+## ADR-011 — Keep the door inward, hinged on the right
+
+**Context.** The door leaf stands open inside the room against the blank right
+wall. Earlier iterations had it opening outward.
+
+**Decision.** Hinge at `x = 0.06` (next to the blank wall), swing inward ~95°, so
+the leaf parks along the right wall. One satin-chrome lever on the room-facing
+side at 1.02 m, three butt hinges.
+
+**Consequences.** The doorway view shows the worktop unobstructed; the leaf
+consumes part of the right-hand walkway, which the spec table reports.
+
+---
+
+## ADR-012 - State lives in the URL and localStorage, sanitised on load
+
+**Context.** The panel has five dimensions, four toggles and a view. Reloading
+lost everything, and there was no way to send a layout to
+someone. Over `file://` there is no server and some browsers forbid
+`history.replaceState`.
+
+**Decision.** Write the view and five dimensions to the query string
+(dimensions in centimetres) and to `localStorage` under
+`cellar-storage:v2`. URL values win over stored values. Both are wrapped in
+`try`/`catch`, and everything passes through `sanitizeSpec` / `sanitizeUi`
+before it reaches the store.
+
+**Consequences.** `index.html?view=plan&w=160&td=55` is a shareable layout on
+`http(s)` and still loads on `file://`. Where URL writing is blocked, the app
+keeps working and simply does not update the address bar. A corrupt payload
+cannot produce an impossible room.

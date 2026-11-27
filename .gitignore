@@ -1,0 +1,15 @@
+node_modules/
+dist/
+test-results/
+playwright-report/
+coverage/
+*.log
+.DS_Store
+Thumbs.db
+
+# Local reference material (photos, video, sketches) is not part of the model.
+reference/
+
+# Editor / agent metadata.
+.freebuff/
+.cloud-attachments/

@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#14171b" />
+    <meta
+      name="description"
+      content="Interactive 3D study of the cellar storage room: L-shaped worktop, shelves, inward-opening door and fitted contents."
+    />
+    <title>Cellar Storage — 3D Design Study</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div id="app"><canvas id="c" role="img" aria-label="3D model of the cellar storage room"></canvas></div>
+    <div id="labels" aria-hidden="true"></div>
+
+    <aside id="panel" aria-label="Model controls">
+      <div class="panel-head">
+        <div>
+          <p class="kicker">Cellar storage</p>
+          <h1>3D design study</h1>
+        </div>
+        <button
+          type="button"
+          id="panelToggle"
+          class="panel-toggle"
+          aria-expanded="true"
+          aria-controls="panelBody"
+          aria-label="Hide controls"
+          title="Hide controls"
+        ></button>
+      </div>
+
+      <div id="panelBody">
+        <p class="sub" id="summary">Room 150 × 330 × 220 cm · worktop 90 cm high, 60 cm deep</p>
+
+        <div class="views" role="group" aria-label="Camera view">
+          <button type="button" data-view="iso" class="on" aria-pressed="true">3D</button>
+          <button type="button" data-view="plan" aria-pressed="false">Plan</button>
+          <button type="button" data-view="entry" aria-pressed="false">Entrance</button>
+          <button type="button" data-view="left" aria-pressed="false">Left wall</button>
+        </div>
+
+        <p class="verdict" id="verdict" aria-live="polite"></p>
+        <ul class="checks" id="checks" aria-label="Clearances"></ul>
+
+        <div class="sec"><span>Room size</span><span>cm</span></div>
+        <div class="row">
+          <label for="nW">Width</label>
+          <input
+            id="sW"
+            type="range"
+            min="120"
+            max="260"
+            step="1"
+            value="150"
+            aria-label="Room width slider"
+          />
+          <input
+            id="nW"
+            class="num"
+            type="number"
+            min="120"
+            max="260"
+            step="1"
+            value="150"
+            inputmode="numeric"
+          />
+          <p class="adjust" data-adjust="width" hidden></p>
+        </div>
+        <div class="row">
+          <label for="nL">Length</label>
+          <input
+            id="sL"
+            type="range"
+            min="200"
+            max="500"
+            step="1"
+            value="330"
+            aria-label="Room length slider"
+          />
+          <input
+            id="nL"
+            class="num"
+            type="number"
+            min="200"
+            max="500"
+            step="1"
+            value="330"
+            inputmode="numeric"
+          />
+          <p class="adjust" data-adjust="length" hidden></p>
+        </div>
+        <div class="row">
+          <label for="nH">Height</label>
+          <input
+            id="sH"
+            type="range"
+            min="190"
+            max="270"
+            step="1"
+            value="220"
+            aria-label="Room height slider"
+          />
+          <input
+            id="nH"
+            class="num"
+            type="number"
+            min="190"
+            max="270"
+            step="1"
+            value="220"
+            inputmode="numeric"
+          />
+          <p class="adjust" data-adjust="height" hidden></p>
+        </div>
+
+        <div class="sec"><span>Worktop</span><span>cm</span></div>
+        <div class="row">
+          <label for="nTH">Height</label>
+          <input
+            id="sTH"
+            type="range"
+            min="72"
+            max="105"
+            step="1"
+            value="90"
+            aria-label="Worktop height slider"
+          />
+          <input
+            id="nTH"
+            class="num"
+            type="number"
+            min="72"
+            max="105"
+            step="1"
+            value="90"
+            inputmode="numeric"
+          />
+          <p class="adjust" data-adjust="worktopHeight" hidden></p>
+        </div>
+        <div class="row">
+          <label for="nTD">Depth</label>
+          <input
+            id="sTD"
+            type="range"
+            min="40"
+            max="75"
+            step="1"
+            value="60"
+            aria-label="Worktop depth slider"
+          />
+          <input
+            id="nTD"
+            class="num"
+            type="number"
+            min="40"
+            max="75"
+            step="1"
+            value="60"
+            inputmode="numeric"
+          />
+          <p class="adjust" data-adjust="worktopDepth" hidden></p>
+        </div>
+
+        <div class="sec"><span>View options</span></div>
+        <div class="toggles">
+          <label><input type="checkbox" id="tDims" checked /> Dimensions</label>
+          <label><input type="checkbox" id="tItems" checked /> Contents</label>
+          <label><input type="checkbox" id="tCut" checked /> Cutaway</label>
+          <label><input type="checkbox" id="tCeil" /> Ceiling</label>
+        </div>
+
+        <div class="sec"><span>Design</span></div>
+        <dl class="spec" id="spec"></dl>
+
+        <div class="foot">
+          <button type="button" id="resetAll" class="ghost" hidden>Reset to the sketch</button>
+          <button type="button" id="reset">Reset view</button>
+          <button type="button" id="save">Save PNG</button>
+        </div>
+      </div>
+    </aside>
+
+    <p id="hint">
+      Type a measurement in cm, or drag the slider<br />
+      Drag to orbit · scroll to zoom · 1–4 views · D I C E toggles · R reset · S save
+    </p>
+
+    <div id="fallback" role="alert" hidden>
+      <h2>3D view unavailable</h2>
+      <p id="fallback-text"></p>
+    </div>
+
+    <noscript>
+      <div id="fallback">
+        <h2>JavaScript is required</h2>
+        <p>This page renders the room model with WebGL, so it needs JavaScript enabled.</p>
+      </div>
+    </noscript>
+
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,326 @@
+import * as THREE from 'three';
+import type { BuildContext } from './helpers';
+import type { Materials } from '../render/materials';
+import { box, put, shadowOn } from './helpers';
+
+export interface ContentsParts {
+  group: THREE.Group;
+  /** Items that would occlude the left-wall elevation. */
+  rightWallItems: THREE.Group;
+}
+
+/** Lid colours the reference shelves show: mostly frosted, one dark grey. */
+const BOX_LID = 0x4a4f55;
+const FROST_LID = 0xe8e6e0;
+const WHITE_LID = 0xe6e4df;
+
+interface TubSize {
+  w: number;
+  h: number;
+  dep: number;
+}
+
+/** Everything a lidded storage tub needs; see `storageBox`. */
+interface TubOptions extends TubSize {
+  x: number;
+  z: number;
+  /** Height of the tub's base — tubs on shelves sit on the shelf, not the floor. */
+  base?: number;
+  /** Bundles that show through a clear tub. Omit for a solid tub. */
+  tones?: readonly number[];
+  lid: number;
+}
+
+/** The stuff visible through a clear tub, stacked as two opaque bundles. */
+function addBundles(
+  item: THREE.Group,
+  { w, h, dep }: TubSize,
+  tones: readonly number[],
+  mats: Materials,
+): void {
+  let y = 0.03;
+  tones.forEach((tone, index) => {
+    const bundleHeight = h * (index === 0 ? 0.4 : 0.26);
+    const bundle = box(w * 0.58, bundleHeight, dep * 0.5, mats.crate(tone));
+    bundle.position.set(index % 2 ? w * 0.09 : -w * 0.09, y + bundleHeight / 2, 0);
+    item.add(bundle);
+    y += bundleHeight + 0.02;
+  });
+}
+
+/** Lid, its moulded ribs, and the red sticker the dark one wears. */
+function addLid(
+  item: THREE.Group,
+  { w, h, dep }: TubSize,
+  lidColor: number,
+  mats: Materials,
+): void {
+  const lid = box(w + 0.014, 0.028, dep + 0.014, mats.crate(lidColor));
+  lid.position.y = h + 0.014;
+  item.add(lid);
+
+  const ribColor = new THREE.Color(lidColor).multiplyScalar(0.92).getHex();
+  for (let i = 0; i < 4; i++) {
+    const rib = box(w * 0.84, 0.005, 0.014, mats.crate(ribColor));
+    rib.position.set(0, h + 0.031, (i - 1.5) * dep * 0.2);
+    item.add(rib);
+  }
+
+  if (lidColor === BOX_LID) {
+    const sticker = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.035, 0.035, 0.002, 20),
+      mats.crate(0xb02a22),
+    );
+    sticker.position.set(w * 0.2, h + 0.029, 0);
+    item.add(sticker);
+  }
+}
+
+export function buildContents({ spec, d, mats }: BuildContext): ContentsParts {
+  const { width: W, length: L } = spec;
+  const height = d.worktop.height;
+  const depth = d.worktop.depth;
+  const group = new THREE.Group();
+  const rightWallItems = new THREE.Group();
+  group.add(rightWallItems);
+
+  /* -- clear storage boxes -------------------------------------------- */
+  /* A lidded tub: clear with contents showing, or solid white. */
+  const storageBox = (options: TubOptions): void => {
+    const { w, h, dep, x, z, base = 0, tones } = options;
+    const item = new THREE.Group();
+
+    const shell = box(w, h, dep, tones ? mats.clearBox : mats.tub);
+    shell.position.y = h / 2;
+    item.add(shell);
+
+    /* The reference tubs are read by their white rim as much as their sides. */
+    const rim = box(w + 0.01, 0.02, dep + 0.01, mats.tub);
+    rim.position.y = h - 0.01;
+    item.add(rim);
+
+    if (tones) addBundles(item, options, tones, mats);
+    addLid(item, options, options.lid, mats);
+
+    item.position.set(x, base, z);
+    item.traverse((child) => {
+      const mesh = child as THREE.Mesh;
+      if (mesh.isMesh && mesh !== shell) {
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+      }
+    });
+    group.add(item);
+  };
+
+  const { heights, z0: lz0, z1: lz1, thickness: shelfThickness } = d.shelves;
+  const shelfTop = (h: number): number => h + shelfThickness / 2;
+
+  const lower = heights[0];
+  if (lower !== undefined) {
+    const base = shelfTop(lower);
+    storageBox({
+      w: 0.3,
+      h: 0.3,
+      dep: 0.46,
+      x: W - 0.16,
+      z: Math.min(lz0 + 0.55, lz1 - 0.4),
+      base,
+      tones: [0x2f6fa8, 0xd8b24a],
+      lid: FROST_LID,
+    });
+    storageBox({
+      w: 0.3,
+      h: 0.28,
+      dep: 0.4,
+      x: W - 0.16,
+      z: Math.min(lz0 + 1.45, lz1 - 0.34),
+      base,
+      lid: WHITE_LID,
+    });
+    if (lz1 - lz0 > 2.2) {
+      storageBox({
+        w: 0.3,
+        h: 0.3,
+        dep: 0.44,
+        x: W - 0.16,
+        z: lz1 - 0.55,
+        base,
+        tones: [0x9a4a3f, 0x6f8f5a],
+        lid: BOX_LID,
+      });
+    }
+  }
+
+  const upper = heights[1];
+  if (upper !== undefined) {
+    const base = shelfTop(upper);
+    storageBox({ w: 0.28, h: 0.22, dep: 0.36, x: W - 0.15, z: lz0 + 0.9, base, lid: WHITE_LID });
+    storageBox({
+      w: 0.26,
+      h: 0.2,
+      dep: 0.32,
+      x: W - 0.15,
+      z: lz0 + 1.5,
+      base,
+      tones: [0x3f6b9a, 0x8a7a5f],
+      lid: FROST_LID,
+    });
+  }
+
+  /* 80-litre clear boxes under the worktop, clear of the seat */
+  storageBox({
+    w: 0.52,
+    h: 0.4,
+    dep: 0.42,
+    x: W - 0.28,
+    z: d.worktop.startZ + 0.3,
+    tones: [0x2f6fa8, 0xd8b24a],
+    lid: FROST_LID,
+  });
+  if (L - depth > d.worktop.startZ + 1.0) {
+    storageBox({ w: 0.52, h: 0.4, dep: 0.42, x: W - 0.28, z: L - depth - 0.3, lid: WHITE_LID });
+  }
+
+  /* stool in the knee space */
+  const stool = new THREE.Group();
+  const seat = new THREE.Mesh(new THREE.CylinderGeometry(0.155, 0.155, 0.032, 32), mats.wood);
+  seat.position.y = 0.45;
+  stool.add(seat);
+  for (let i = 0; i < 4; i++) {
+    const angle = (i / 4) * Math.PI * 2 + Math.PI / 4;
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.014, 0.45, 8), mats.dark);
+    leg.position.set(Math.cos(angle) * 0.11, 0.225, Math.sin(angle) * 0.11);
+    leg.rotation.z = Math.cos(angle) * 0.09;
+    leg.rotation.x = -Math.sin(angle) * 0.09;
+    stool.add(leg);
+  }
+  stool.position.set(
+    W - 0.3,
+    0,
+    Math.max(d.worktop.startZ + 1.1, Math.min(L - depth - 0.5, (d.worktop.startZ + L - depth) / 2)),
+  );
+  shadowOn(stool);
+  group.add(stool);
+
+  /* toolbox on the worktop */
+  const toolboxZ = Math.min(1.15, L - 0.9);
+  const toolbox = box(0.36, 0.15, 0.2, mats.dark);
+  put(toolbox, W - 0.3, height + 0.075, toolboxZ, group);
+  put(box(0.16, 0.022, 0.03, mats.steel), W - 0.3, height + 0.16, toolboxZ, group);
+  shadowOn(toolbox);
+
+  /* -- buckets and mop ------------------------------------------------ */
+  /* Open-topped builders' buckets: you see the inside, as in the photos. */
+  const openBucket = (
+    topR: number,
+    bottomR: number,
+    h: number,
+    mat: THREE.Material,
+    x: number,
+    z: number,
+  ): void => {
+    const item = new THREE.Group();
+
+    const wall = new THREE.Mesh(new THREE.CylinderGeometry(topR, bottomR, h, 28, 1, true), mat);
+    wall.position.y = h / 2;
+    item.add(wall);
+
+    const base = new THREE.Mesh(new THREE.CircleGeometry(bottomR, 28), mat);
+    base.rotation.x = -Math.PI / 2;
+    base.position.y = 0.006;
+    item.add(base);
+
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(topR, 0.008, 8, 28), mat);
+    rim.rotation.x = Math.PI / 2;
+    rim.position.y = h;
+    item.add(rim);
+
+    item.position.set(x, 0, z);
+    shadowOn(item);
+    rightWallItems.add(item);
+  };
+
+  openBucket(0.155, 0.12, 0.3, mats.orange, 0.4, 1.05);
+  openBucket(0.15, 0.115, 0.28, mats.blue, 0.4, 1.4);
+
+  /* pink mop bucket with its wringer, mop leaning in it */
+  const mopX = 0.68;
+  const mopZ = 1.22;
+  /* green bucket with the red spin-wringer basket the video shows */
+  openBucket(0.16, 0.13, 0.3, mats.green, mopX, mopZ);
+  put(box(0.2, 0.07, 0.12, mats.red), mopX, 0.33, mopZ - 0.08, rightWallItems);
+
+  const mop = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 1.25, 10), mats.green);
+  mop.position.set(mopX + 0.05, 0.64, mopZ + 0.1);
+  mop.rotation.z = 0.13;
+  mop.castShadow = true;
+  rightWallItems.add(mop);
+
+  const mopHead = box(0.1, 0.06, 0.16, mats.trim);
+  put(mopHead, mopX + 0.12, 0.03, mopZ + 0.12, rightWallItems);
+
+  /* -- folding airer with washing, flat against the blank wall --------- */
+  /*
+   * It stands in the run between the open door and the ladder, hugging the
+   * blank wall. Any further back and its legs pass through the worktop's
+   * return along the back wall, which reads as a black frame cutting the bench.
+   */
+  const airerZ = 1.34;
+  const airerHalf = 0.26;
+  const railX = 0.085;
+  const railHeight = 1.4;
+
+  if (airerZ + airerHalf < L - depth - 0.05) {
+    const footLow = 0.02;
+    const footHigh = 0.15;
+    const lean = Math.atan((railX - footLow) / railHeight);
+    const legLength = Math.hypot(railX - footLow, railHeight);
+
+    for (const side of [-1, 1]) {
+      const z = airerZ + side * airerHalf;
+      for (const foot of [
+        { x: footLow, angle: -lean },
+        { x: footHigh, angle: lean },
+      ]) {
+        const post = box(0.024, legLength, 0.024, mats.dark);
+        post.position.set((foot.x + railX) / 2, railHeight / 2, z);
+        post.rotation.z = foot.angle;
+        rightWallItems.add(post);
+      }
+    }
+
+    /* the reference airer is a black frame with brown wooden bars */
+    for (const y of [0.42, 0.78, railHeight]) {
+      const rail = box(0.022, 0.022, airerHalf * 2 + 0.04, mats.wood);
+      rail.position.set(railX, y, airerZ);
+      rightWallItems.add(rail);
+    }
+
+    /* brass ball finials on the ends of the top bar */
+    for (const side of [-1, 1]) {
+      const ball = new THREE.Mesh(new THREE.SphereGeometry(0.022, 16, 12), mats.brass);
+      ball.position.set(railX, railHeight, airerZ + side * (airerHalf + 0.02));
+      ball.castShadow = true;
+      rightWallItems.add(ball);
+    }
+
+    /*
+     * Two things hanging over the top rail. They sit in front of the rail
+     * face and between the legs, so no sheet shares a plane with the frame —
+     * coplanar thin boxes are what made the cloth flicker.
+     */
+    for (const piece of [
+      { z: airerZ - 0.13, w: 0.22, h: 0.55, mat: mats.cloth },
+      { z: airerZ + 0.12, w: 0.18, h: 0.42, mat: mats.trim },
+    ]) {
+      const sheet = box(0.016, piece.h, piece.w, piece.mat);
+      sheet.position.set(railX + 0.026, railHeight - piece.h / 2 - 0.02, piece.z);
+      rightWallItems.add(sheet);
+    }
+  }
+
+  shadowOn(rightWallItems);
+
+  return { group, rightWallItems };
+}

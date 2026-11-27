@@ -1,0 +1,134 @@
+# Architecture
+
+## 1. Shape of the app
+
+```
+Spec (metres)                     UI panel (DOM)
+     │                                   │
+     ▼                                   ▼
+ derive(spec)  ──►  Derived        store (typed, subscribable)
+     │                                   │
+     ▼                                   ▼
+ buildScene(derived)  ──►  parts   applyVisibility(parts, view)
+     │                                   │
+     ▼                                   ▼
+ three.js scene  ◄──  App  ──►  renderer / camera / controls
+```
+
+The app is a thin shell. Geometry is built from data, never from DOM state.
+The panel writes to the store; the store notifies the app; the app rebuilds or
+re-applies visibility. No module owns a mutable singleton.
+
+## 2. Module map
+
+| Path                      | Responsibility                                                                                         |
+| ------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `src/index.html`          | Vite entry: canvas, labels host, panel markup, WebGL fallback                                          |
+| `src/main.ts`             | Boot, WebGL2 capability check, mount `App`, surface fatal errors                                       |
+| `src/app.ts`              | Renderer, scene, camera, controls, animation loop, view switching, export, shortcuts, URL/localStorage |
+| `src/types.ts`            | `Spec`, `Derived`, `ViewId`, `ViewState`, `LabelSpec`                                                  |
+| `src/config/defaults.ts`  | `DEFAULT_SPEC`, slider limits, storage key, `sanitizeUi`                                               |
+| `src/config/views.ts`     | Per-view visibility + camera descriptors                                                               |
+| `src/core/store.ts`       | ~40-line typed observable store                                                                        |
+| `src/core/math.ts`        | `clamp`, `cm`, `fitDistance`, `easeInOutCubic`                                                         |
+| `src/core/rng.ts`         | Seeded `mulberry32` + helpers                                                                          |
+| `src/core/dispose.ts`     | Recursive geometry disposal (materials/textures are owned by the app)                                  |
+| `src/model/derive.ts`     | **Pure** `derive(spec): Derived` — every number the builders use                                       |
+| `src/model/shell.ts`      | Floor, walls, entrance opening, stepped ceiling bands, wall boxing, spots                              |
+| `src/model/door.ts`       | Frame, leaf, panels, lever, hinges                                                                     |
+| `src/model/worktop.ts`    | L-shaped top, aprons, legs                                                                             |
+| `src/model/shelves.ts`    | Two shelves + brackets                                                                                 |
+| `src/model/socket.ts`     | Double socket on the back wall                                                                         |
+| `src/model/ladder.ts`     | The ladder, leaning on the blank right wall                                                            |
+| `src/model/contents.ts`   | Crates, tubs, stool, toolbox, bucket, carton                                                           |
+| `src/model/dimensions.ts` | Dimension lines + label descriptors                                                                    |
+| `src/model/build.ts`      | Assembles all parts into `root` and returns named handles                                              |
+| `src/render/textures.ts`  | Seeded canvas textures (floor, socket, oak)                                                            |
+| `src/render/materials.ts` | PBR material library + crate cache                                                                     |
+| `src/render/lighting.ts`  | Hemisphere + key + three ceiling points                                                                |
+| `src/render/labels.ts`    | Projects `LabelSpec`s to DOM each frame                                                                |
+| `src/ui/panel.ts`         | Binds controls, renders the spec table, syncs state                                                    |
+| `src/styles.css`          | Panel, labels, hint, responsive rules                                                                  |
+| `scripts/publish.mjs`     | Copies `dist/index.html` to the root deliverable and checks it is self-contained                       |
+| `tests/unit/**`           | Vitest specs for `derive`, camera framing, store, RNG and maths                                        |
+| `tests/e2e/**`            | Playwright specs against the built file over `file://`                                                 |
+
+Builders take `(ctx)` and return `THREE.Object3D`; they never read the store or
+the camera. `build.ts` is the only place that knows the whole graph.
+
+## 3. Coordinate system (read this before editing geometry)
+
+Units are **metres**, Y is up.
+
+| Axis | Range   | Meaning                                                              |
+| ---- | ------- | -------------------------------------------------------------------- |
+| `x`  | `0 … W` | `x = 0` is the **blank right wall**; `x = W` is the **worktop wall** |
+| `y`  | `0 … H` | floor to ceiling                                                     |
+| `z`  | `0 … L` | `z = 0` is the entrance wall; `z = L` is the back wall               |
+
+Standing in the doorway looking in (+z), **+x points to your left**, so the
+worktop wall at `x = W` appears on the left of the screen and the blank wall at
+`x = 0` on the right. This is the single most confusing thing in the codebase;
+it is deliberate and matches the layout the model is built from.
+
+## 4. The derived model
+
+`derive(spec)` is pure and total. It returns, among others:
+
+- `walkway = width - worktopDepth`
+- `kneeSpaceLength = length - worktopStart`
+- worktop runs: left `z ∈ [worktopStart, L]`, back `x ∈ [0, W - worktopDepth]`
+- shelf heights filtered by `height - 0.25`
+- door opening: hinge at `x = 0.06` (against the blank wall), latch at
+  `x = 0.06 + doorWidth`, swing `+95°` inward
+- ladder clearance beside the leaning ladder
+
+Builders consume `Derived` only. If a number is not in `Derived`, it is a
+constant of the object (e.g. a 38 mm worktop), not a room dimension.
+
+## 5. Views
+
+A view is data:
+
+```ts
+{ cutaway, rightWall: 'ghost' | 'solid' | 'hidden', ceiling, rotate, camera }
+```
+
+`applyVisibility(parts, view)` is idempotent. `camera` is produced by pure
+helpers (`fitDistance`, `frameFrom`) so the framing can be unit-tested.
+
+## 6. Build & publish
+
+```
+npm run dev      # Vite dev server, HMR, http://localhost:5173
+npm run build    # tsc --noEmit → vite build → scripts/publish.mjs
+npm run check    # typecheck + lint + unit tests
+npm run test:e2e # Playwright against file:///…/index.html (build first)
+```
+
+`vite build` emits one self-contained `dist/index.html`; `publish.mjs` copies it
+to the repository root, which is the double-click deliverable, and fails if the
+file still references an external script or stylesheet. The root file is
+generated — never edit it by hand.
+
+## 7. Testing strategy
+
+| Layer           | Tool                       | What it proves                                                                                                    |
+| --------------- | -------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Pure maths      | Vitest                     | `derive`, `fitDistance`, `clamp`, seeded RNG determinism                                                          |
+| Store           | Vitest                     | subscribe/unsubscribe, immutable patches                                                                          |
+| Artefact        | Playwright (system Chrome) | The built file opens over `file://`, renders a canvas, switches views, updates the spec, raises no console errors |
+| Visual (opt-in) | Playwright screenshots     | `VISUAL=1 npm run test:e2e` writes per-view PNGs for eyeballing                                                   |
+
+There is no golden-image gate by default: the scene is still being designed, and
+churny snapshots would slow that down. When the layout freezes, promote the
+opt-in screenshots to committed baselines.
+
+## 8. Failure modes handled
+
+- No WebGL2 → readable message instead of a black canvas.
+- Context lost → renderer restores on `webglcontextrestored`; the scene is
+  rebuilt once.
+- Corrupt `localStorage` / URL params → sanitised through `clampSpec`.
+- Hidden tab → `setAnimationLoop` pauses automatically.
+- Reduced motion → camera cuts instead of tweening.

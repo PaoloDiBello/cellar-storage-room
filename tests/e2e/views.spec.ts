@@ -1,0 +1,95 @@
+import { expect, test, type Page } from '@playwright/test';
+
+/**
+ * These tests open the *published* `index.html` over `file://`, i.e. the exact
+ * artefact you get by double-clicking it. Run `npm run build` first.
+ */
+const pageUrl = new URL('../../index.html', import.meta.url).href;
+
+function trackErrors(page: Page): string[] {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(message.text());
+  });
+  return errors;
+}
+
+test.describe('built file over file://', () => {
+  test('renders the model with no console errors', async ({ page }) => {
+    const errors = trackErrors(page);
+    await page.goto(pageUrl);
+    await page.waitForFunction(() => Boolean(window.__cellar));
+
+    await expect(page.locator('canvas#c')).toBeVisible();
+    await expect(page.locator('#spec')).toContainText('90 cm high');
+    await expect(page.locator('#spec')).toContainText('hinged right');
+    await expect(page.locator('#warn')).not.toHaveClass(/show/);
+
+    expect(errors).toEqual([]);
+  });
+
+  test('switches views by click and keyboard', async ({ page }) => {
+    await page.goto(pageUrl);
+    await page.waitForFunction(() => Boolean(window.__cellar));
+
+    const plan = page.getByRole('button', { name: 'Plan', exact: true });
+    await plan.click();
+    await expect(plan).toHaveAttribute('aria-pressed', 'true');
+    expect(await page.evaluate(() => window.__cellar?.store.get().ui.view)).toBe('plan');
+
+    await page.keyboard.press('3');
+    expect(await page.evaluate(() => window.__cellar?.store.get().ui.view)).toBe('entry');
+    await expect(page.getByRole('button', { name: 'Entrance', exact: true })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+  });
+
+  test('reads dimensions from the URL', async ({ page }) => {
+    await page.goto(`${pageUrl}?view=left&w=160&l=340&th=95&td=55`);
+    await page.waitForFunction(() => Boolean(window.__cellar));
+
+    const state = await page.evaluate(() => window.__cellar?.store.get());
+    expect(state?.ui.view).toBe('left');
+    expect(state?.spec.width).toBeCloseTo(1.6, 6);
+    expect(state?.spec.length).toBeCloseTo(3.4, 6);
+    expect(state?.spec.worktopHeight).toBeCloseTo(0.95, 6);
+    expect(state?.spec.worktopDepth).toBeCloseTo(0.55, 6);
+  });
+
+  test('clamps the walkway and warns', async ({ page }) => {
+    await page.goto(pageUrl);
+    await page.waitForFunction(() => Boolean(window.__cellar));
+
+    await page.locator('#sW').evaluate((element) => {
+      const input = element as HTMLInputElement;
+      input.value = '120';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+
+    const walkway = page.locator('#spec div').filter({ hasText: 'Clear walkway' });
+    await expect(walkway).toContainText('60 cm');
+    await expect(page.locator('#warn')).toHaveClass(/show/);
+  });
+
+  test('writes per-view screenshots when VISUAL=1', async ({ page }) => {
+    test.skip(!process.env.VISUAL, 'set VISUAL=1 to write per-view screenshots');
+
+    await page.goto(pageUrl);
+    await page.waitForFunction(() => Boolean(window.__cellar));
+
+    const views = [
+      ['1', 'iso'],
+      ['2', 'plan'],
+      ['3', 'entry'],
+      ['4', 'left'],
+    ] as const;
+
+    for (const [key, name] of views) {
+      await page.keyboard.press(key);
+      await page.waitForTimeout(750);
+      await page.screenshot({ path: `test-results/visual/${name}.png` });
+    }
+  });
+});

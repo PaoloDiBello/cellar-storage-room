@@ -1,0 +1,55 @@
+# Roadmap
+
+Priority is set by the quality attributes in [STRATEGY.md](./STRATEGY.md):
+correctness → clarity → reproducibility → performance → UX → extensibility.
+Each item has an entry condition so it does not become decoration.
+
+## P0 — foundation (shipped in 2.0)
+
+| Item                                            | Acceptance                                                                   |
+| ----------------------------------------------- | ---------------------------------------------------------------------------- |
+| Git repository + `.gitignore` + `.editorconfig` | `git status` clean after a build                                             |
+| TypeScript strict, modular `src/`               | `npm run typecheck` passes; no module-level mutable scene state              |
+| Pure `derive(spec)` + unit tests                | `npm test` covers walkway, knee space, door pier, shelf filtering            |
+| Vite 8 + single-file build                      | `npm run build` writes a self-contained root `index.html`                    |
+| Deterministic textures                          | Two consecutive loads produce identical pixels                               |
+| three.js 0.187 migration                        | No deprecated APIs (`PCFShadowMap`, `setAnimationLoop`, current addon paths) |
+| ESLint 10 + Prettier                            | `npm run lint` and `npm run format:check` pass                               |
+| Playwright over `file://`                       | `npm run test:e2e` opens the built file and switches views                   |
+| Docs                                            | `docs/` explains strategy, architecture, decisions, model                    |
+
+## P1 — product polish (shipped in 2.0)
+
+| Item                                            | Result                                                             |
+| ----------------------------------------------- | ------------------------------------------------------------------ |
+| Shareable URL state (`?view=plan&w=160&l=340…`) | `view` and all five dimensions, in cm                              |
+| `localStorage` persistence                      | Key `cellar-storage:v2`; sanitised on load                         |
+| Keyboard shortcuts                              | `1–4` views, `D/I/C/E` toggles, `R` reset, `S` save                |
+| `prefers-reduced-motion`                        | Camera changes become instant cuts                                 |
+| WebGL2 failure message                          | Readable fallback instead of a black canvas                        |
+| Mobile panel                                    | Full-width panel capped at 52% height below 720 px                 |
+| Opt-in visual captures                          | `VISUAL=1 npm run test:e2e` writes per-view PNGs to `test-results` |
+
+Remaining polish: promote those captures to committed baselines once the layout
+is signed off.
+
+## P2 — the next level
+
+| Item                                             | Why                                         | Entry condition                                           |
+| ------------------------------------------------ | ------------------------------------------- | --------------------------------------------------------- |
+| WebGPU renderer behind a flag                    | Better lights/shadows on supported browsers | WebGPU baseline coverage acceptable; keep WebGL2 fallback |
+| Image-based lighting (`RoomEnvironment` + PMREM) | Believable steel and oak                    | Visual A/B approved; bundle budget allows ~10 kB          |
+| GTAO / soft AO behind a “Quality” toggle         | Ground contact and corners                  | 60 fps on integrated GPU at 1080p                         |
+| Measurement tool (click two points)              | Answer “will it fit?” in-scene              | Raycasting + snapping design                              |
+| glTF/GLB asset pipeline (Draco/meshopt, KTX2)    | Real furniture and scanned floor            | An actual asset to load; stays offline-inlined or sidecar |
+| CSG joinery (`three-bvh-csg`)                    | Realistic worktop cut-outs, notched shelves | Only where boxes cannot express the shape                 |
+| DXF/SVG plan import                              | Start from a real drawing                   | A drawing with a known scale                              |
+| WebXR / AR view                                  | Stand in the room with a phone              | HTTPS hosting; not compatible with `file://`              |
+| Static hosting + share links (Vercel)            | Show it without sending a file              | Public/private decision; analytics/privacy reviewed       |
+
+## Non-goals
+
+- Photoreal rendering or path tracing — this is a measuring tool.
+- Multi-room / whole-house modelling — one room, done well.
+- Editing geometry in the browser — dimensions are the editable surface.
+- A CMS or backend — the file is the product.
