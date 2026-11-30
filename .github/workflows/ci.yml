@@ -50,7 +50,7 @@ jobs:
       # writes for a failed snapshot so the difference can be looked at.
       - name: Upload visual diffs
         if: failure()
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         with:
           name: visual-diff
           path: |
