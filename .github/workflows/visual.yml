@@ -39,7 +39,7 @@ jobs:
           UPDATE_SNAPSHOTS: '1'
 
       - name: Upload the renders
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: visual-baselines
           path: tests/e2e/visual.spec.ts-snapshots
@@ -56,3 +56,5 @@ jobs:
           fi
           git commit -m "Refresh visual baselines from the runner"
           git push
+          # Pushes made with the default token do not trigger workflows, so the
+          # comparison runs on the next ordinary push to main.

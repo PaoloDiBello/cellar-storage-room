@@ -232,7 +232,11 @@ missing baseline is never a failure.
 one manual workflow run rather than a local capture nobody can reproduce.
 Tolerance is `maxDiffPixelRatio: 0.02` with animations disabled and reduced
 motion forced, which absorbs driver noise while still failing on a moved shelf.
-Cost: the local `npm run test:e2e` does not check pixels; only CI does.
+The render loop is stopped before each capture: Playwright waits for two
+identical frames, and damping never provides them on a software renderer.
+Cost: the local `npm run test:e2e` does not check pixels; only CI does, and a
+baseline commit pushed by the workflow's own token does not re-trigger CI, so
+the comparison is proved by the next ordinary push to `main`.
 
 ---
 
