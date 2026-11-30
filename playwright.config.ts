@@ -19,8 +19,16 @@ export default defineConfig({
      * tolerance only has to absorb driver-level noise on that one machine.
      * Two percent was too generous: repainting the whole worktop changed only
      * 1.25% of pixels and sailed through, so the budget is a tenth of that.
+     * The per-pixel threshold matters just as much: at Playwright's default of
+     * 0.2 a tan-to-cream shift counts as no change at all, so it is tightened
+     * until a finish change is visible to the comparator.
      */
-    toHaveScreenshot: { maxDiffPixelRatio: 0.001, animations: 'disabled', caret: 'hide' },
+    toHaveScreenshot: {
+      threshold: 0.05,
+      maxDiffPixelRatio: 0.001,
+      animations: 'disabled',
+      caret: 'hide',
+    },
   },
   use: {
     channel: 'chrome',

@@ -232,11 +232,16 @@ missing baseline is never a failure.
 one manual workflow run rather than a local capture nobody can reproduce. A
 failure uploads the expected, actual and diff images as the `visual-diff`
 artifact, so the pixel count is never the only evidence.
-Tolerance is `maxDiffPixelRatio: 0.001` with animations disabled and reduced
-motion forced. It started at 0.02, which turned out to be useless: repainting
-the entire worktop changed 1.25% of the pixels and passed, so the budget is now
-a tenth of that — enough for driver noise on a fixed runner image, not enough to
-hide a finish.
+Tolerance is `threshold: 0.05` plus `maxDiffPixelRatio: 0.001`, with animations
+disabled and reduced motion forced. Both numbers had to be tightened after a
+repaint of the whole worktop passed the gate: at the default per-pixel threshold
+of 0.2 a tan-to-cream shift is not a difference at all, and 2% of pixels left
+room to hide the rest. Measured on the runner, that change is 16,738 pixels
+(1.3%), which the current settings fail.
+
+The runner renders the same input identically, so the only noise is driver-level
+antialiasing; a tenth of a percent of strict pixels covers it without letting a
+finish through.
 The render loop is stopped before each capture: Playwright waits for two
 identical frames, and damping never provides them on a software renderer.
 Cost: the local `npm run test:e2e` does not check pixels; only CI does, and a
