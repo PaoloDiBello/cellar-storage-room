@@ -245,7 +245,7 @@ export function buildTakeoff(d: Derived): Takeoff {
     `Knee space ${mm(d.kneeSpaceLength)} mm long, with ${mm(d.walkway)} mm of walkway beside it.`,
     shelfNote,
     `Door ${mm(d.door.width)} × ${mm(d.door.height)} mm, hinged on the right and opening inward.`,
-    `Boards to buy: ${boards.map((plan) => `${plan.count} × ${plan.nesting.size.length} × ${plan.nesting.size.width} × ${plan.thickness} ${plan.stock}, ${Math.round(plan.nesting.wasteFraction * 100)}% offcut`).join('; ')} mm.`,
+    `Boards to buy: ${boards.map((plan) => `${plan.count} × ${plan.nesting.size.length} × ${plan.nesting.size.width} × ${plan.thickness} mm ${plan.stock} (${Math.round(plan.nesting.wasteFraction * 100)}% offcut)`).join('; ')}.`,
     `Finished ${finished.toFixed(2)} m² on ${boardCount} board${boardCount === 1 ? '' : 's'}; offcut ${Math.round(wasteFraction * 100)}% (${wasteArea.toFixed(2)} m²)${custom ? '; the long run needs a made-to-length blank' : ''}${wasteFraction > 0.4 && !custom ? '; keep the offcuts as stock' : ''}.`,
     `Room ${mm(width)} × ${mm(length)} × ${mm(height)} mm; check all site dimensions before cutting.`,
   ];

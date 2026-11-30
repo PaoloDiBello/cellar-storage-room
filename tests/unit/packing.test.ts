@@ -187,9 +187,9 @@ describe('the take-off draws from real boards', () => {
 
     /* Waste is reported per board, the way the question was asked. */
     const note = takeoff.notes.find((entry) => entry.startsWith('Boards to buy')) ?? '';
-    expect(note).toContain('worktop, 8% offcut');
-    expect(note).toContain('shelf, 15% offcut');
-    expect(note).toContain('apron, 83% offcut');
+    expect(note).toContain('mm worktop (8% offcut)');
+    expect(note).toContain('mm shelf (15% offcut)');
+    expect(note).toContain('mm apron (83% offcut)');
   });
 });
 
