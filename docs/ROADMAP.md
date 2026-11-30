@@ -44,6 +44,9 @@ is signed off.
 - **Build sheet** — `B` or `?sheet=1` renders an A3 landscape plan at 1:25, a
   1:20 elevation, a millimetre cut list and an assembly order from the same
   `derive()`; `Escape` closes it and the browser prints or saves it as PDF.
+- **Visual gate** — the four views are compared against baselines rendered on
+  the CI runner, so a moved shelf fails a pull request without a developer
+  machine being able to poison the reference.
 
 ## P2 — the next level
 

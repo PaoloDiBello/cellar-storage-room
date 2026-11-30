@@ -12,10 +12,20 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: [['list']],
   timeout: 30_000,
-  expect: { timeout: 5_000 },
+  expect: {
+    timeout: 5_000,
+    /*
+     * Baselines are rendered by the CI runner and compared there, so the
+     * tolerance only has to absorb driver-level noise on that one machine.
+     * Two percent of the viewport still catches a moved shelf or a lost wall.
+     */
+    toHaveScreenshot: { maxDiffPixelRatio: 0.02, animations: 'disabled', caret: 'hide' },
+  },
   use: {
     channel: 'chrome',
     viewport: { width: 1440, height: 900 },
     deviceScaleFactor: 1,
+    /* Camera moves become instant cuts, so a capture never catches a tween. */
+    reducedMotion: 'reduce',
   },
 });

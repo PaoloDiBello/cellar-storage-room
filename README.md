@@ -121,6 +121,9 @@ study is 260 cm` — rather than silently changing the room. The rules live in
 Every one of these is a default you can correct in the panel or the URL; the
 model treats them as assumptions, not survey data.
 
+The worktop is drawn as pale, veined stone — the finish the real top has — and
+the build sheet hatches it the same way, so the drawing and the render agree.
+
 ## Using the view
 
 | Button        | Shows                                                                              |
@@ -242,7 +245,10 @@ scripts/screenshots.mjs regenerates docs/screenshots from the built file
 
 CI runs `format:check`, `build`, `check` and `test:e2e` on every push to `main`
 (`.github/workflows/ci.yml`), so the file Pages serves is the file the artefact
-suite just opened.
+suite just opened. Among those e2e tests are four snapshot comparisons against
+baselines rendered **on the runner** — they skip on any machine that has no
+baseline for its platform, so a laptop GPU can never fail the gate, and
+`visual.yml` regenerates them on demand.
 
 ## Documentation
 

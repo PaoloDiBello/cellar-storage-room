@@ -4,10 +4,10 @@ import { makeRng } from '../core/rng';
 export interface TextureSet {
   floor: THREE.CanvasTexture;
   socket: THREE.CanvasTexture;
-  /** Oak grain running along the canvas (back run). */
-  oakAlong: THREE.CanvasTexture;
-  /** Oak grain rotated across the canvas (left run). */
-  oakAcross: THREE.CanvasTexture;
+  /** Pale stone running along the canvas (back run). */
+  stoneAlong: THREE.CanvasTexture;
+  /** Pale stone rotated across the canvas (left run). */
+  stoneAcross: THREE.CanvasTexture;
   /** Soft contact shadow for a ceiling step: dark at one edge, clear at the other. */
   ceilingShade: THREE.CanvasTexture;
   /** Warm halo spilling out of a recessed downlight. */
@@ -34,10 +34,10 @@ function canvasTexture(
   return texture;
 }
 
-/* Deterministic seeds: the floor and oak must look the same on every load. */
+/* Deterministic seeds: the floor and the worktop must look the same on every load. */
 const SEED_FLOOR = 0x5eed01;
-const SEED_OAK_ALONG = 0x0a4b01;
-const SEED_OAK_ACROSS = 0x0a4b02;
+const SEED_STONE_ALONG = 0x570e01;
+const SEED_STONE_ACROSS = 0x570e02;
 
 function drawFloor(ctx: CanvasRenderingContext2D, w: number, h: number): void {
   const rng = makeRng(SEED_FLOOR);
@@ -118,37 +118,102 @@ function drawSocket(ctx: CanvasRenderingContext2D, w: number, h: number): void {
   }
 }
 
-function drawOak(ctx: CanvasRenderingContext2D, w: number, h: number, seed: number): void {
+/**
+ * Pale stone for the worktop: an off-white ground with soft grey veining.
+ * The real top is a white marble-patterned surface; this stands in for the
+ * photographed pattern until the actual one is supplied. One function, one
+ * seed per run, so swapping in a reference image later is a local change.
+ */
+function drawStone(ctx: CanvasRenderingContext2D, w: number, h: number, seed: number): void {
   const rng = makeRng(seed);
-  const g = ctx.createLinearGradient(0, 0, 0, h);
-  g.addColorStop(0, '#c9a575');
-  g.addColorStop(0.3, '#d8b789');
-  g.addColorStop(0.55, '#c69f6f');
-  g.addColorStop(0.8, '#d2ac7d');
-  g.addColorStop(1, '#c19a6b');
-  ctx.fillStyle = g;
+  const ground = ctx.createLinearGradient(0, 0, w, h);
+  ground.addColorStop(0, '#eee9df');
+  ground.addColorStop(0.42, '#e2dbcf');
+  ground.addColorStop(0.75, '#ebe5da');
+  ground.addColorStop(1, '#ded7ca');
+  ctx.fillStyle = ground;
   ctx.fillRect(0, 0, w, h);
 
-  for (let i = 0; i < 120; i++) {
+  /* Cloudy patches, so the ground is never a flat white. */
+  for (let i = 0; i < 26; i++) {
+    const x = rng.next() * w;
     const y = rng.next() * h;
+    const r = 26 + rng.next() * 120;
+    const cloud = ctx.createRadialGradient(x, y, 0, x, y, r);
+    cloud.addColorStop(0, `rgba(150,144,132,${0.06 + rng.next() * 0.1})`);
+    cloud.addColorStop(1, 'rgba(150,144,132,0)');
+    ctx.fillStyle = cloud;
     ctx.beginPath();
-    ctx.moveTo(0, y);
-    for (let x = 0; x <= w; x += 24) {
-      ctx.lineTo(x, y + Math.sin(x * 0.012 + i * 1.7) * 2.2 + (rng.next() - 0.5) * 1.6);
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  /* Veins run along the canvas, the way the grain did. */
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+  for (let v = 0; v < 9; v++) {
+    const points: Array<[number, number]> = [];
+    let x = -24;
+    let y = (v + 0.5 + (rng.next() - 0.5) * 0.55) * (h / 9);
+    points.push([x, y]);
+    while (x < w + 24) {
+      x += 16 + rng.next() * 30;
+      y += (rng.next() - 0.5) * 22 + Math.sin(x * 0.011 + v * 1.9) * 5;
+      points.push([x, y]);
     }
-    ctx.strokeStyle = `rgba(${95 + rng.next() * 45},${62 + rng.next() * 30},${28 + rng.next() * 22},${0.04 + rng.next() * 0.1})`;
-    ctx.lineWidth = 0.5 + rng.next() * 2.4;
+    const trace = (weight: number): void => {
+      ctx.beginPath();
+      points.forEach(([px, py], index) => (index === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py)));
+      ctx.lineWidth = weight;
+      ctx.stroke();
+    };
+    const grey = rng.next() < 0.4 ? '116,112,104' : '150,144,133';
+    const width = 1.6 + rng.next() * 5.4;
+
+    /* A soft halo, then a darker core: that pair is what reads as stone. */
+    ctx.strokeStyle = `rgba(${grey},${0.1 + rng.next() * 0.1})`;
+    trace(width * 4.6);
+    ctx.strokeStyle = `rgba(${grey},${0.3 + rng.next() * 0.22})`;
+    trace(width);
+
+    /* Offshoots, so the veins branch like a real slab. */
+    for (let b = 0; b < 3; b++) {
+      const start = points[Math.floor(rng.next() * points.length)] ?? [0, 0];
+      let bx = start[0];
+      let by = start[1];
+      ctx.beginPath();
+      ctx.moveTo(bx, by);
+      for (let step = 0; step < 4; step++) {
+        bx += 8 + rng.next() * 22;
+        by += (rng.next() - 0.5) * 34;
+        ctx.lineTo(bx, by);
+      }
+      ctx.strokeStyle = `rgba(${grey},${0.12 + rng.next() * 0.12})`;
+      ctx.lineWidth = Math.max(0.8, width * 0.45);
+      ctx.stroke();
+    }
+  }
+
+  /* Two broad drifts stop the slab reading as flat white at a distance. */
+  for (let d = 0; d < 2; d++) {
+    ctx.beginPath();
+    let dx = -20;
+    let dy = (0.25 + d * 0.45) * h;
+    ctx.moveTo(dx, dy);
+    while (dx < w + 20) {
+      dx += 40 + rng.next() * 70;
+      dy += (rng.next() - 0.5) * 26;
+      ctx.lineTo(dx, dy);
+    }
+    ctx.strokeStyle = 'rgba(132,126,115,0.08)';
+    ctx.lineWidth = 22 + rng.next() * 20;
     ctx.stroke();
   }
 
-  for (let k = 0; k < 4; k++) {
-    const x = rng.next() * w;
-    const y = rng.next() * h;
-    ctx.beginPath();
-    ctx.ellipse(x, y, 6 + rng.next() * 10, 2.2 + rng.next() * 3, 0, 0, Math.PI * 2);
-    ctx.strokeStyle = 'rgba(96,64,32,.20)';
-    ctx.lineWidth = 1.4;
-    ctx.stroke();
+  /* Hairline specks keep the surface from looking vector-clean up close. */
+  for (let i = 0; i < 900; i++) {
+    ctx.fillStyle = `rgba(120,116,108,${rng.next() * 0.06})`;
+    ctx.fillRect(rng.next() * w, rng.next() * h, 1.2, 1.2);
   }
 }
 
@@ -182,13 +247,17 @@ export function createTextures(): TextureSet {
   const floor = canvasTexture(512, 512, drawFloor);
   floor.anisotropy = 16;
   const socket = canvasTexture(512, 300, drawSocket);
-  const oakAlong = canvasTexture(1024, 256, (ctx, w, h) => drawOak(ctx, w, h, SEED_OAK_ALONG));
-  oakAlong.repeat.set(2, 1);
+  const stoneAlong = canvasTexture(1024, 256, (ctx, w, h) =>
+    drawStone(ctx, w, h, SEED_STONE_ALONG),
+  );
+  stoneAlong.repeat.set(2, 1);
 
-  const oakAcross = canvasTexture(1024, 256, (ctx, w, h) => drawOak(ctx, w, h, SEED_OAK_ACROSS));
-  oakAcross.repeat.set(1, 3);
-  oakAcross.rotation = Math.PI / 2;
-  oakAcross.center.set(0.5, 0.5);
+  const stoneAcross = canvasTexture(1024, 256, (ctx, w, h) =>
+    drawStone(ctx, w, h, SEED_STONE_ACROSS),
+  );
+  stoneAcross.repeat.set(1, 3);
+  stoneAcross.rotation = Math.PI / 2;
+  stoneAcross.center.set(0.5, 0.5);
 
   const spotHalo = canvasTexture(128, 128, drawSpotHalo);
   spotHalo.wrapS = THREE.ClampToEdgeWrapping;
@@ -201,12 +270,12 @@ export function createTextures(): TextureSet {
   return {
     floor,
     socket,
-    oakAlong,
-    oakAcross,
+    stoneAlong,
+    stoneAcross,
     ceilingShade,
     spotHalo,
     dispose() {
-      for (const texture of [floor, socket, oakAlong, oakAcross, ceilingShade, spotHalo]) {
+      for (const texture of [floor, socket, stoneAlong, stoneAcross, ceilingShade, spotHalo]) {
         texture.dispose();
       }
     },

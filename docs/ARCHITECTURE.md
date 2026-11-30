@@ -44,7 +44,7 @@ re-applies visibility. No module owns a mutable singleton.
 | `src/model/dimensions.ts` | Dimension lines + label descriptors                                                                    |
 | `src/model/build.ts`      | Assembles all parts into `root` and returns named handles                                              |
 | `src/model/takeoff.ts`    | Millimetre cut list, board areas, waste allowance, assembly order, site notes                          |
-| `src/render/textures.ts`  | Seeded canvas textures (floor, socket, oak)                                                            |
+| `src/render/textures.ts`  | Seeded canvas textures (floor, socket, marble-patterned stone)                                         |
 | `src/render/materials.ts` | PBR material library + crate cache                                                                     |
 | `src/render/lighting.ts`  | Hemisphere + key + three ceiling points                                                                |
 | `src/render/labels.ts`    | Projects `LabelSpec`s to DOM each frame                                                                |
@@ -132,6 +132,7 @@ locally and Pages publishes a file that has just been opened in a browser.
 | Artefact        | Playwright (system Chrome) | The built file opens over `file://`, renders a canvas, switches views, updates the spec, raises no console errors |
 | Sheet           | Playwright (system Chrome) | `B` / `?sheet=1` open it, the take-off renders, `Escape` closes, print layout is A3 landscape                     |
 | Visual (opt-in) | Playwright screenshots     | `VISUAL=1 npm run test:e2e` writes per-view PNGs for eyeballing                                                   |
+| Visual gate     | Playwright snapshots       | The four views against runner-rendered baselines; skips on any platform without one                               |
 
 There is no golden-image gate by default: the scene is still being designed, and
 churny snapshots would slow that down. When the layout freezes, promote the

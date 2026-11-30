@@ -1,0 +1,58 @@
+name: Visual baselines
+
+# Baselines must come from the machine that later compares them: WebGL output
+# depends on the GPU and driver, and `ubuntu-latest` renders through software.
+# This workflow captures them there and commits them back, so `ci.yml` compares
+# against same-machine images instead of a laptop's.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: visual-baselines
+  cancel-in-progress: true
+
+jobs:
+  capture:
+    name: capture · commit
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22.12'
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run build
+
+      # UPDATE_SNAPSHOTS stops the spec skipping when no baseline exists yet.
+      - name: Render the four views
+        run: npx playwright test tests/e2e/visual.spec.ts --update-snapshots
+        env:
+          UPDATE_SNAPSHOTS: '1'
+
+      - name: Upload the renders
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-baselines
+          path: tests/e2e/visual.spec.ts-snapshots
+          if-no-files-found: error
+
+      - name: Commit refreshed baselines
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add tests/e2e/visual.spec.ts-snapshots
+          if git diff --cached --quiet; then
+            echo "Baselines are unchanged."
+            exit 0
+          fi
+          git commit -m "Refresh visual baselines from the runner"
+          git push

@@ -102,7 +102,8 @@ function styles(prefix: string): string {
     .thin { fill: none; stroke: #1b1d20; stroke-width: 0.25; }
     .soft { fill: none; stroke: #8a8f96; stroke-width: 0.22; }
     .dash { fill: none; stroke: #6b7076; stroke-width: 0.22; stroke-dasharray: 2 1.3; }
-    .timber { fill: url(#hatch-${prefix}); stroke: #8c6a35; stroke-width: 0.3; }
+    /* Worktop: pale stone, hatched in grey to match the model's finish. */
+    .stone { fill: url(#hatch-${prefix}); stroke: #8d8880; stroke-width: 0.3; }
     .apron { fill: #c9ab7a; stroke: #7c5c2c; stroke-width: 0.25; }
     .steel { fill: #5d666f; stroke: #2f353b; stroke-width: 0.2; }
     .shelf { fill: #efe5d2; stroke: #8c6a35; stroke-width: 0.25; }
@@ -120,7 +121,7 @@ function styles(prefix: string): string {
 function defs(prefix: string): string {
   return `<defs>
     <pattern id="hatch-${prefix}" width="2.1" height="2.1" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-      <line x1="0" y1="0" x2="0" y2="2.1" stroke="#c3a06a" stroke-width="0.28"/>
+      <line x1="0" y1="0" x2="0" y2="2.1" stroke="#b3ada2" stroke-width="0.28"/>
     </pattern>
   </defs>`;
 }
@@ -181,7 +182,7 @@ export function planSvg(d: Derived): Drawing {
     at(0, L - mm(top.depth)),
     at(W - mm(top.depth), L - mm(top.depth)),
   ].join(' ');
-  parts.push(`<polygon points="${worktopPoints}" class="timber"/>`);
+  parts.push(`<polygon points="${worktopPoints}" class="stone"/>`);
 
   /* Legs. */
   const legSize = Math.max(1.1, 32 / scale);
@@ -359,7 +360,7 @@ export function elevationSvg(d: Derived): Drawing {
       ey(mm(top.height)),
       (L - mm(top.startZ)) / scale,
       mm(top.thickness) / scale,
-      'timber',
+      'stone',
     ),
   );
 
@@ -370,7 +371,7 @@ export function elevationSvg(d: Derived): Drawing {
       ey(mm(top.height)),
       mm(top.depth) / scale,
       mm(top.thickness) / scale,
-      'timber',
+      'stone',
     ),
   );
 

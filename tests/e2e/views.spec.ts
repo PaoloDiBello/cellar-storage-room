@@ -140,6 +140,8 @@ test.describe('build sheet', () => {
     await page.goto(`${pageUrl}?sheet=1`);
     await page.waitForFunction(() => Boolean(window.__cellar));
     await page.emulateMedia({ media: 'print' });
+    /* Print rules drop the fit-to-screen transform; wait for them to land. */
+    await expect(page.locator('#sheet')).toHaveCSS('transform', 'none');
 
     /* A3 at 96 dpi is 1587 × 1123 px. */
     const box = await page.locator('#sheet').boundingBox();
