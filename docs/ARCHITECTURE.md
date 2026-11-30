@@ -34,10 +34,10 @@ re-applies visibility. No module owns a mutable singleton.
 | `src/core/rng.ts`         | Seeded `mulberry32` + helpers                                                                          |
 | `src/core/dispose.ts`     | Recursive geometry disposal (materials/textures are owned by the app)                                  |
 | `src/model/derive.ts`     | **Pure** `derive(spec): Derived` — every number the builders use                                       |
-| `src/model/shell.ts`      | Floor, walls, entrance opening, corridor panels, stepped ceiling bands, wall boxing, spots             |
+| `src/model/shell.ts`      | Floor, skirting, walls, entrance opening, corridor panels, stepped ceiling bands, wall boxing, spots   |
 | `src/model/door.ts`       | Frame, leaf, panels, lever, hinges                                                                     |
 | `src/model/worktop.ts`    | Mitred L top, jointing strip, chrome legs with black feet                                              |
-| `src/model/shelves.ts`    | Two shelves wrapping both walls, on white diagonal brackets                                            |
+| `src/model/shelves.ts`    | Two left-wall shelves (the top one wrapping onto the back wall), on white diagonal brackets            |
 | `src/model/socket.ts`     | Double socket on the back wall                                                                         |
 | `src/model/ladder.ts`     | The ladder, leaning on the blank right wall                                                            |
 | `src/model/contents.ts`   | Crates, tubs, stool, toolbox, bucket, carton                                                           |

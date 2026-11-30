@@ -11,7 +11,7 @@ number a builder may use.
 | Worktop depth     | 0.60                          | editable                           |
 | Worktop shape     | **L** — left wall + back wall | two boards, mitred at the corner   |
 | Clear walkway     | 0.90                          | derived from width − worktop depth |
-| Shelves           | 2 boards wrapping both walls  | heights filtered by ceiling        |
+| Shelves           | 2 boards on the left wall     | the top one wraps the corner       |
 | Under the worktop | open knee space               | no doors or drawers                |
 | Right wall        | blank                         | ghosted in the 3D view             |
 
@@ -38,8 +38,8 @@ number a builder may use.
 | Knee-space length    | `L − worktopStart`                          | 3.00        |
 | Left worktop run     | `z ∈ [worktopStart, L]` at `x ∈ [W − d, W]` | 0.60 × 3.00 |
 | Back worktop return  | `x ∈ [0, W]` at `z ∈ [L − d, L]`, mitred    | 1.50 × 0.60 |
-| Left shelf run       | `z ∈ [0.35, L]` at `x ∈ [W − d, W]`         | 0.30 × 2.95 |
-| Back shelf run       | `x ∈ [0.05, W]` at `z ∈ [L − d, L]`, mitred | 0.30 × 1.45 |
+| Left shelf runs      | `z ∈ [0.35, L]` at `x ∈ [W − d, W]`         | 0.30 × 2.95 |
+| Back shelf run       | top shelf only, `x ∈ [0.05, W]`, mitred     | 0.30 × 1.45 |
 | Door hinge           | `x = 0.06` (next to the blank wall)         | —           |
 | Door latch           | `x = 0.06 + doorWidth`                      | 0.84        |
 | Pier to worktop wall | `W − latch`                                 | 0.66        |

@@ -189,7 +189,25 @@ export function buildContents({ spec, d, mats }: BuildContext): ContentsParts {
     lid: FROST_LID,
   });
   if (L - depth > d.worktop.startZ + 1.0) {
-    storageBox({ w: 0.52, h: 0.4, dep: 0.42, x: W - 0.28, z: L - depth - 0.3, lid: WHITE_LID });
+    /* A stack of Really Useful boxes at the far end, three high with lids. */
+    for (let level = 0; level < 3; level++) {
+      storageBox({
+        w: 0.5,
+        h: 0.23,
+        dep: 0.36,
+        x: W - 0.29,
+        z: L - depth - 0.24,
+        base: level * 0.262,
+        /* Clear boxes: the contents show through at every level. */
+        tones:
+          level === 1
+            ? [0x2f6fa8, 0xd8b24a]
+            : level === 0
+              ? [0x7a8b4a, 0x9a4a3f]
+              : [0x3f6b9a, 0x8a7a5f],
+        lid: level === 1 ? FROST_LID : WHITE_LID,
+      });
+    }
   }
 
   /* stool in the knee space */
@@ -216,6 +234,49 @@ export function buildContents({ spec, d, mats }: BuildContext): ContentsParts {
   put(toolbox, W - 0.3, height + 0.075, toolboxZ, group);
   put(box(0.16, 0.022, 0.03, mats.steel), W - 0.3, height + 0.16, toolboxZ, group);
   shadowOn(toolbox);
+
+  /* -- orange trug and yellow crate on the back return ---------------- */
+  const trug = new THREE.Group();
+  const trugTop = 0.235;
+  const trugBottom = 0.17;
+  const trugHeight = 0.3;
+  const trugShell = new THREE.Mesh(
+    new THREE.CylinderGeometry(trugTop, trugBottom, trugHeight, 28, 1, true),
+    mats.orange,
+  );
+  trugShell.position.y = trugHeight / 2;
+  trug.add(trugShell);
+
+  const trugFloor = new THREE.Mesh(new THREE.CircleGeometry(trugBottom, 28), mats.orange);
+  trugFloor.rotation.x = -Math.PI / 2;
+  trugFloor.position.y = 0.004;
+  trug.add(trugFloor);
+
+  const trugRim = new THREE.Mesh(new THREE.TorusGeometry(trugTop, 0.012, 8, 28), mats.orange);
+  trugRim.rotation.x = Math.PI / 2;
+  trugRim.position.y = trugHeight;
+  trug.add(trugRim);
+
+  /* Two loop handles over the rim, which is what makes it a trug. */
+  for (const side of [-1, 1]) {
+    const handle = new THREE.Mesh(
+      new THREE.TorusGeometry(0.058, 0.012, 8, 16, Math.PI),
+      mats.orange,
+    );
+    handle.position.set(side * (trugTop - 0.012), trugHeight, 0);
+    trug.add(handle);
+  }
+  trug.position.set(0.55, height, L - 0.35);
+  shadowOn(trug);
+  group.add(trug);
+
+  const crate = new THREE.Group();
+  put(box(0.3, 0.2, 0.22, mats.yellow), 0, 0.1, 0, crate);
+  put(box(0.31, 0.025, 0.23, mats.crate(0xe0a512)), 0, 0.213, 0, crate);
+  put(box(0.06, 0.03, 0.006, mats.dark), 0, 0.18, 0.113, crate);
+  crate.position.set(1.12, height, L - 0.32);
+  shadowOn(crate);
+  group.add(crate);
 
   /* -- buckets stowed under the worktop ------------------------------- */
   /* Open-topped builders' buckets: you see the inside. */

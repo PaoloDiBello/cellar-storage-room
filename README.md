@@ -63,9 +63,9 @@ every number any builder is allowed to use.
 ```
 Spec (metres)
  └── derive(spec) → Derived          ← single source of truth
-      ├── shell        floor, walls, opening, stepped ceiling, downlights
+      ├── shell        floor, skirting, walls, opening, stepped ceiling, downlights
       ├── worktop      mitred L top, joint strip, chrome legs
-      ├── shelves      two runs wrapping the corner, on brackets
+      ├── shelves      left run + top run round the corner, on white brackets
       ├── contents     tubs, crates, rail, mop, stool, carton
       ├── door         architrave, lining, leaf, hinges, lever
       ├── socket       double socket
@@ -110,15 +110,15 @@ study is 260 cm` — rather than silently changing the room. The rules live in
 
 ## Default layout
 
-| Item          | Value                                                           |
-| ------------- | --------------------------------------------------------------- |
-| Room          | 1.50 W × 3.30 L × 2.20 H m                                      |
-| Worktop       | 0.90 high × 0.60 deep, L-shaped along the left and back walls   |
-| Worktop start | 0.30 m from the entrance wall                                   |
-| Shelves       | 2 boards at 1.32 m and 1.68 m, 0.30 m deep, wrapping the corner |
-| Door          | 0.78 × 2.02 m, hinged right, opening inward ~95°                |
-| Clear walkway | 0.90 m                                                          |
-| Ladder        | 2.00 m folded, leaning on the blank right wall, base 0.30 m out |
+| Item          | Value                                                                |
+| ------------- | -------------------------------------------------------------------- |
+| Room          | 1.50 W × 3.30 L × 2.20 H m                                           |
+| Worktop       | 0.90 high × 0.60 deep, L-shaped along the left and back walls        |
+| Worktop start | 0.30 m from the entrance wall                                        |
+| Shelves       | 2 boards at 1.32 / 1.68 m, 0.30 m deep; the top one wraps the corner |
+| Door          | 0.78 × 2.02 m, hinged right, opening inward ~95°                     |
+| Clear walkway | 0.90 m                                                               |
+| Ladder        | 2.00 m folded, leaning on the blank right wall, base 0.30 m out      |
 
 Every one of these is a default you can correct in the panel or the URL; the
 model treats them as assumptions, not survey data.
@@ -218,7 +218,7 @@ catalogue is the one place to change a size.
 The mitred corner is why the worktop is two boards rather than one: a 4.1 m
 blank cannot hold a 3.0 m run plus a 1.5 m return once each end carries a 45°
 cut, so the sheet orders two 3.05 m blanks and one 3050 × 1220 sheet for the
-four shelf pieces.
+three shelf pieces (two left runs and the top back run).
 
 ## Stack
 
@@ -233,7 +233,7 @@ four shelf pieces.
 
 The deliverable is generated: `vite build` emits `dist/index.html`,
 `scripts/publish.mjs` copies it to the repository root and refuses to ship a
-file that still references an external asset. The root `index.html` is ~660 kB
+file that still references an external asset. The root `index.html` is ~662 kB
 including three.js, the CSS and every canvas-drawn texture (no image files, no
 fonts, no network). Never edit it by hand — edit `src/` and rebuild.
 

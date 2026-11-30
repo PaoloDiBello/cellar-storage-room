@@ -22,6 +22,8 @@ test.describe('built file over file://', () => {
     await page.waitForFunction(() => Boolean(window.__cellar));
 
     await expect(page.locator('canvas#c')).toBeVisible();
+    /* The page carries its own icon, inlined so the single file stays one file. */
+    await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', /^data:image\/svg\+xml/);
     await expect(page.locator('#summary')).toContainText('90 cm high');
     await expect(page.locator('#spec')).toContainText('hinged right');
     await expect(page.locator('#verdict')).toHaveAttribute('data-state', 'ok');
@@ -131,7 +133,7 @@ test.describe('build sheet', () => {
     await expect(page.locator('.sheet-figure svg')).toHaveCount(2);
     /* The cut list quotes the boards it nested onto, not a waste percentage. */
     await expect(page.locator('.sheet-total')).toContainText('3 boards');
-    await expect(page.locator('.sheet-total')).toContainText('offcut 29%');
+    await expect(page.locator('.sheet-total')).toContainText('offcut 35%');
     await expect(page.locator('.sheet-total')).toContainText('Longest piece 3000 mm');
 
     /* Each board is drawn, its pieces are marked to match the cut list, and the

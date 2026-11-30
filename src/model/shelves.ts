@@ -3,21 +3,29 @@ import type { BuildContext } from './helpers';
 import { box, put, slab } from './helpers';
 
 /**
- * Two open shelves above the worktop, wrapping the corner: a run along the
- * left wall and a run along the back wall, each pair mitred over the corner
- * square. They hang on white steel brackets with a diagonal strut, as in the
- * finished room.
+ * Two open shelves above the worktop. Both run along the left wall; only the
+ * top one turns the corner and runs along the back wall, which is what the
+ * finished room shows — the lower board stops square at the corner so the wall
+ * above the socket stays clear. They hang on white steel brackets with a
+ * diagonal strut.
  */
 export function buildShelves({ spec, d, mats }: BuildContext): THREE.Group {
   const { width: W, length: L } = spec;
   const { heights, z0, length, backLength, thickness, depth, bracketZs, bracketXs } = d.shelves;
   const group = new THREE.Group();
 
-  const leftOutline = [
+  /* The top board mitres into the back run; the lower one is cut square. */
+  const mitredLeft = [
     [W - depth, z0],
     [W, z0],
     [W, z0 + length],
     [W - depth, z0 + length - depth],
+  ] as const;
+  const squareLeft = [
+    [W - depth, z0],
+    [W, z0],
+    [W, L - 0.002],
+    [W - depth, L - 0.002],
   ] as const;
   const backOutline = [
     [W - backLength, L],
@@ -25,6 +33,7 @@ export function buildShelves({ spec, d, mats }: BuildContext): THREE.Group {
     [W - depth, L - depth],
     [W - backLength, L - depth],
   ] as const;
+  const topHeight = heights[heights.length - 1];
 
   /* A bracket is a thin arm under the board and a strut back down to the wall
      with a short plate, painted white like the ones in the room. */
@@ -88,7 +97,9 @@ export function buildShelves({ spec, d, mats }: BuildContext): THREE.Group {
 
   for (const height of heights) {
     const shelfY = height - thickness;
-    for (const outline of [leftOutline, backOutline]) {
+    const isTop = height === topHeight;
+
+    for (const outline of isTop ? [mitredLeft, backOutline] : [squareLeft]) {
       const shelf = slab(outline, thickness, mats.shelf);
       shelf.position.y = shelfY;
       shelf.castShadow = true;
@@ -96,7 +107,7 @@ export function buildShelves({ spec, d, mats }: BuildContext): THREE.Group {
       group.add(shelf);
     }
     for (const z of bracketZs) leftBracket(z, shelfY);
-    for (const x of bracketXs) backBracket(x, shelfY);
+    if (isTop) for (const x of bracketXs) backBracket(x, shelfY);
   }
 
   return group;

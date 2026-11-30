@@ -120,7 +120,10 @@ export function buildTakeoff(d: Derived): Takeoff {
 
   const legLength = mm(top.height - top.thickness);
   const shelfCount = shelf.heights.length;
-  const bracketCount = shelfCount * (shelf.bracketZs.length + shelf.bracketXs.length);
+  /* The back run exists on the top shelf only. */
+  const backShelfCount = shelfCount > 0 ? 1 : 0;
+  const bracketCount =
+    shelfCount * shelf.bracketZs.length + backShelfCount * shelf.bracketXs.length;
 
   const items: CutItem[] = [
     {
@@ -156,7 +159,7 @@ export function buildTakeoff(d: Derived): Takeoff {
       stock: 'shelf',
       note:
         shelfCount > 0
-          ? `Mitred 45° at the corner; at ${shelf.heights.map((h) => mm(h)).join(' / ')} mm above the floor.`
+          ? `One at each level: ${shelf.heights.map((h) => mm(h)).join(' / ')} mm above the floor; only the top one mitres.`
           : undefined,
     },
     {
@@ -166,9 +169,9 @@ export function buildTakeoff(d: Derived): Takeoff {
       length: mm(shelf.backLength),
       width: mm(shelf.depth),
       thickness: mm(shelf.thickness),
-      qty: shelfCount,
+      qty: backShelfCount,
       stock: 'shelf',
-      note: 'Mitred 45° into the long run at the corner.',
+      note: 'The top shelf only; mitred 45° into the long run at the corner.',
     },
     {
       id: 'leg',
@@ -244,7 +247,7 @@ export function buildTakeoff(d: Derived): Takeoff {
       ? 'No shelf fits under this ceiling.'
       : secondShelf === undefined
         ? `One shelf, ${mm(firstShelf - top.height)} mm above the worktop, wrapping the corner.`
-        : `First shelf ${mm(firstShelf - top.height)} mm above the worktop, ${mm(secondShelf - firstShelf)} mm between shelves; both wrap the corner.`;
+        : `First shelf ${mm(firstShelf - top.height)} mm above the worktop, ${mm(secondShelf - firstShelf)} mm between shelves; only the top one wraps the corner.`;
 
   const notes = [
     `Long run ${mm(top.leftLength)} mm, return ${mm(top.backLength)} mm; both mitred 45° over the corner, under a jointing strip.`,
@@ -262,7 +265,7 @@ export function buildTakeoff(d: Derived): Takeoff {
     `Cut both tops with a 45° mitre over the corner, joint them on the connecting strip, then fix ${top.legs.length} legs ${mm(LEG_INSET)} mm in from the front edge.`,
     firstShelf === undefined
       ? 'No shelf: the ceiling is too low for one above the worktop.'
-      : `Hang ${shelf.heights.length === 1 ? 'one shelf' : 'two shelves'} ${mm(firstShelf - top.height)} mm above the top${secondShelf === undefined ? '' : ` and ${mm(secondShelf - firstShelf)} mm apart`}, on the bracket centres in the plan, mitring the runs over the corner.`,
+      : `Hang ${shelf.heights.length === 1 ? 'one shelf' : 'two shelves'} ${mm(firstShelf - top.height)} mm above the top${secondShelf === undefined ? '' : ` and ${mm(secondShelf - firstShelf)} mm apart`}, on the bracket centres in the plan, mitring only the top run over the corner.`,
     `Hang the door on the right, then check the ${mm(d.door.pierToWorktop)} mm pier and the swing.`,
   ];
 

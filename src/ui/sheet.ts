@@ -72,7 +72,7 @@ function render(spec: Spec, preview: string | null): string {
     <div class="sheet-title">
       <p class="sheet-kicker">Cellar storage · design study</p>
       <h2 id="sheetTitle">Build sheet</h2>
-      <p class="sheet-sub">Mitred L-shaped worktop, shelves round two walls and an inward-opening door</p>
+      <p class="sheet-sub">Mitred L-shaped worktop, two shelves with the top one round the corner, and an inward-opening door</p>
     </div>
     <dl class="sheet-meta">
       <div><dt>Room</dt><dd>${mm(d.spec.width)} × ${mm(d.spec.length)} × ${mm(d.spec.height)}</dd></div>

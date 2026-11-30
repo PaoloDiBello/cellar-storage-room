@@ -196,7 +196,7 @@ describe('the take-off draws from real boards', () => {
     /* Waste is reported per board, the way the question was asked. */
     const note = takeoff.notes.find((entry) => entry.startsWith('Boards to buy')) ?? '';
     expect(note).toContain('2 × 3050 × 620 × 38 mm worktop (29% offcut)');
-    expect(note).toContain('1 × 3050 × 1220 × 24 mm shelf (29% offcut)');
+    expect(note).toContain('1 × 3050 × 1220 × 24 mm shelf (41% offcut)');
   });
 });
 

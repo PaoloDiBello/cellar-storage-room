@@ -24,7 +24,7 @@ describe('buildTakeoff', () => {
     });
   });
 
-  it('orders both shelf runs at every level', () => {
+  it('orders a left board at every level and a back board on the top one', () => {
     expect(byId('shelf-left')).toMatchObject({
       length: 2950,
       width: 300,
@@ -35,7 +35,7 @@ describe('buildTakeoff', () => {
       length: 1450,
       width: 300,
       thickness: 24,
-      qty: 2,
+      qty: 1,
     });
   });
 
@@ -44,12 +44,12 @@ describe('buildTakeoff', () => {
     expect(d.shelves.bracketZs).toHaveLength(4);
     expect(d.shelves.bracketXs).toHaveLength(2);
     expect(byId('leg')).toMatchObject({ length: 862, qty: 5, stock: 'steel' });
-    expect(byId('bracket')).toMatchObject({ length: 260, qty: 12, stock: 'steel' });
+    expect(byId('bracket')).toMatchObject({ length: 260, qty: 10, stock: 'steel' });
   });
 
   it('quotes the boards it nested the pieces onto, not a percentage', () => {
     expect(takeoff.areas.worktop).toBeCloseTo(2.7, 6);
-    expect(takeoff.areas.shelf).toBeCloseTo(2.64, 6);
+    expect(takeoff.areas.shelf).toBeCloseTo(2.205, 6);
     expect(takeoff.longestPiece).toBe(3000);
 
     /* Two 3.05 m blanks carry the two mitred tops; one sheet carries the shelves. */
@@ -59,7 +59,7 @@ describe('buildTakeoff', () => {
       { length: 3050, width: 1220 },
     ]);
     expect(takeoff.boardArea).toBeCloseTo(1.891 + 1.891 + 3.721, 3);
-    expect(takeoff.wasteArea).toBeCloseTo(takeoff.boardArea - 5.34, 3);
+    expect(takeoff.wasteArea).toBeCloseTo(takeoff.boardArea - 4.905, 3);
     expect(takeoff.wasteFraction).toBeGreaterThan(0);
     expect(takeoff.wasteFraction).toBeLessThan(1);
   });

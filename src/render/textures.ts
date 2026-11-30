@@ -169,10 +169,12 @@ function drawWorktop(ctx: CanvasRenderingContext2D, w: number, h: number, seed: 
     ctx.stroke();
   }
 
-  for (let v = 0; v < 11; v++) {
+  /* The real laminate is a busy Carrara: many fine veins, not a few broad
+     ones. Twenty veins over the 1.5 m run puts them about 75 mm apart. */
+  for (let v = 0; v < 22; v++) {
     const points: Array<[number, number]> = [];
     let x = -24;
-    let y = (v + 0.5 + (rng.next() - 0.5) * 0.65) * (h / 11);
+    let y = (v + 0.5 + (rng.next() - 0.5) * 0.75) * (h / 22);
     points.push([x, y]);
     while (x < w + 24) {
       x += 16 + rng.next() * 30;
@@ -185,7 +187,7 @@ function drawWorktop(ctx: CanvasRenderingContext2D, w: number, h: number, seed: 
       ctx.lineWidth = weight;
       ctx.stroke();
     };
-    const width = 1.2 + rng.next() * 3.8;
+    const width = 0.7 + rng.next() * 2.2;
 
     /* A soft grey halo, a grey body, then a thin darker core. */
     ctx.strokeStyle = `rgba(146,151,154,${0.1 + rng.next() * 0.1})`;
@@ -213,10 +215,25 @@ function drawWorktop(ctx: CanvasRenderingContext2D, w: number, h: number, seed: 
     }
   }
 
-  /* Fine grey specks keep the surface from looking vector-clean up close. */
-  for (let i = 0; i < 900; i++) {
-    ctx.fillStyle = `rgba(118,124,128,${rng.next() * 0.05})`;
-    ctx.fillRect(rng.next() * w, rng.next() * h, 1.2, 1.2);
+  /* Fine grey specks and hairline crackle keep the surface from looking
+     vector-clean up close, the way the printed pattern does. */
+  for (let i = 0; i < 1400; i++) {
+    ctx.fillStyle = `rgba(118,124,128,${rng.next() * 0.06})`;
+    ctx.fillRect(rng.next() * w, rng.next() * h, 1.1, 1.1);
+  }
+  for (let i = 0; i < 26; i++) {
+    let x = rng.next() * w;
+    let y = rng.next() * h;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    for (let step = 0; step < 3; step++) {
+      x += (rng.next() - 0.5) * 22;
+      y += (rng.next() - 0.5) * 10;
+      ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = `rgba(126,132,136,${0.05 + rng.next() * 0.07})`;
+    ctx.lineWidth = 0.5;
+    ctx.stroke();
   }
 }
 

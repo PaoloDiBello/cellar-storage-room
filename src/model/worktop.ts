@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { BuildContext } from './helpers';
-import { put, shadowOn, slab } from './helpers';
+import { box, put, shadowOn, slab } from './helpers';
 
 /**
  * L-shaped worktop: a run along the worktop wall (x = W) plus a return across
@@ -53,22 +53,29 @@ export function buildWorktop({ spec, d, mats }: BuildContext): THREE.Group {
   strip.castShadow = true;
   group.add(strip);
 
-  /* Chrome legs: a 40 mm post with a black adjustable foot. */
+  /*
+   * Chrome legs: a flat oval post 48 × 26 mm, the section the finished room's
+   * table legs have, on a black adjustable foot. Each arrives with its paper
+   * label wrapped near the top.
+   */
   const footHeight = 0.02;
   const legHeight = height - thickness - footHeight;
+  const ovalSection = 0.55;
   const leg = (x: number, z: number): void => {
     const post = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.02, 0.02, legHeight, 20),
+      new THREE.CylinderGeometry(0.024, 0.024, legHeight, 24),
       mats.chromeSatin,
     );
+    post.scale.z = ovalSection;
     put(post, x, footHeight + legHeight / 2, z, group);
     post.castShadow = true;
 
-    const foot = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.022, 0.026, footHeight, 20),
-      mats.dark,
-    );
+    const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.027, 0.03, footHeight, 24), mats.dark);
+    foot.scale.z = ovalSection;
     put(foot, x, footHeight / 2, z, group);
+
+    const label = box(0.002, 0.07, 0.034, mats.tub);
+    put(label, x - 0.024, height - 0.235, z, group);
   };
 
   /* Positions come from derive() so the cut list and the model agree. */

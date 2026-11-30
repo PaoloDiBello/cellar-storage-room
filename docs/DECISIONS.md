@@ -353,3 +353,32 @@ supersedes ADR-016 (the top is printed laminate, with no oak under the pattern)
 and the board figures in ADR-018. Cost: two render passes' worth of new material
 keys (`bracket`, `chromeSatin`), and the shelf geometry is a shape rather than a
 box, so the spec sweep has to keep proving it at every room size.
+
+---
+
+## ADR-020 — Second pass against the photographs
+
+**Context.** A closer read of the same eleven stills, at full resolution, found
+five things the first pass had guessed wrong. The back wall carries **one**
+shelf, the top one; the lower board stops square at the corner, leaving the wall
+above the socket clear. A 100 mm painted **skirting** runs along the three walls
+and was missing entirely. The legs are **flat oval** chrome with a paper label
+and a black foot, not round posts. The laminate's veining is much **finer** than
+a dozen broad strokes. And the room's contents include the big orange **trug**, a
+yellow crate beside it and a three-high stack of Really Useful boxes under the
+bench, all of which the model lacked. The page also shipped with no favicon: the
+head still disabled one with `href="data:,"`.
+
+**Decision.** `shelves.ts` draws a back run on the top level only and cuts the
+lower left board square; `takeoff.ts` orders one back board instead of one per
+level. `shell.ts` adds 100 × 12 mm painted skirting. The legs become a 48 × 26 mm
+oval chrome section with a label and an oval black foot. `drawWorktop()` paints
+22 fine veins per 1.5 m plus hairline crackle, and the contents gain the trug,
+the yellow crate and the stacked boxes. The favicon is a 32 px SVG data URI of
+the mitred plan, so it stays inside the single file and works over `file://`.
+
+**Consequences.** The shelf cut list is three pieces (C × 2, D × 1) and the board
+order is the same three boards, but the default offcut rises from 29% to 35% (the
+shelf board is 41%): the back run only needs one board. Bracket count drops from
+12 to 10. The file grows about 2 kB and the four visual baselines had to be
+re-rendered. This corrects ADR-019's claim that both shelves wrap the corner.

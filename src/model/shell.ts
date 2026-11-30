@@ -51,6 +51,38 @@ export function buildShell({ spec, d, mats }: BuildContext): ShellParts {
   const backWall = put(box(W + 2 * T, H, T, mats.wall), W / 2, H / 2, L + T / 2, group);
   for (const wall of [leftWall, rightWall, backWall]) wall.receiveShadow = true;
 
+  /*
+   * 100 mm painted skirting along the three walls the camera sees. The stills
+   * show it clearly against the black floor, and without it the walls read as
+   * bare boxes meeting the rubber.
+   */
+  const SKIRTING_HEIGHT = 0.1;
+  const SKIRTING_THICKNESS = 0.012;
+  const skirting = [
+    put(
+      box(SKIRTING_THICKNESS, SKIRTING_HEIGHT, L, mats.trim),
+      W - SKIRTING_THICKNESS / 2,
+      SKIRTING_HEIGHT / 2,
+      L / 2,
+      group,
+    ),
+    put(
+      box(SKIRTING_THICKNESS, SKIRTING_HEIGHT, L, mats.trim),
+      SKIRTING_THICKNESS / 2,
+      SKIRTING_HEIGHT / 2,
+      L / 2,
+      group,
+    ),
+    put(
+      box(W, SKIRTING_HEIGHT, SKIRTING_THICKNESS, mats.trim),
+      W / 2,
+      SKIRTING_HEIGHT / 2,
+      L - SKIRTING_THICKNESS / 2,
+      group,
+    ),
+  ];
+  for (const board of skirting) board.receiveShadow = true;
+
   /* entrance wall with the door opening */
   const entranceWall = new THREE.Group();
   group.add(entranceWall);

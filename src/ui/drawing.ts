@@ -102,7 +102,10 @@ function styles(prefix: string): string {
     .wall { fill: #e9e4d9; stroke: #1b1d20; stroke-width: 0.35; stroke-linejoin: round; }
     .outline { fill: none; stroke: #1b1d20; stroke-width: 0.5; }
     .thin { fill: none; stroke: #1b1d20; stroke-width: 0.25; }
+    /* The jointing strip across the mitre, not a cut line. */
+    .joint { fill: none; stroke: #aab0b5; stroke-width: 0.9; }
     .soft { fill: none; stroke: #8a8f96; stroke-width: 0.22; }
+    .skirting { fill: #f4f1ea; stroke: #c9c4b8; stroke-width: 0.2; }
     .dash { fill: none; stroke: #6b7076; stroke-width: 0.22; stroke-dasharray: 2 1.3; }
     /* Worktop: white marble laminate, hatched cool like the board. */
     .worktop { fill: url(#hatch-${prefix}); stroke: #8f959b; stroke-width: 0.3; }
@@ -194,8 +197,8 @@ export function planSvg(d: Derived): Drawing {
     at(W - mm(top.depth), L - mm(top.depth)),
   ].join(' ');
   parts.push(`<polygon points="${worktopPoints}" class="worktop"/>`);
-  /* The mitre seam, drawn where the jointing strip sits. */
-  parts.push(line(sx(W - mm(top.depth)), sy(L - mm(top.depth)), sx(W), sy(L), 'thin'));
+  /* The mitre, drawn as the jointing strip that covers it. */
+  parts.push(line(sx(W - mm(top.depth)), sy(L - mm(top.depth)), sx(W), sy(L), 'joint'));
 
   /* Legs. */
   const legSize = Math.max(1.1, LEG_SECTION / scale);
@@ -357,8 +360,9 @@ export function elevationSvg(d: Derived): Drawing {
   parts.push(rect(0, 0, boxW, boxH, 'paper'));
   parts.push(rect(PAD, PAD, drawW, drawH, 'floor'));
 
-  /* Floor and ceiling lines. */
+  /* Floor and ceiling lines, then the skirting the room actually has. */
   parts.push(line(PAD - 3, ey(0), PAD + drawW + 3, ey(0), 'outline'));
+  parts.push(rect(PAD, ey(100), drawW, 100 / scale, 'skirting'));
   parts.push(line(PAD, ey(H), PAD + drawW, ey(H), 'thin'));
   parts.push(line(PAD, PAD, PAD, ey(0), 'thin'));
   parts.push(line(PAD + drawW, PAD, PAD + drawW, ey(0), 'thin'));

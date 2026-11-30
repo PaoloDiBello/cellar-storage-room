@@ -59,8 +59,10 @@ is signed off.
   one a merchant can fill.
 - **As-built reconciliation** — the finished room's photographs and video were
   read back into the model: mitred top with a jointing strip, chrome legs, no
-  aprons, white shelves wrapping both walls on diagonal brackets, and a white
-  marble laminate instead of oak under the pattern. The cut list follows.
+  aprons, white shelves on diagonal brackets (the top one wrapping the corner),
+  a white skirting, oval chrome legs with labels and a white marble laminate
+  instead of oak under the pattern. The cut list follows, and the page carries
+  an inlined SVG favicon rather than none.
 - **Presets and link previews** — `?preset=workshop|pantry|bike` opens a finished
   layout, and the page carries Open Graph metadata so a shared link shows the
   room rather than a grey rectangle.
