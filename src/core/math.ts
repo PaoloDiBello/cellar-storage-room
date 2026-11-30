@@ -26,3 +26,8 @@ export function easeInOutCubic(t: number): number {
 export function cm(metres: number): number {
   return Math.round(metres * 100);
 }
+
+/** Rounded to millimetres, for the build sheet and its cut list. */
+export function mm(metres: number): number {
+  return Math.round(metres * 1000);
+}

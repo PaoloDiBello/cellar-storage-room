@@ -1,4 +1,4 @@
-import { cm } from '../core/math';
+import { cm, mm } from '../core/math';
 import type { Check, Derived } from '../types';
 
 /**
@@ -25,34 +25,41 @@ function check(id: string, label: string, value: string, passes: boolean, note: 
     : { id, label, value, state: 'attention', note };
 }
 
+export type CheckUnits = 'cm' | 'mm';
+
+/** The panel reads in centimetres; the build sheet reads in millimetres. */
+function format(metres: number, units: CheckUnits): string {
+  return units === 'mm' ? `${mm(metres)} mm` : `${cm(metres)} cm`;
+}
+
 /**
  * The verdict the panel shows above the controls: each row is a question the
  * room asks, answered with a number and a pass/attention state.
  */
-export function buildChecks(d: Derived): Check[] {
+export function buildChecks(d: Derived, units: CheckUnits = 'cm'): Check[] {
   const checks: Check[] = [
     check(
       'walkway',
       'Clear walkway',
-      `${cm(d.walkway)} cm`,
+      format(d.walkway, units),
       d.walkway >= CHECK_LIMITS.walkway,
-      `Under ${cm(CHECK_LIMITS.walkway)} cm is tight to carry things through.`,
+      `Under ${format(CHECK_LIMITS.walkway, units)} is tight to carry things through.`,
     ),
     check(
       'swing',
       'Door swing',
       d.door.swingClearance >= 0
-        ? `${cm(d.door.swingClearance)} cm clear`
-        : `${cm(-d.door.swingClearance)} cm overlap`,
+        ? `${format(d.door.swingClearance, units)} clear`
+        : `${format(-d.door.swingClearance, units)} overlap`,
       d.door.swingClearance >= CHECK_LIMITS.swing,
       'The open leaf would reach the worktop.',
     ),
     check(
       'knee',
       'Knee space',
-      `${cm(d.kneeSpaceLength)} cm long`,
+      `${format(d.kneeSpaceLength, units)} long`,
       d.kneeSpaceLength >= CHECK_LIMITS.kneeSpace,
-      `A chair needs about ${cm(CHECK_LIMITS.kneeSpace)} cm of run.`,
+      `A chair needs about ${format(CHECK_LIMITS.kneeSpace, units)} of run.`,
     ),
   ];
 
@@ -63,9 +70,9 @@ export function buildChecks(d: Derived): Check[] {
       check(
         'headroom',
         'Shelf headroom',
-        `${cm(headroom)} cm`,
+        format(headroom, units),
         headroom >= CHECK_LIMITS.shelfHeadroom,
-        `Tight for the ${cm(CHECK_LIMITS.shelfHeadroom)} cm crates on the shelves.`,
+        `Tight for the ${format(CHECK_LIMITS.shelfHeadroom, units)} crates on the shelves.`,
       ),
     );
   }
@@ -74,9 +81,9 @@ export function buildChecks(d: Derived): Check[] {
     check(
       'ladder',
       'Walkway at ladder',
-      `${cm(d.ladderClearance)} cm`,
+      format(d.ladderClearance, units),
       d.ladderClearance >= CHECK_LIMITS.ladderWalkway,
-      `The leaning ladder leaves less than ${cm(CHECK_LIMITS.ladderWalkway)} cm to pass.`,
+      `The leaning ladder leaves less than ${format(CHECK_LIMITS.ladderWalkway, units)} to pass.`,
     ),
   );
 

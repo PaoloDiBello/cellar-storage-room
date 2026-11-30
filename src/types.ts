@@ -70,6 +70,13 @@ export interface DoorModel {
   swingClearance: number;
 }
 
+export interface WorktopLeg {
+  /** Position across the room, from the blank wall. */
+  x: number;
+  /** Position along the room, from the entrance. */
+  z: number;
+}
+
 export interface WorktopModel {
   startZ: number;
   leftLength: number;
@@ -77,6 +84,19 @@ export interface WorktopModel {
   thickness: number;
   height: number;
   depth: number;
+  /** Steel leg positions, shared by the builder and the cut list. */
+  legs: WorktopLeg[];
+}
+
+export interface ShelfModel {
+  heights: number[];
+  z0: number;
+  z1: number;
+  length: number;
+  thickness: number;
+  depth: number;
+  /** Bracket positions along the shelf run. */
+  bracketZs: number[];
 }
 
 export interface CeilingBand {
@@ -101,15 +121,6 @@ export interface CeilingModel {
   bands: CeilingBand[];
   /** Boxing running along the walls; its lower edge is the step the design calls for. */
   soffit: CeilingSoffit;
-}
-
-export interface ShelfModel {
-  heights: number[];
-  z0: number;
-  z1: number;
-  length: number;
-  thickness: number;
-  depth: number;
 }
 
 export interface Derived {

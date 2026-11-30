@@ -95,3 +95,50 @@ test.describe('built file over file://', () => {
     }
   });
 });
+
+test.describe('build sheet', () => {
+  test('opens with B, shows the take-off, closes with Escape', async ({ page }) => {
+    const errors = trackErrors(page);
+    await page.goto(pageUrl);
+    await page.waitForFunction(() => Boolean(window.__cellar));
+
+    const sheet = page.locator('#sheetOverlay');
+    await expect(sheet).toBeHidden();
+
+    await page.keyboard.press('b');
+    await expect(sheet).toBeVisible();
+    await expect(page.locator('#sheet h2')).toHaveText('Build sheet');
+    await expect(page.locator('.cut-list tbody tr')).toHaveCount(8);
+    await expect(page.locator('.cut-list tbody tr').first()).toContainText('3000 × 600 × 38');
+    await expect(page.locator('.sheet-checks li')).toHaveCount(5);
+    await expect(page.locator('.sheet-figure svg')).toHaveCount(2);
+    await expect(page.locator('.sheet-total')).toContainText('longest piece 3000 mm');
+
+    await page.keyboard.press('Escape');
+    await expect(sheet).toBeHidden();
+    expect(errors).toEqual([]);
+  });
+
+  test('opens from ?sheet=1 and follows the dimensions', async ({ page }) => {
+    await page.goto(`${pageUrl}?w=160&l=340&sheet=1`);
+    await page.waitForFunction(() => Boolean(window.__cellar));
+
+    await expect(page.locator('#sheetOverlay')).toBeVisible();
+    await expect(page.locator('.sheet-meta')).toContainText('1600 × 3400');
+    await expect(page.locator('.cut-list tbody tr')).toHaveCount(8);
+    expect((await page.locator('#sheet').boundingBox())?.width ?? 0).toBeGreaterThan(600);
+  });
+
+  test('lays the sheet out on A3 landscape for print', async ({ page }) => {
+    await page.goto(`${pageUrl}?sheet=1`);
+    await page.waitForFunction(() => Boolean(window.__cellar));
+    await page.emulateMedia({ media: 'print' });
+
+    /* A3 at 96 dpi is 1587 × 1123 px. */
+    const box = await page.locator('#sheet').boundingBox();
+    expect(box?.width ?? 0).toBeGreaterThan(1500);
+    expect(box?.width ?? 0).toBeLessThan(1650);
+    expect(box?.height ?? 0).toBeGreaterThan(1080);
+    expect(box?.height ?? 0).toBeLessThan(1160);
+  });
+});

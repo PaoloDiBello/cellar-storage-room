@@ -39,8 +39,11 @@ is signed off.
   published at <https://paolodibello.github.io/cellar-storage-room/>; pushing a
   rebuilt `index.html` is the deploy.
 - **MIT licence** — `LICENSE` at the root, so the model can be reused.
-- **Continuous integration** — `.github/workflows/ci.yml` runs `build`, `check`
-  and `test:e2e` on every push to `main`.
+- **Continuous integration** — `.github/workflows/ci.yml` runs `format:check`,
+  `build`, `check` and `test:e2e` on every push to `main`.
+- **Build sheet** — `B` or `?sheet=1` renders an A3 landscape plan at 1:25, a
+  1:20 elevation, a millimetre cut list and an assembly order from the same
+  `derive()`; `Escape` closes it and the browser prints or saves it as PDF.
 
 ## P2 — the next level
 

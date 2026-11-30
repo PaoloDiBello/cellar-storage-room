@@ -24,6 +24,13 @@ const DOOR_OPEN_ANGLE = Math.PI * 0.53;
 /* The leaning ladder's base stands this far out from the blank wall. */
 const LADDER_LEAN_DEPTH = 0.3;
 
+/* Legs sit this far in from the board edge; intermediate legs keep spans short. */
+export const LEG_INSET = 0.045;
+const LEG_SPACING = 1.2;
+/* Shelf brackets start and finish this far in from the shelf ends. */
+const BRACKET_INSET = 0.15;
+const BRACKET_SPACING = 1.0;
+
 /* Invariants the builders rely on, named so the reasons can quote them. */
 const MIN_WALKWAY = 0.45;
 const MIN_WORKTOP_RUN = 0.8;
@@ -165,6 +172,19 @@ export function sanitizeSpec(input: Partial<Spec> = {}): Spec {
   return sanitizeWithReport(input).spec;
 }
 
+/**
+ * Even support positions from `from + inset` to `to - inset`, with no gap
+ * longer than `maxSpacing`. Returns the midpoint if the span is too small for
+ * two insets.
+ */
+function spread(from: number, to: number, inset: number, maxSpacing: number): number[] {
+  const a = from + inset;
+  const b = to - inset;
+  if (b <= a) return [(from + to) / 2];
+  const gaps = Math.max(1, Math.ceil((b - a) / maxSpacing));
+  return Array.from({ length: gaps + 1 }, (_, i) => a + ((b - a) * i) / gaps);
+}
+
 /** Pure projection of a spec into every number the scene builders need. */
 export function derive(input: Spec): Derived {
   const spec = sanitizeSpec(input);
@@ -175,11 +195,23 @@ export function derive(input: Spec): Derived {
   const latchX = hingeX + doorWidth;
 
   const shelfZ1 = length - SHELF_Z1_MARGIN;
+  const backLength = width - worktopDepth;
 
   const bandDepth = Math.min(CEILING_BAND_DEPTH, length * CEILING_BAND_RATIO);
   const bandUnderside = height - CEILING_DROP;
 
   const walkway = width - worktopDepth;
+
+  /* One row of legs under each run. The rows cross at the inside corner, so
+     the L is supported on both sides rather than at a single shared post. */
+  const leftLegX = width - worktopDepth + LEG_INSET;
+  const backLegZ = length - worktopDepth + LEG_INSET;
+  const legs = [
+    ...spread(worktopStart, length, LEG_INSET, LEG_SPACING).map((z) => ({ x: leftLegX, z })),
+    ...spread(0, backLength, LEG_INSET, LEG_SPACING).map((x) => ({ x, z: backLegZ })),
+  ];
+
+  const bracketZs = spread(SHELF_Z0, shelfZ1, BRACKET_INSET, BRACKET_SPACING);
 
   return {
     spec,
@@ -202,10 +234,11 @@ export function derive(input: Spec): Derived {
     worktop: {
       startZ: worktopStart,
       leftLength: length - worktopStart,
-      backLength: width - worktopDepth,
+      backLength,
       thickness: TOP_THICKNESS,
       height: spec.worktopHeight,
       depth: worktopDepth,
+      legs,
     },
     shelves: {
       heights: SHELF_HEIGHTS.filter((h) => h < height - 0.25),
@@ -214,6 +247,7 @@ export function derive(input: Spec): Derived {
       length: Math.max(0.4, shelfZ1 - SHELF_Z0),
       thickness: SHELF_THICKNESS,
       depth: spec.shelfDepth,
+      bracketZs,
     },
     ceiling: {
       drop: CEILING_DROP,

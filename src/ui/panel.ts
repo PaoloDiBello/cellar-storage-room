@@ -18,6 +18,7 @@ export interface PanelCallbacks {
   onResetView(): void;
   onResetAll(): void;
   onSave(): void;
+  onBuildSheet(): void;
 }
 
 export interface Panel {
@@ -176,6 +177,9 @@ export function createPanel(root: HTMLElement, callbacks: PanelCallbacks): Panel
     callbacks.onResetView(),
   );
   required<HTMLButtonElement>(root, '#save').addEventListener('click', () => callbacks.onSave());
+  required<HTMLButtonElement>(root, '#buildSheet').addEventListener('click', () =>
+    callbacks.onBuildSheet(),
+  );
 
   /* Discarding the user's measurements takes two clicks, 4 s apart. */
   let armed = false;

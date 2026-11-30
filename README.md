@@ -27,6 +27,10 @@ self-contained HTML file that opens offline by double-click.
   itself in the panel instead of quietly moving the plan.
 - **Four framed views** — dollhouse, plan, eye-level entrance and a wall
   elevation — plus PNG export, shareable URLs and keyboard control.
+- **A build sheet, not just a picture.** `B` (or `?sheet=1`) opens an A3 sheet
+  generated from the same numbers: a plan at 1:25, a 1:20 elevation, a
+  millimetre cut list, the clearance verdict and an assembly order — printable,
+  or saved as a PDF from the print dialog.
 
 | 3D                                           | Plan                                              |
 | -------------------------------------------- | ------------------------------------------------- |
@@ -44,7 +48,7 @@ open index.html
 npm install
 npm run dev        # http://localhost:5173
 npm run build      # typecheck → bundle → publish the root index.html
-npm run check      # typecheck + lint + 38 unit tests
+npm run check      # typecheck + lint + 55 unit tests
 ```
 
 Requires Node 22.12+. Chrome is only needed for the Playwright suite.
@@ -127,14 +131,15 @@ model treats them as assumptions, not survey data.
 | **Left wall** | Elevation of the worktop wall — top, shelves, knee space                           |
 
 Other controls: **Dimensions**, **Contents** (crates, tubs, stool, bucket,
-carton and the ladder), **Cutaway**, **Ceiling**, **Save PNG**, **Reset view**,
-and a two-click **Reset to the defaults**.
+carton and the ladder), **Cutaway**, **Ceiling**, **Build sheet**, **Save PNG**,
+**Reset view**, and a two-click **Reset to the defaults**.
 
 | Key                   | Action                                 |
 | --------------------- | -------------------------------------- |
 | `1` `2` `3` `4`       | 3D, Plan, Entrance, Left wall          |
 | `D` / `I` / `C` / `E` | Dimensions, Contents, Cutaway, Ceiling |
 | `R` / `S`             | Reset the camera / save a PNG          |
+| `B` / `Esc`           | Open the build sheet / close it        |
 
 Drag to orbit, scroll to zoom, right-drag to pan. Shortcuts are ignored while a
 field or menu has focus, and `prefers-reduced-motion` turns camera moves into
@@ -155,10 +160,30 @@ index.html?view=left&w=160&l=340&th=95&td=55
 | `view`          | `iso`, `plan`, `entry`, `left` | —    |
 | `w` / `l` / `h` | room width, length, height     | cm   |
 | `th` / `td`     | worktop height, depth          | cm   |
+| `sheet`         | `1` opens the build sheet      | —    |
 
 State is also kept in `localStorage` (`cellar-storage:v2`) and sanitised on load:
 the walkway can never fall below 45 cm, the door always fits, and the worktop
 always keeps at least 80 cm of run.
+
+## Build sheet
+
+Press `B`, click **Build sheet**, or open `index.html?sheet=1` for the A3
+landscape sheet of whatever is on screen. Nothing on it is typed by hand — it is
+rendered from the same `Derived` object as the 3D view.
+
+| Block          | What it gives you                                                                                   |
+| -------------- | --------------------------------------------------------------------------------------------------- |
+| 01 · Plan      | 1:25 plan with hatched walls, the door swing, the ladder footprint, the socket and chain dimensions |
+| 02 · Elevation | 1:20 worktop-wall elevation: top, shelves, legs, knee space, heights and shelf spacing              |
+| Cut list       | every piece in millimetres with quantity, board areas, 10 % waste and the longest piece             |
+| Clearances     | the panel's checks, printed in millimetres                                                          |
+| Assembly       | the order the pieces go in, and the site notes                                                      |
+
+One SVG user unit is one millimetre, so the drawings are true paper scale at
+1:25 and 1:20 — a ruler held against the printout measures the room. Print from
+the sheet (A3 landscape, `@page size: A3`) or use the browser's "save as PDF";
+`?sheet=1` makes that a one-click link.
 
 ## Stack
 
@@ -190,8 +215,11 @@ src/
   config/               defaults + slider limits, per-view camera definitions
   core/                 store, math, seeded RNG, disposal
   model/                pure derive() + one builder per object
+  model/takeoff.ts      cut list, board areas, waste, assembly order
   render/               textures, materials, lighting, DOM labels
   ui/panel.ts           panel bindings + verdict + spec table
+  ui/drawing.ts         scaled plan + elevation as standalone SVG
+  ui/sheet.ts           the printable A3 sheet overlay
 tests/
   unit/                 Vitest: derive, camera framing, store, RNG
   e2e/                  Playwright: the built file over file://

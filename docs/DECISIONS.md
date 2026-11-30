@@ -171,3 +171,24 @@ before it reaches the store.
 `http(s)` and still loads on `file://`. Where URL writing is blocked, the app
 keeps working and simply does not update the address bar. A corrupt payload
 cannot produce an impossible room.
+
+---
+
+## ADR-013 — The build sheet is generated from `derive()`, not drawn
+
+**Context.** A study that ends in a render is a picture. The same numbers can
+also produce the paperwork someone would actually build from, and that paperwork
+is the difference between a demo and a proposal.
+
+**Decision.** `src/model/takeoff.ts` turns `Derived` into a millimetre cut list,
+board areas and an assembly order; `src/ui/drawing.ts` renders a plan and a
+worktop-wall elevation where one SVG user unit is one millimetre; `src/ui/sheet.ts`
+composes both into an A3 landscape overlay opened with `B` or `?sheet=1` and
+printed with `window.print()`.
+
+**Consequences.** Nothing on the sheet can disagree with the model, because
+nothing on it is typed by hand. `buildChecks(d, 'mm')` lets the sheet print
+millimetres while the panel stays in centimetres. The sheet is modal, so the
+other shortcuts wait behind it, and `@page { size: A3 landscape }` makes the
+print match the screen. Cost: the drawing code is a second renderer to maintain,
+and its type sizes are set in px because user units are millimetres here.

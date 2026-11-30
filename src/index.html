@@ -178,6 +178,9 @@
         <dl class="spec" id="spec"></dl>
 
         <div class="foot">
+          <button type="button" id="buildSheet" class="sheet-button">
+            Build sheet <span>B</span>
+          </button>
           <button type="button" id="resetAll" class="ghost" hidden>Reset to the defaults</button>
           <button type="button" id="reset">Reset view</button>
           <button type="button" id="save">Save PNG</button>
@@ -187,8 +190,30 @@
 
     <p id="hint">
       Type a measurement in cm, or drag the slider<br />
-      Drag to orbit · scroll to zoom · 1–4 views · D I C E toggles · R reset · S save
+      Drag to orbit · scroll to zoom · 1–4 views · D I C E toggles · R reset · S save · B build sheet
     </p>
+
+    <div
+      id="sheetOverlay"
+      class="sheet-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="sheetTitle"
+      hidden
+    >
+      <div class="sheet-toolbar">
+        <p>Build sheet <span>A3 landscape · prints at the stated scale</span></p>
+        <div class="sheet-actions">
+          <button type="button" id="sheetPrint">Print / save PDF</button>
+          <button type="button" id="sheetClose">Close</button>
+        </div>
+      </div>
+      <div class="sheet-viewport" id="sheetViewport">
+        <div class="sheet-stage" id="sheetStage">
+          <article class="sheet" id="sheet" aria-label="Build sheet"></article>
+        </div>
+      </div>
+    </div>
 
     <div id="fallback" role="alert" hidden>
       <h2>3D view unavailable</h2>

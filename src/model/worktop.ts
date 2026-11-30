@@ -8,7 +8,7 @@ import { box, put, shadowOn } from './helpers';
  */
 export function buildWorktop({ spec, d, mats }: BuildContext): THREE.Group {
   const { width: W, length: L } = spec;
-  const { startZ, leftLength, backLength, thickness, height, depth } = d.worktop;
+  const { startZ, leftLength, backLength, thickness, height, depth, legs } = d.worktop;
   const group = new THREE.Group();
 
   const leftRun = put(
@@ -59,13 +59,8 @@ export function buildWorktop({ spec, d, mats }: BuildContext): THREE.Group {
     post.castShadow = true;
   };
 
-  for (const z of [0.55, 1.55, 2.55]) {
-    if (z > startZ + 0.1 && z < L - 0.05) leg(W - depth + 0.035, z);
-  }
-  for (const x of [0.25, 0.62]) {
-    if (x < W - depth - 0.1) leg(x, L - depth + 0.035);
-  }
-  leg(W - depth + 0.035, L - depth + 0.035);
+  /* Positions come from derive() so the cut list and the model agree. */
+  for (const position of legs) leg(position.x, position.z);
 
   return group;
 }

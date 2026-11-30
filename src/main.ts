@@ -26,9 +26,10 @@ function hasWebGL2(): boolean {
 const canvas = document.querySelector<HTMLCanvasElement>('#c');
 const labelsHost = document.querySelector<HTMLElement>('#labels');
 const panelRoot = document.querySelector<HTMLElement>('#panel');
+const sheetRoot = document.querySelector<HTMLElement>('#sheetOverlay');
 
-if (!canvas || !labelsHost || !panelRoot) {
-  fail('The page is missing its mount points (canvas, labels or panel).');
+if (!canvas || !labelsHost || !panelRoot || !sheetRoot) {
+  fail('The page is missing its mount points (canvas, labels, panel or sheet).');
 } else if (!hasWebGL2()) {
   fail(
     'This browser does not provide WebGL2, which the 3D view needs. ' +
@@ -36,7 +37,7 @@ if (!canvas || !labelsHost || !panelRoot) {
   );
 } else {
   try {
-    createApp({ canvas, labelsHost, panelRoot });
+    createApp({ canvas, labelsHost, panelRoot, sheetRoot });
   } catch (error) {
     fail(
       error instanceof Error

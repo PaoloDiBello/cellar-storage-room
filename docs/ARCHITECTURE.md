@@ -43,14 +43,17 @@ re-applies visibility. No module owns a mutable singleton.
 | `src/model/contents.ts`   | Crates, tubs, stool, toolbox, bucket, carton                                                           |
 | `src/model/dimensions.ts` | Dimension lines + label descriptors                                                                    |
 | `src/model/build.ts`      | Assembles all parts into `root` and returns named handles                                              |
+| `src/model/takeoff.ts`    | Millimetre cut list, board areas, waste allowance, assembly order, site notes                          |
 | `src/render/textures.ts`  | Seeded canvas textures (floor, socket, oak)                                                            |
 | `src/render/materials.ts` | PBR material library + crate cache                                                                     |
 | `src/render/lighting.ts`  | Hemisphere + key + three ceiling points                                                                |
 | `src/render/labels.ts`    | Projects `LabelSpec`s to DOM each frame                                                                |
 | `src/ui/panel.ts`         | Binds controls, renders the spec table, syncs state                                                    |
+| `src/ui/drawing.ts`       | Scaled plan and elevation as standalone SVG, one user unit per millimetre                              |
+| `src/ui/sheet.ts`         | Printable A3 sheet overlay: render, fit to viewport, focus trap, print                                 |
 | `src/styles.css`          | Panel, labels, hint, responsive rules                                                                  |
 | `scripts/publish.mjs`     | Copies `dist/index.html` to the root deliverable and checks it is self-contained                       |
-| `tests/unit/**`           | Vitest specs for `derive`, camera framing, store, RNG and maths                                        |
+| `tests/unit/**`           | Vitest specs for `derive`, take-off, drawing scales, camera framing, store, RNG and maths              |
 | `tests/e2e/**`            | Playwright specs against the built file over `file://`                                                 |
 
 Builders take `(ctx)` and return `THREE.Object3D`; they never read the store or
@@ -120,8 +123,10 @@ locally and Pages publishes a file that has just been opened in a browser.
 | Layer           | Tool                       | What it proves                                                                                                    |
 | --------------- | -------------------------- | ----------------------------------------------------------------------------------------------------------------- |
 | Pure maths      | Vitest                     | `derive`, `fitDistance`, `clamp`, seeded RNG determinism                                                          |
+| Build sheet     | Vitest                     | Cut list sizes/quantities/waste, longest piece, chosen drawing scale, SVG well-formedness                         |
 | Store           | Vitest                     | subscribe/unsubscribe, immutable patches                                                                          |
 | Artefact        | Playwright (system Chrome) | The built file opens over `file://`, renders a canvas, switches views, updates the spec, raises no console errors |
+| Sheet           | Playwright (system Chrome) | `B` / `?sheet=1` open it, the take-off renders, `Escape` closes, print layout is A3 landscape                     |
 | Visual (opt-in) | Playwright screenshots     | `VISUAL=1 npm run test:e2e` writes per-view PNGs for eyeballing                                                   |
 
 There is no golden-image gate by default: the scene is still being designed, and

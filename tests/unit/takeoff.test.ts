@@ -1,0 +1,75 @@
+import { describe, expect, it } from 'vitest';
+import { DEFAULT_SPEC } from '../../src/config/defaults';
+import { derive } from '../../src/model/derive';
+import { buildTakeoff } from '../../src/model/takeoff';
+
+describe('buildTakeoff', () => {
+  const d = derive(DEFAULT_SPEC);
+  const takeoff = buildTakeoff(d);
+  const byId = (id: string) => takeoff.items.find((item) => item.id === id);
+
+  it('cuts the long run and the return from the worktop board', () => {
+    expect(byId('worktop-run')).toMatchObject({
+      length: 3000,
+      width: 600,
+      thickness: 38,
+      qty: 1,
+    });
+    expect(byId('worktop-return')).toMatchObject({
+      length: 900,
+      width: 600,
+      thickness: 38,
+      qty: 1,
+    });
+  });
+
+  it('orders one shelf per level at the derived length', () => {
+    expect(byId('shelf')).toMatchObject({
+      length: 2630,
+      width: 300,
+      thickness: 24,
+      qty: 2,
+    });
+  });
+
+  it('counts the legs and brackets that the model actually draws', () => {
+    expect(d.worktop.legs).toHaveLength(6);
+    expect(d.shelves.bracketZs).toHaveLength(4);
+    expect(byId('leg')).toMatchObject({ length: 862, qty: 6, stock: 'steel' });
+    expect(byId('bracket')).toMatchObject({ length: 260, qty: 8, stock: 'steel' });
+  });
+
+  it('adds up finished board area and the waste allowance', () => {
+    expect(takeoff.areas.worktop).toBeCloseTo(2.34, 6);
+    expect(takeoff.areas.shelf).toBeCloseTo(1.578, 6);
+    expect(takeoff.areas.apron).toBeCloseTo(0.315, 6);
+    expect(takeoff.boardArea).toBeCloseTo(4.6563, 6);
+    expect(takeoff.longestPiece).toBe(3000);
+  });
+
+  it('quotes the room, walkway and shelf headroom in the notes', () => {
+    const notes = takeoff.notes.join(' ');
+    expect(notes).toContain('900 mm of walkway');
+    expect(notes).toContain('420 mm above the worktop');
+    expect(notes).toContain('360 mm between shelves');
+    expect(notes).toContain('1500 × 3300 × 2200 mm');
+  });
+
+  it('keeps every cut dimension a positive whole millimetre', () => {
+    for (const item of takeoff.items) {
+      expect(Number.isInteger(item.length)).toBe(true);
+      expect(Number.isInteger(item.width)).toBe(true);
+      expect(Number.isInteger(item.thickness)).toBe(true);
+      expect(item.length).toBeGreaterThan(0);
+      expect(item.width).toBeGreaterThan(0);
+      expect(item.qty).toBeGreaterThan(0);
+    }
+  });
+
+  it('follows a changed room rather than repeating the defaults', () => {
+    const small = buildTakeoff(derive({ ...DEFAULT_SPEC, width: 1.8, worktopDepth: 0.5 }));
+    const run = small.items.find((item) => item.id === 'worktop-return');
+    expect(run?.length).toBe(1300);
+    expect(run?.width).toBe(500);
+  });
+});

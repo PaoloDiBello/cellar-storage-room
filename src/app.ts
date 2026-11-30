@@ -12,6 +12,7 @@ import { createTextures, type TextureSet } from './render/textures';
 import { createLighting, type Lighting } from './render/lighting';
 import { LabelLayer } from './render/labels';
 import { createPanel, type PanelState } from './ui/panel';
+import { createSheet } from './ui/sheet';
 import type { Spec, ViewId, ViewState } from './types';
 
 export type AppState = PanelState;
@@ -20,6 +21,7 @@ export interface AppOptions {
   canvas: HTMLCanvasElement;
   labelsHost: HTMLElement;
   panelRoot: HTMLElement;
+  sheetRoot: HTMLElement;
 }
 
 export interface App {
@@ -112,8 +114,9 @@ interface CameraTween {
   duration: number;
 }
 
-export function createApp({ canvas, labelsHost, panelRoot }: AppOptions): App {
+export function createApp({ canvas, labelsHost, panelRoot, sheetRoot }: AppOptions): App {
   const store = createStore<AppState>(initialState());
+  const sheet = createSheet(sheetRoot);
 
   /* -- renderer ------------------------------------------------------- */
   const renderer = new THREE.WebGLRenderer({
@@ -333,6 +336,9 @@ export function createApp({ canvas, labelsHost, panelRoot }: AppOptions): App {
     onSave() {
       savePng();
     },
+    onBuildSheet() {
+      sheet.toggle(store.get().spec);
+    },
   });
 
   /* -- reactive wiring ------------------------------------------------ */
@@ -392,6 +398,22 @@ export function createApp({ canvas, labelsHost, panelRoot }: AppOptions): App {
     }
 
     const key = event.key.toLowerCase();
+
+    /* The sheet is modal: B closes it, everything else waits behind it. */
+    if (sheet.isOpen) {
+      if (key === 'b') {
+        event.preventDefault();
+        sheet.close();
+      }
+      return;
+    }
+
+    if (key === 'b') {
+      event.preventDefault();
+      sheet.open(store.get().spec);
+      return;
+    }
+
     const view = KEY_VIEWS[key];
     if (view) {
       event.preventDefault();
@@ -460,6 +482,11 @@ export function createApp({ canvas, labelsHost, panelRoot }: AppOptions): App {
   panel.sync(initial);
   renderer.setAnimationLoop(loop);
 
+  /* ?sheet=1 is the shareable, print-ready view of the same model. */
+  if (new URLSearchParams(location.search).get('sheet') === '1') {
+    sheet.open(initial.spec);
+  }
+
   const app: App = {
     store,
     setView,
@@ -469,6 +496,7 @@ export function createApp({ canvas, labelsHost, panelRoot }: AppOptions): App {
     destroy() {
       unsubscribe();
       resizeObserver.disconnect();
+      sheet.close();
       window.removeEventListener('keydown', onKeyDown);
       canvas.removeEventListener('webglcontextlost', onContextLost);
       canvas.removeEventListener('webglcontextrestored', onContextRestored);
