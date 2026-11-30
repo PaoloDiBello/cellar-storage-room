@@ -240,7 +240,13 @@ export function planSvg(d: Derived): Drawing {
   parts.push(rect(sx(socketX) - plate / 2, PAD - t, plate, t, 'paper'));
   parts.push(rect(sx(socketX) - plate / 2, PAD - t, plate, t, 'thin'));
   parts.push(line(sx(socketX), PAD, sx(socketX), PAD + 7, 'soft'));
-  parts.push(text(sx(socketX) + 1, PAD + 10.5, 'SOCKET', 'note'));
+  /*
+   * Label the socket in clear floor, not on the worktop hatch: at 1:40 the
+   * hatch swallows it, and at a narrow room the ladder label lands beside it.
+   */
+  const socketLabelY = sy(L - mm(top.depth)) + 7;
+  parts.push(line(sx(socketX), PAD, sx(socketX), socketLabelY - 2.2, 'soft'));
+  parts.push(text(sx(socketX) + 1, socketLabelY, 'SOCKET', 'note'));
 
   /* Dimensions around the outside. */
   const dimY = PAD + drawL + t + 8.5;
@@ -280,7 +286,8 @@ export function planSvg(d: Derived): Drawing {
       rotatedText(sx(W - mm(shelf.depth) / 2), sy(mm(shelf.z0) + 140), 'SHELVES ABOVE', 'lbl', -90),
     );
   }
-  parts.push(rotatedText(sx(150), sy(ladderZ), 'LADDER', 'lbl', -90));
+  /* Centred on the footprint, so it cannot collide with the socket note. */
+  parts.push(rotatedText(sx(300), sy(ladderZ), 'LADDER', 'lbl', -90));
   /* Centred on the doorway, outside the room, so it cannot read as the wall. */
   parts.push(
     text(
@@ -435,7 +442,7 @@ export function elevationSvg(d: Derived): Drawing {
       text(
         ex(L * 0.5),
         ey(mm(topShelf) + 120),
-        `${shelf.heights.length} SHELVES · ${mm(shelf.depth)} DEEP`,
+        `${shelf.heights.length} ${shelf.heights.length === 1 ? 'SHELF' : 'SHELVES'} · ${mm(shelf.depth)} DEEP`,
         'lbl',
         'text-anchor="middle"',
       ),

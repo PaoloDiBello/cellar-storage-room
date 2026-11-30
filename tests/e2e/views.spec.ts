@@ -136,6 +136,33 @@ test.describe('build sheet', () => {
     expect((await page.locator('#sheet').boundingBox())?.width ?? 0).toBeGreaterThan(600);
   });
 
+  test('fits A3 at both ends of the spec range', async ({ page }) => {
+    /* The smallest and largest rooms the sliders allow. */
+    const extremes = ['w=120&l=200&h=190&td=40&th=72', 'w=260&l=500&h=270&td=75&th=105'];
+
+    for (const query of extremes) {
+      await page.goto(`${pageUrl}?${query}&sheet=1`);
+      await page.waitForFunction(() => Boolean(window.__cellar));
+      await expect(page.locator('#sheet h2')).toHaveText('Build sheet');
+      await expect(page.locator('.cut-list tbody tr').first()).toBeVisible();
+
+      await page.emulateMedia({ media: 'print' });
+      await expect(page.locator('#sheet')).toHaveCSS('transform', 'none');
+
+      /* Clipped content is invisible to a print dialog, so measure the box. */
+      const fits = await page.evaluate(() => {
+        const sheet = document.querySelector('#sheet');
+        if (!sheet) return false;
+        return (
+          sheet.scrollHeight <= sheet.clientHeight + 1 && sheet.scrollWidth <= sheet.clientWidth + 1
+        );
+      });
+      expect(fits, `sheet overflows at ${query}`).toBe(true);
+
+      await page.emulateMedia({ media: 'screen' });
+    }
+  });
+
   test('lays the sheet out on A3 landscape for print', async ({ page }) => {
     await page.goto(`${pageUrl}?sheet=1`);
     await page.waitForFunction(() => Boolean(window.__cellar));
