@@ -9,9 +9,7 @@ import { KERF, nestOnCatalogue, type BoardSize, type Nesting, type PackPiece } f
  * the geometry cannot disagree.
  */
 
-const APRON_DEPTH = 70;
-const APRON_THICKNESS = 18;
-const LEG_SECTION = 32;
+export const LEG_SECTION = 40;
 const BRACKET_DEPTH = 120;
 const BRACKET_THICKNESS = 16;
 /**
@@ -33,10 +31,6 @@ export const BOARD_CATALOGUE = {
     { length: 2440, width: 1220 },
     { length: 3050, width: 1220 },
   ],
-  apron: [
-    { length: 2440, width: 1220 },
-    { length: 3050, width: 1220 },
-  ],
 } as const satisfies Record<string, readonly BoardSize[]>;
 
 /**
@@ -55,7 +49,7 @@ export const STOCK_SOURCE = {
   ],
 } as const;
 
-export type Stock = 'worktop' | 'shelf' | 'apron' | 'steel';
+export type Stock = 'worktop' | 'shelf' | 'steel';
 
 export interface CutItem {
   id: string;
@@ -73,7 +67,7 @@ export interface CutItem {
   note?: string;
 }
 
-export type BoardStock = 'worktop' | 'shelf' | 'apron';
+export type BoardStock = 'worktop' | 'shelf';
 
 /** A stock board the sheet asks the builder to buy, and what sits on it. */
 export interface BoardPlan {
@@ -111,7 +105,6 @@ export interface Takeoff {
 export const STOCK_LABEL: Record<Stock, string> = {
   worktop: 'Worktop, 38 mm',
   shelf: 'Shelf, 24 mm',
-  apron: 'Apron, 18 mm',
   steel: 'Steel',
 };
 
@@ -127,7 +120,7 @@ export function buildTakeoff(d: Derived): Takeoff {
 
   const legLength = mm(top.height - top.thickness);
   const shelfCount = shelf.heights.length;
-  const bracketCount = shelfCount * shelf.bracketZs.length;
+  const bracketCount = shelfCount * (shelf.bracketZs.length + shelf.bracketXs.length);
 
   const items: CutItem[] = [
     {
@@ -139,7 +132,7 @@ export function buildTakeoff(d: Derived): Takeoff {
       thickness: mm(top.thickness),
       qty: 1,
       stock: 'worktop',
-      note: 'Keep in one piece; includes the inside corner.',
+      note: 'Mitred 45° at the back end; cut it first and mark the corner.',
     },
     {
       id: 'worktop-return',
@@ -150,12 +143,12 @@ export function buildTakeoff(d: Derived): Takeoff {
       thickness: mm(top.thickness),
       qty: 1,
       stock: 'worktop',
-      note: `Butts into the long run ${mm(top.backLength)} mm from the blank wall.`,
+      note: `Mitred 45° into the long run; front edge ${mm(top.backLength - top.depth)} mm.`,
     },
     {
-      id: 'shelf',
+      id: 'shelf-left',
       mark: 'C',
-      label: 'Shelf',
+      label: 'Shelf — long run',
       length: mm(shelf.length),
       width: mm(shelf.depth),
       thickness: mm(shelf.thickness),
@@ -163,48 +156,29 @@ export function buildTakeoff(d: Derived): Takeoff {
       stock: 'shelf',
       note:
         shelfCount > 0
-          ? `At ${shelf.heights.map((h) => mm(h)).join(' / ')} mm above the floor.`
+          ? `Mitred 45° at the corner; at ${shelf.heights.map((h) => mm(h)).join(' / ')} mm above the floor.`
           : undefined,
     },
     {
-      id: 'apron-front',
+      id: 'shelf-back',
       mark: 'D',
-      label: 'Apron — long front edge',
-      length: mm(top.leftLength),
-      width: APRON_DEPTH,
-      thickness: APRON_THICKNESS,
-      qty: 1,
-      stock: 'apron',
-    },
-    {
-      id: 'apron-return',
-      mark: 'E',
-      label: 'Apron — back return',
-      length: mm(top.backLength),
-      width: APRON_DEPTH,
-      thickness: APRON_THICKNESS,
-      qty: 1,
-      stock: 'apron',
-    },
-    {
-      id: 'apron-end',
-      mark: 'F',
-      label: 'Apron — entrance end',
-      length: mm(top.depth),
-      width: APRON_DEPTH,
-      thickness: APRON_THICKNESS,
-      qty: 1,
-      stock: 'apron',
+      label: 'Shelf — back run',
+      length: mm(shelf.backLength),
+      width: mm(shelf.depth),
+      thickness: mm(shelf.thickness),
+      qty: shelfCount,
+      stock: 'shelf',
+      note: 'Mitred 45° into the long run at the corner.',
     },
     {
       id: 'leg',
-      label: 'Steel leg',
+      label: 'Chrome leg',
       length: legLength,
       width: LEG_SECTION,
       thickness: LEG_SECTION,
       qty: top.legs.length,
       stock: 'steel',
-      note: `${mm(LEG_INSET)} mm in from the front edge.`,
+      note: `${mm(LEG_INSET)} mm in from the front edge, on a black foot.`,
     },
     {
       id: 'bracket',
@@ -214,7 +188,7 @@ export function buildTakeoff(d: Derived): Takeoff {
       thickness: BRACKET_THICKNESS,
       qty: bracketCount,
       stock: 'steel',
-      note: 'One pair per bracket position.',
+      note: 'One pair per bracket position, both runs.',
     },
   ];
 
@@ -225,16 +199,13 @@ export function buildTakeoff(d: Derived): Takeoff {
     shelf: items
       .filter((item) => item.stock === 'shelf')
       .reduce((sum, item) => sum + itemArea(item), 0),
-    apron: items
-      .filter((item) => item.stock === 'apron')
-      .reduce((sum, item) => sum + itemArea(item), 0),
   };
 
-  const finished = areas.worktop + areas.shelf + areas.apron;
+  const finished = areas.worktop + areas.shelf;
   const longestPiece = Math.max(...items.map((item) => item.length));
 
   /* Lay the real pieces out on the real stock, rather than assuming 10% waste. */
-  const boards: BoardPlan[] = (['worktop', 'shelf', 'apron'] as const)
+  const boards: BoardPlan[] = (['worktop', 'shelf'] as const)
     .map((stock) => {
       const candidates = items.filter((item) => item.stock === stock);
       const pieces: PackPiece[] = candidates.flatMap((item) =>
@@ -272,11 +243,11 @@ export function buildTakeoff(d: Derived): Takeoff {
     firstShelf === undefined
       ? 'No shelf fits under this ceiling.'
       : secondShelf === undefined
-        ? `One shelf, ${mm(firstShelf - top.height)} mm above the worktop.`
-        : `First shelf ${mm(firstShelf - top.height)} mm above the worktop, ${mm(secondShelf - firstShelf)} mm between shelves.`;
+        ? `One shelf, ${mm(firstShelf - top.height)} mm above the worktop, wrapping the corner.`
+        : `First shelf ${mm(firstShelf - top.height)} mm above the worktop, ${mm(secondShelf - firstShelf)} mm between shelves; both wrap the corner.`;
 
   const notes = [
-    `Long run ${mm(top.leftLength)} mm in one piece; the return butts into it at the inside corner.`,
+    `Long run ${mm(top.leftLength)} mm, return ${mm(top.backLength)} mm; both mitred 45° over the corner, under a jointing strip.`,
     `Knee space ${mm(d.kneeSpaceLength)} mm long, with ${mm(d.walkway)} mm of walkway beside it.`,
     shelfNote,
     `Door ${mm(d.door.width)} × ${mm(d.door.height)} mm, hinged on the right and opening inward.`,
@@ -288,10 +259,10 @@ export function buildTakeoff(d: Derived): Takeoff {
   /* Working order, in the sequence that avoids reworking anything. */
   const assembly = [
     `Set out the top ${mm(top.height)} mm high and ${mm(top.depth)} mm deep, starting ${mm(top.startZ)} mm in from the entrance wall.`,
-    `Fix ${top.legs.length} legs ${mm(LEG_INSET)} mm in from the front edge, then screw the aprons to the underside.`,
+    `Cut both tops with a 45° mitre over the corner, joint them on the connecting strip, then fix ${top.legs.length} legs ${mm(LEG_INSET)} mm in from the front edge.`,
     firstShelf === undefined
       ? 'No shelf: the ceiling is too low for one above the worktop.'
-      : `Hang ${shelf.heights.length === 1 ? 'one shelf' : 'two shelves'} ${mm(firstShelf - top.height)} mm above the top${secondShelf === undefined ? '' : ` and ${mm(secondShelf - firstShelf)} mm apart`}, on the bracket centres in the plan.`,
+      : `Hang ${shelf.heights.length === 1 ? 'one shelf' : 'two shelves'} ${mm(firstShelf - top.height)} mm above the top${secondShelf === undefined ? '' : ` and ${mm(secondShelf - firstShelf)} mm apart`}, on the bracket centres in the plan, mitring the runs over the corner.`,
     `Hang the door on the right, then check the ${mm(d.door.pierToWorktop)} mm pier and the swing.`,
   ];
 

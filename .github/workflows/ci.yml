@@ -39,7 +39,7 @@ jobs:
       # tsc --noEmit → vite build → publish.mjs copies dist/index.html to the root.
       - run: npm run build
 
-      # typecheck + eslint + 72 unit tests, including the spec-range sweep.
+      # typecheck + eslint + 77 unit tests, including the spec-range sweep.
       - run: npm run check
 
       # playwright.config.ts uses the runner's preinstalled Google Chrome

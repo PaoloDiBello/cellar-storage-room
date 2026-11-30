@@ -1,5 +1,5 @@
 import { mm } from '../core/math';
-import type { BoardPlan } from '../model/takeoff';
+import { LEG_SECTION, type BoardPlan } from '../model/takeoff';
 import type { Derived } from '../types';
 
 /**
@@ -104,11 +104,10 @@ function styles(prefix: string): string {
     .thin { fill: none; stroke: #1b1d20; stroke-width: 0.25; }
     .soft { fill: none; stroke: #8a8f96; stroke-width: 0.22; }
     .dash { fill: none; stroke: #6b7076; stroke-width: 0.22; stroke-dasharray: 2 1.3; }
-    /* Worktop: oak under a white pattern, hatched warm like the board. */
-    .worktop { fill: url(#hatch-${prefix}); stroke: #8c6a35; stroke-width: 0.3; }
-    .apron { fill: #c9ab7a; stroke: #7c5c2c; stroke-width: 0.25; }
+    /* Worktop: white marble laminate, hatched cool like the board. */
+    .worktop { fill: url(#hatch-${prefix}); stroke: #8f959b; stroke-width: 0.3; }
     .steel { fill: #5d666f; stroke: #2f353b; stroke-width: 0.2; }
-    .shelf { fill: #efe5d2; stroke: #8c6a35; stroke-width: 0.25; }
+    .shelf { fill: #f4f1e9; stroke: #a7a39a; stroke-width: 0.25; }
     .dimline { stroke: #5a6067; stroke-width: 0.16; }
     /* One SVG user unit is one paper millimetre here, so type is set in px. */
     .dimtxt { font: 2.5px/1 ui-monospace, 'SF Mono', Menlo, Consolas, monospace; fill: #2d3238; paint-order: stroke; stroke: #fffdf8; stroke-width: 1.1px; text-anchor: middle; }
@@ -129,7 +128,7 @@ function styles(prefix: string): string {
 function defs(prefix: string): string {
   return `<defs>
     <pattern id="hatch-${prefix}" width="2.1" height="2.1" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-      <line x1="0" y1="0" x2="0" y2="2.1" stroke="#c3a06a" stroke-width="0.28"/>
+      <line x1="0" y1="0" x2="0" y2="2.1" stroke="#b9bdc0" stroke-width="0.28"/>
     </pattern>
     <pattern id="offcut-${prefix}" width="1.7" height="1.7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
       <rect width="1.7" height="1.7" fill="#fbf7ec"/>
@@ -195,22 +194,35 @@ export function planSvg(d: Derived): Drawing {
     at(W - mm(top.depth), L - mm(top.depth)),
   ].join(' ');
   parts.push(`<polygon points="${worktopPoints}" class="worktop"/>`);
+  /* The mitre seam, drawn where the jointing strip sits. */
+  parts.push(line(sx(W - mm(top.depth)), sy(L - mm(top.depth)), sx(W), sy(L), 'thin'));
 
   /* Legs. */
-  const legSize = Math.max(1.1, 32 / scale);
+  const legSize = Math.max(1.1, LEG_SECTION / scale);
   for (const leg of top.legs) {
     parts.push(
       rect(sx(mm(leg.x)) - legSize / 2, sy(mm(leg.z)) - legSize / 2, legSize, legSize, 'steel'),
     );
   }
 
-  /* Shelves above: their front edge, dashed, plus the ends. */
+  /* Shelves above: both runs, dashed, sharing the corner mitre. */
   const shelf = d.shelves;
   if (shelf.heights.length > 0) {
-    const shelfEdge = sx(W - mm(shelf.depth));
-    parts.push(line(shelfEdge, sy(mm(shelf.z0)), shelfEdge, sy(mm(shelf.z1)), 'dash'));
-    parts.push(line(shelfEdge, sy(mm(shelf.z0)), sx(W), sy(mm(shelf.z0)), 'dash'));
-    parts.push(line(shelfEdge, sy(mm(shelf.z1)), sx(W), sy(mm(shelf.z1)), 'dash'));
+    const leftRun = [
+      at(W - mm(shelf.depth), mm(shelf.z0)),
+      at(W, mm(shelf.z0)),
+      at(W, mm(shelf.z1)),
+      at(W - mm(shelf.depth), mm(shelf.z1) - mm(shelf.depth)),
+    ].join(' ');
+    parts.push(`<polygon points="${leftRun}" class="dash"/>`);
+
+    const backRun = [
+      at(mm(shelf.backStart), L),
+      at(W, L),
+      at(W - mm(shelf.depth), L - mm(shelf.depth)),
+      at(mm(shelf.backStart), L - mm(shelf.depth)),
+    ].join(' ');
+    parts.push(`<polygon points="${backRun}" class="dash"/>`);
   }
 
   /* Door leaf and swing, sampled so the arc needs no SVG flag guesswork. */
@@ -351,8 +363,8 @@ export function elevationSvg(d: Derived): Drawing {
   parts.push(line(PAD, PAD, PAD, ey(0), 'thin'));
   parts.push(line(PAD + drawW, PAD, PAD + drawW, ey(0), 'thin'));
 
-  /* Legs, then the apron, then the top: draw order reads as depth. */
-  const legW = Math.max(1.1, 32 / scale);
+  /* Legs, then the top: draw order reads as depth. */
+  const legW = Math.max(1.1, LEG_SECTION / scale);
   for (const leg of top.legs) {
     parts.push(
       rect(
@@ -364,15 +376,6 @@ export function elevationSvg(d: Derived): Drawing {
       ),
     );
   }
-  parts.push(
-    rect(
-      ex(mm(top.startZ)),
-      ey(mm(top.height - top.thickness)),
-      (L - mm(top.startZ)) / scale,
-      70 / scale,
-      'apron',
-    ),
-  );
   parts.push(
     rect(
       ex(mm(top.startZ)),

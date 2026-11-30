@@ -113,8 +113,9 @@ export function buildContents({ spec, d, mats }: BuildContext): ContentsParts {
     group.add(item);
   };
 
-  const { heights, z0: lz0, z1: lz1, thickness: shelfThickness } = d.shelves;
-  const shelfTop = (h: number): number => h + shelfThickness / 2;
+  const { heights, z0: lz0, z1: lz1 } = d.shelves;
+  /* A shelf's top surface is exactly its nominal height. */
+  const shelfTop = (h: number): number => h;
 
   const lower = heights[0];
   if (lower !== undefined) {
@@ -166,6 +167,15 @@ export function buildContents({ spec, d, mats }: BuildContext): ContentsParts {
       tones: [0x3f6b9a, 0x8a7a5f],
       lid: FROST_LID,
     });
+
+    /* A carton on the back shelf, where the finished room keeps one. */
+    const cartonWidth = Math.min(0.52, W - depth - 0.3);
+    const cartonDepth = Math.min(0.3, d.shelves.depth - 0.03);
+    if (cartonWidth > 0.2 && cartonDepth > 0.14) {
+      const carton = box(cartonWidth, 0.24, cartonDepth, mats.card);
+      put(carton, Math.max(0.27, (W - depth) / 2), base + 0.12, L - cartonDepth / 2 - 0.02, group);
+      shadowOn(carton);
+    }
   }
 
   /* 80-litre clear boxes under the worktop, one at each end */

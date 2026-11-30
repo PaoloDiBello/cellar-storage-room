@@ -8,6 +8,8 @@ export interface Materials {
   topLeft: THREE.MeshStandardMaterial;
   topBack: THREE.MeshStandardMaterial;
   shelf: THREE.MeshStandardMaterial;
+  /** White-painted steel shelf bracket. */
+  bracket: THREE.MeshStandardMaterial;
   steel: THREE.MeshStandardMaterial;
   dark: THREE.MeshStandardMaterial;
   trim: THREE.MeshStandardMaterial;
@@ -16,6 +18,9 @@ export interface Materials {
   door: THREE.MeshStandardMaterial;
   doorPanel: THREE.MeshStandardMaterial;
   chrome: THREE.MeshStandardMaterial;
+  /** Satin chrome for the legs and joint strip: mostly diffuse, so it stays
+   *  light in a scene with no environment map to reflect. */
+  chromeSatin: THREE.MeshStandardMaterial;
   yellow: THREE.MeshStandardMaterial;
   blue: THREE.MeshStandardMaterial;
   orange: THREE.MeshStandardMaterial;
@@ -75,11 +80,20 @@ export function createMaterials(textures: TextureSet): Materials {
       roughness: 0.52,
       metalness: 0.04,
     }),
-    /* Oak under the white marble pattern, which is what the real top is.
-       Polished, so the roughness stays low. */
-    topLeft: new THREE.MeshStandardMaterial({ map: textures.worktopAcross, roughness: 0.34 }),
-    topBack: new THREE.MeshStandardMaterial({ map: textures.worktopAlong, roughness: 0.34 }),
-    shelf: new THREE.MeshStandardMaterial({ color: 0xb8b3a8, roughness: 0.82 }),
+    /* White marble-effect laminate, the finish the built top has. Polished,
+       so the roughness stays low. */
+    topLeft: new THREE.MeshStandardMaterial({ map: textures.worktopAcross, roughness: 0.28 }),
+    topBack: new THREE.MeshStandardMaterial({ map: textures.worktopAlong, roughness: 0.28 }),
+    shelf: new THREE.MeshStandardMaterial({ color: 0xf7f4ee, roughness: 0.72 }),
+    /* Painted steel in shadow still reads white in the photographs, so it
+       carries a touch of its own colour. */
+    bracket: new THREE.MeshStandardMaterial({
+      color: 0xf7f5ef,
+      roughness: 0.55,
+      metalness: 0.02,
+      emissive: 0xf7f5ef,
+      emissiveIntensity: 0.12,
+    }),
     steel: new THREE.MeshStandardMaterial({ color: 0x9aa1a8, roughness: 0.34, metalness: 0.85 }),
     dark: new THREE.MeshStandardMaterial({ color: 0x3a4047, roughness: 0.45, metalness: 0.55 }),
     trim: new THREE.MeshStandardMaterial({ color: 0xfbfaf7, roughness: 0.55 }),
@@ -92,6 +106,11 @@ export function createMaterials(textures: TextureSet): Materials {
       metalness: 0.02,
     }),
     chrome: new THREE.MeshStandardMaterial({ color: 0xc9ced3, roughness: 0.22, metalness: 0.92 }),
+    chromeSatin: new THREE.MeshStandardMaterial({
+      color: 0xd8dcdf,
+      roughness: 0.24,
+      metalness: 0.35,
+    }),
     yellow: new THREE.MeshStandardMaterial({ color: 0xf2b418, roughness: 0.55 }),
     blue: new THREE.MeshStandardMaterial({
       color: 0x1f63b8,

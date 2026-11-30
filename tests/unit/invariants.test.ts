@@ -121,6 +121,9 @@ function checkInvariants(d: Derived): void {
   expect(shelves.z0).toBeGreaterThanOrEqual(-EPS);
   expect(shelves.z1).toBeLessThanOrEqual(spec.length + EPS);
   expect(shelves.z1).toBeGreaterThan(shelves.z0);
+  expect(shelves.backStart).toBeGreaterThanOrEqual(-EPS);
+  expect(shelves.backStart + shelves.backLength).toBeLessThanOrEqual(spec.width + EPS);
+  expect(shelves.backLength).toBeGreaterThan(0);
 
   /* Steel legs sit under the run they carry. */
   expect(worktop.legs.length).toBeGreaterThanOrEqual(2);
@@ -131,11 +134,16 @@ function checkInvariants(d: Derived): void {
     expect(leg.z).toBeLessThanOrEqual(worktop.startZ + worktop.leftLength + EPS);
   }
 
-  /* Brackets hang on the shelf run, in order. */
+  /* Brackets hang on both shelf runs, in order. */
   expect(shelves.bracketZs.length).toBeGreaterThanOrEqual(2);
   for (const z of shelves.bracketZs) {
     expect(z).toBeGreaterThanOrEqual(shelves.z0 - EPS);
     expect(z).toBeLessThanOrEqual(shelves.z1 + EPS);
+  }
+  expect(shelves.bracketXs.length).toBeGreaterThanOrEqual(2);
+  for (const x of shelves.bracketXs) {
+    expect(x).toBeGreaterThanOrEqual(shelves.backStart - EPS);
+    expect(x).toBeLessThanOrEqual(spec.width - spec.worktopDepth + EPS);
   }
 
   expect(findNonFinite(d)).toBeNull();
@@ -154,7 +162,7 @@ function checkTakeoff(d: Derived): void {
   }
 
   const areas = takeoff.areas;
-  const boards = areas.worktop + areas.shelf + areas.apron;
+  const boards = areas.worktop + areas.shelf;
   expect(boards).toBeGreaterThan(0);
   expect(takeoff.boardArea).toBeGreaterThanOrEqual(boards - EPS);
 

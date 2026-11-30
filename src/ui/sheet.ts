@@ -72,7 +72,7 @@ function render(spec: Spec, preview: string | null): string {
     <div class="sheet-title">
       <p class="sheet-kicker">Cellar storage · design study</p>
       <h2 id="sheetTitle">Build sheet</h2>
-      <p class="sheet-sub">L-shaped worktop, two shelves and an inward-opening door</p>
+      <p class="sheet-sub">Mitred L-shaped worktop, shelves round two walls and an inward-opening door</p>
     </div>
     <dl class="sheet-meta">
       <div><dt>Room</dt><dd>${mm(d.spec.width)} × ${mm(d.spec.length)} × ${mm(d.spec.height)}</dd></div>
@@ -115,7 +115,7 @@ function render(spec: Spec, preview: string | null): string {
         <tbody>${cutRows}</tbody>
       </table>
       <p class="sheet-total">
-        <span>${area(takeoff.areas.worktop)} worktop · ${area(takeoff.areas.shelf)} shelves · ${area(takeoff.areas.apron)} aprons</span>
+        <span>${area(takeoff.areas.worktop)} worktop · ${area(takeoff.areas.shelf)} shelves</span>
         <span>${takeoff.boardCount} board${takeoff.boardCount === 1 ? '' : 's'} · ${area(takeoff.boardArea)} · offcut ${Math.round(takeoff.wasteFraction * 100)}%</span>
         <span>Longest piece ${takeoff.longestPiece} mm</span>
       </p>

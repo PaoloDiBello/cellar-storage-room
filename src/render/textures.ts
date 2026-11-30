@@ -119,88 +119,64 @@ function drawSocket(ctx: CanvasRenderingContext2D, w: number, h: number): void {
 }
 
 /**
- * The worktop: oak under a white marble-patterned finish. The grain has to stay
- * readable through the veining — the real top is wood with the pattern over it,
- * not a slab of white stone. One function, one seed per run, so the photographed
- * pattern can replace the painting later.
+ * The worktop: white marble-effect laminate, which is the finish the built top
+ * has. A warm white ground, soft grey clouds, then branching grey veins with a
+ * darker core and a thin halo — stone rather than a painted pattern. One
+ * function, one seed per run, so the two boards differ and neither changes
+ * between loads.
  */
 function drawWorktop(ctx: CanvasRenderingContext2D, w: number, h: number, seed: number): void {
   const rng = makeRng(seed);
 
-  /* 1. Oak: ground, grain, a few knots. */
   const ground = ctx.createLinearGradient(0, 0, 0, h);
-  ground.addColorStop(0, '#c9a575');
-  ground.addColorStop(0.3, '#d8b789');
-  ground.addColorStop(0.55, '#c69f6f');
-  ground.addColorStop(0.8, '#d2ac7d');
-  ground.addColorStop(1, '#c19a6b');
+  ground.addColorStop(0, '#f3f1eb');
+  ground.addColorStop(0.42, '#faf8f3');
+  ground.addColorStop(0.72, '#f4f2ec');
+  ground.addColorStop(1, '#eeece5');
   ctx.fillStyle = ground;
   ctx.fillRect(0, 0, w, h);
 
-  for (let i = 0; i < 120; i++) {
-    const y = rng.next() * h;
-    ctx.beginPath();
-    ctx.moveTo(0, y);
-    for (let x = 0; x <= w; x += 24) {
-      ctx.lineTo(x, y + Math.sin(x * 0.012 + i * 1.7) * 2.2 + (rng.next() - 0.5) * 1.6);
-    }
-    ctx.strokeStyle = `rgba(${95 + rng.next() * 45},${62 + rng.next() * 30},${28 + rng.next() * 22},${0.04 + rng.next() * 0.1})`;
-    ctx.lineWidth = 0.5 + rng.next() * 2.4;
-    ctx.stroke();
-  }
-
-  for (let k = 0; k < 4; k++) {
-    const x = rng.next() * w;
-    const y = rng.next() * h;
-    ctx.beginPath();
-    ctx.ellipse(x, y, 6 + rng.next() * 10, 2.2 + rng.next() * 3, 0, 0, Math.PI * 2);
-    ctx.strokeStyle = 'rgba(96,64,32,.20)';
-    ctx.lineWidth = 1.4;
-    ctx.stroke();
-  }
-
-  /* 2. The white pattern laid over the grain. */
   ctx.lineJoin = 'round';
   ctx.lineCap = 'round';
 
-  /* Soft white fields: the pattern is cloudy, not a coat of paint. */
-  for (let i = 0; i < 20; i++) {
+  /* Soft grey fields: the stone is cloudy, not a flat white. */
+  for (let i = 0; i < 26; i++) {
     const x = rng.next() * w;
     const y = rng.next() * h;
-    const r = 26 + rng.next() * 110;
+    const r = 30 + rng.next() * 130;
     const cloud = ctx.createRadialGradient(x, y, 0, x, y, r);
-    cloud.addColorStop(0, `rgba(253,251,246,${0.06 + rng.next() * 0.12})`);
-    cloud.addColorStop(1, 'rgba(253,251,246,0)');
+    cloud.addColorStop(0, `rgba(150,155,158,${0.04 + rng.next() * 0.08})`);
+    cloud.addColorStop(1, 'rgba(150,155,158,0)');
     ctx.fillStyle = cloud;
     ctx.beginPath();
     ctx.arc(x, y, r, 0, Math.PI * 2);
     ctx.fill();
   }
 
-  /* Broad white drifts, then the veins themselves. */
-  for (let d = 0; d < 3; d++) {
+  /* Broad drifts, then the veins themselves. */
+  for (let d = 0; d < 4; d++) {
     ctx.beginPath();
     let dx = -20;
-    let dy = (0.2 + d * 0.3) * h;
+    let dy = (0.15 + d * 0.23) * h;
     ctx.moveTo(dx, dy);
     while (dx < w + 20) {
       dx += 40 + rng.next() * 70;
-      dy += (rng.next() - 0.5) * 26;
+      dy += (rng.next() - 0.5) * 30;
       ctx.lineTo(dx, dy);
     }
-    ctx.strokeStyle = `rgba(252,250,244,${0.1 + rng.next() * 0.08})`;
-    ctx.lineWidth = 24 + rng.next() * 22;
+    ctx.strokeStyle = `rgba(142,148,152,${0.08 + rng.next() * 0.07})`;
+    ctx.lineWidth = 20 + rng.next() * 24;
     ctx.stroke();
   }
 
-  for (let v = 0; v < 9; v++) {
+  for (let v = 0; v < 11; v++) {
     const points: Array<[number, number]> = [];
     let x = -24;
-    let y = (v + 0.5 + (rng.next() - 0.5) * 0.55) * (h / 9);
+    let y = (v + 0.5 + (rng.next() - 0.5) * 0.65) * (h / 11);
     points.push([x, y]);
     while (x < w + 24) {
       x += 16 + rng.next() * 30;
-      y += (rng.next() - 0.5) * 20 + Math.sin(x * 0.011 + v * 1.9) * 5;
+      y += (rng.next() - 0.5) * 22 + Math.sin(x * 0.011 + v * 1.9) * 5;
       points.push([x, y]);
     }
     const trace = (weight: number): void => {
@@ -209,13 +185,15 @@ function drawWorktop(ctx: CanvasRenderingContext2D, w: number, h: number, seed: 
       ctx.lineWidth = weight;
       ctx.stroke();
     };
-    const width = 1.4 + rng.next() * 4.4;
+    const width = 1.2 + rng.next() * 3.8;
 
-    /* A soft halo, then a bright core: white veining over warm oak. */
-    ctx.strokeStyle = `rgba(255,253,248,${0.16 + rng.next() * 0.12})`;
+    /* A soft grey halo, a grey body, then a thin darker core. */
+    ctx.strokeStyle = `rgba(146,151,154,${0.1 + rng.next() * 0.1})`;
     trace(width * 4.2);
-    ctx.strokeStyle = `rgba(252,250,245,${0.45 + rng.next() * 0.3})`;
+    ctx.strokeStyle = `rgba(124,130,134,${0.2 + rng.next() * 0.18})`;
     trace(width);
+    ctx.strokeStyle = `rgba(74,80,84,${0.16 + rng.next() * 0.16})`;
+    trace(Math.max(0.6, width * 0.34));
 
     /* Offshoots, so the veins branch the way the pattern does. */
     for (let b = 0; b < 3; b++) {
@@ -229,15 +207,15 @@ function drawWorktop(ctx: CanvasRenderingContext2D, w: number, h: number, seed: 
         by += (rng.next() - 0.5) * 30;
         ctx.lineTo(bx, by);
       }
-      ctx.strokeStyle = `rgba(255,253,248,${0.18 + rng.next() * 0.16})`;
-      ctx.lineWidth = Math.max(0.7, width * 0.45);
+      ctx.strokeStyle = `rgba(118,124,128,${0.12 + rng.next() * 0.12})`;
+      ctx.lineWidth = Math.max(0.7, width * 0.4);
       ctx.stroke();
     }
   }
 
-  /* Warm specks keep the surface from looking vector-clean up close. */
-  for (let i = 0; i < 700; i++) {
-    ctx.fillStyle = `rgba(90,62,34,${rng.next() * 0.06})`;
+  /* Fine grey specks keep the surface from looking vector-clean up close. */
+  for (let i = 0; i < 900; i++) {
+    ctx.fillStyle = `rgba(118,124,128,${rng.next() * 0.05})`;
     ctx.fillRect(rng.next() * w, rng.next() * h, 1.2, 1.2);
   }
 }

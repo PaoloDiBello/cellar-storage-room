@@ -27,13 +27,22 @@ describe('derive', () => {
   it('runs the worktop along the left wall and across the back wall', () => {
     expect(d.worktop.startZ).toBeCloseTo(0.3, 6);
     expect(d.worktop.leftLength).toBeCloseTo(3.0, 6);
-    expect(d.worktop.backLength).toBeCloseTo(0.9, 6);
+    /* The return's wall edge reaches the blank wall; the mitre takes the corner. */
+    expect(d.worktop.backLength).toBeCloseTo(1.5, 6);
     expect(d.worktop.height).toBeCloseTo(0.9, 6);
     expect(d.worktop.depth).toBeCloseTo(0.6, 6);
   });
 
   it('places two shelves above the worktop by default', () => {
     expect(d.shelves.heights).toEqual([1.32, 1.68]);
+  });
+
+  it('wraps both shelf runs round the corner onto the back wall', () => {
+    expect(d.shelves.length).toBeCloseTo(2.95, 6);
+    expect(d.shelves.backStart).toBeCloseTo(0.05, 6);
+    expect(d.shelves.backLength).toBeCloseTo(1.45, 6);
+    expect(d.shelves.bracketZs).toHaveLength(4);
+    expect(d.shelves.bracketXs).toHaveLength(2);
   });
 
   it('drops shelves that would not fit in a low room', () => {

@@ -320,3 +320,36 @@ deep, long top becomes a made-to-length blank and the sheet says so rather than
 naming a size nobody stocks. Cost: the plan is smaller, the cut list gains a
 Mark column, and `boardSvg()` has to be kept true at every scale the sweep
 reaches.
+
+---
+
+## ADR-019 — Reconcile the model with the finished room
+
+**Context.** The room has been built, photographed and filmed. Read against those
+photographs, the model had drifted from the thing in five visible ways: the
+shelves ran along the left wall only, the top was joined square at the corner,
+the legs were dark square posts, the brackets were dark, and a 70 mm apron hung
+under the front edges. The finished room has white shelves that wrap both walls,
+a 45° mitre under a metal jointing strip, chrome legs on black feet, white
+diagonal brackets and open knee space. Its back wall carries one double socket,
+not a socket and a switch.
+
+**Decision.** Build both boards from their real outlines. `slab()` in
+`helpers.ts` extrudes a plan outline to a thickness and normalises the cap UVs,
+so `worktop.ts` and `shelves.ts` can mitre the boards instead of overlapping
+boxes. `Derived` gains a second shelf run (`backStart`, `backLength`,
+`bracketXs`); `takeoff.ts` drops the apron items and splits the shelf into a long
+run (C) and a back run (D) at every level. The legs are 40 mm satin chrome with
+black feet, the brackets are painted white with a diagonal strut, the socket is a
+single plate, and `drawWorktop()` paints white marble laminate with grey
+branching veins instead of oak under a white pattern.
+
+**Consequences.** The default order falls from 9.98 m² at 58% offcut to 7.50 m²
+at 29%: 2 × 3050 × 620 worktop plus 1 × 3050 × 1220 shelf. It is still three
+boards, but the worktop is now two blanks rather than one 4.1 m one, because a
+1.5 m mitred return does not fit beside a 3.0 m run on a 4.1 m blank — the old
+single-blank figure relied on a square joint that overhangs the corner. This
+supersedes ADR-016 (the top is printed laminate, with no oak under the pattern)
+and the board figures in ADR-018. Cost: two render passes' worth of new material
+keys (`bracket`, `chromeSatin`), and the shelf geometry is a shape rather than a
+box, so the spec sweep has to keep proving it at every room size.

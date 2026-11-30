@@ -18,7 +18,8 @@ const CEILING_BAND_STOPS = [0.34, 0.66] as const;
 const CEILING_SOFFIT_PROJECTION = 0.26;
 const CEILING_SOFFIT_DROP = 0.12;
 const SHELF_Z0 = 0.35;
-const SHELF_Z1_MARGIN = 0.32;
+/* The back run stops this far short of the blank wall. */
+const SHELF_BACK_GAP = 0.05;
 const DOOR_HINGE_X = 0.06;
 const DOOR_OPEN_ANGLE = Math.PI * 0.53;
 /* The leaning ladder's base stands this far out from the blank wall. */
@@ -194,8 +195,14 @@ export function derive(input: Spec): Derived {
   const hingeX = DOOR_HINGE_X;
   const latchX = hingeX + doorWidth;
 
-  const shelfZ1 = length - SHELF_Z1_MARGIN;
-  const backLength = width - worktopDepth;
+  /*
+   * Both run to the back wall and meet in a 45° mitre over the corner square,
+   * which is how the finished room is built: the pieces' wall edges reach the
+   * room corner, their front edges stop one worktop depth short of it.
+   */
+  const shelfZ1 = length;
+  const shelfBackStart = SHELF_BACK_GAP;
+  const backLength = width;
 
   const bandDepth = Math.min(CEILING_BAND_DEPTH, length * CEILING_BAND_RATIO);
   const bandUnderside = height - CEILING_DROP;
@@ -207,11 +214,15 @@ export function derive(input: Spec): Derived {
   const leftLegX = width - worktopDepth + LEG_INSET;
   const backLegZ = length - worktopDepth + LEG_INSET;
   const legs = [
-    ...spread(worktopStart, length, LEG_INSET, LEG_SPACING).map((z) => ({ x: leftLegX, z })),
-    ...spread(0, backLength, LEG_INSET, LEG_SPACING).map((x) => ({ x, z: backLegZ })),
+    ...spread(worktopStart, length - worktopDepth, LEG_INSET, LEG_SPACING).map((z) => ({
+      x: leftLegX,
+      z,
+    })),
+    ...spread(0, width - worktopDepth, LEG_INSET, LEG_SPACING).map((x) => ({ x, z: backLegZ })),
   ];
 
-  const bracketZs = spread(SHELF_Z0, shelfZ1, BRACKET_INSET, BRACKET_SPACING);
+  const bracketZs = spread(SHELF_Z0, shelfZ1 - worktopDepth, BRACKET_INSET, BRACKET_SPACING);
+  const bracketXs = spread(shelfBackStart, width - worktopDepth, BRACKET_INSET, BRACKET_SPACING);
 
   return {
     spec,
@@ -245,9 +256,12 @@ export function derive(input: Spec): Derived {
       z0: SHELF_Z0,
       z1: shelfZ1,
       length: Math.max(0.4, shelfZ1 - SHELF_Z0),
+      backStart: shelfBackStart,
+      backLength: width - shelfBackStart,
       thickness: SHELF_THICKNESS,
       depth: spec.shelfDepth,
       bracketZs,
+      bracketXs,
     },
     ceiling: {
       drop: CEILING_DROP,

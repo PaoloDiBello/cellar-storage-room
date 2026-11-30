@@ -50,7 +50,7 @@ open index.html
 npm install
 npm run dev        # http://localhost:5173
 npm run build      # typecheck → bundle → publish the root index.html
-npm run check      # typecheck + lint + 76 unit tests
+npm run check      # typecheck + lint + 77 unit tests
 ```
 
 Requires Node 22.12+. Chrome is only needed for the Playwright suite.
@@ -64,11 +64,11 @@ every number any builder is allowed to use.
 Spec (metres)
  └── derive(spec) → Derived          ← single source of truth
       ├── shell        floor, walls, opening, stepped ceiling, downlights
-      ├── worktop      L-shaped top, back return, legs
-      ├── shelves      brackets + boards
+      ├── worktop      mitred L top, joint strip, chrome legs
+      ├── shelves      two runs wrapping the corner, on brackets
       ├── contents     tubs, crates, rail, mop, stool, carton
       ├── door         architrave, lining, leaf, hinges, lever
-      ├── socket       double socket + switch plate
+      ├── socket       double socket
       ├── ladder       leaning, tied to the contents toggle
       ├── lighting     key, hemisphere, one point per ceiling band
       ├── dimensions   lines and callouts
@@ -115,7 +115,7 @@ study is 260 cm` — rather than silently changing the room. The rules live in
 | Room          | 1.50 W × 3.30 L × 2.20 H m                                      |
 | Worktop       | 0.90 high × 0.60 deep, L-shaped along the left and back walls   |
 | Worktop start | 0.30 m from the entrance wall                                   |
-| Shelves       | 2 open boards at 1.32 m and 1.68 m, 0.30 m deep                 |
+| Shelves       | 2 boards at 1.32 m and 1.68 m, 0.30 m deep, wrapping the corner |
 | Door          | 0.78 × 2.02 m, hinged right, opening inward ~95°                |
 | Clear walkway | 0.90 m                                                          |
 | Ladder        | 2.00 m folded, leaning on the blank right wall, base 0.30 m out |
@@ -123,8 +123,10 @@ study is 260 cm` — rather than silently changing the room. The rules live in
 Every one of these is a default you can correct in the panel or the URL; the
 model treats them as assumptions, not survey data.
 
-The worktop is drawn as oak with a white marble-patterned finish over it — the
-grain still reads through the veining, which is what the real top looks like.
+The worktop is drawn as the white marble-effect laminate the built top has: a
+warm white ground, soft grey clouds and branching grey veins with a darker core.
+The two boards are mitred 45° over the corner under a brushed jointing strip,
+which is how the finished room joins them.
 
 ## Using the view
 
@@ -191,7 +193,7 @@ rendered from the same `Derived` object as the 3D view.
 | 01 · Plan      | 1:30 plan with hatched walls, the door swing, the ladder footprint, the socket and chain dimensions |
 | 02 · Elevation | 1:20 worktop-wall elevation: top, shelves, legs, knee space, heights and shelf spacing              |
 | 03 · Model     | a small isometric render of the scene, so the sheet carries a picture as well as numbers            |
-| Cutting layout | each board it has to buy, drawn to scale, with every piece in place and marked `A`–`F`              |
+| Cutting layout | each board it has to buy, drawn to scale, with every piece in place and marked `A`–`D`              |
 | Cut list       | every piece in millimetres with its mark, quantity, the boards it nests onto and the real offcut    |
 | Clearances     | the panel's checks, printed in millimetres                                                          |
 | Assembly       | the order the pieces go in, and the site notes                                                      |
@@ -213,6 +215,11 @@ sheet prints it under the cutting layout. Ranges move between merchants and
 seasons, which is why the line ends with "check the supplier's list" — the
 catalogue is the one place to change a size.
 
+The mitred corner is why the worktop is two boards rather than one: a 4.1 m
+blank cannot hold a 3.0 m run plus a 1.5 m return once each end carries a 45°
+cut, so the sheet orders two 3.05 m blanks and one 3050 × 1220 sheet for the
+four shelf pieces.
+
 ## Stack
 
 | Layer     | Choice                              | Why                                                  |
@@ -226,7 +233,7 @@ catalogue is the one place to change a size.
 
 The deliverable is generated: `vite build` emits `dist/index.html`,
 `scripts/publish.mjs` copies it to the repository root and refuses to ship a
-file that still references an external asset. The root `index.html` is ~640 kB
+file that still references an external asset. The root `index.html` is ~660 kB
 including three.js, the CSS and every canvas-drawn texture (no image files, no
 fonts, no network). Never edit it by hand — edit `src/` and rebuild.
 

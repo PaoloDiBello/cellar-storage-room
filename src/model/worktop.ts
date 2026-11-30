@@ -1,62 +1,74 @@
 import * as THREE from 'three';
 import type { BuildContext } from './helpers';
-import { box, put, shadowOn } from './helpers';
+import { put, shadowOn, slab } from './helpers';
 
 /**
  * L-shaped worktop: a run along the worktop wall (x = W) plus a return across
- * the back wall (z = L). Open knee space underneath, steel legs and aprons.
+ * the back wall (z = L). The finished room joins the two boards with a 45°
+ * mitre over the corner square and covers the joint with a metal strip, so the
+ * top is built from outlines rather than boxes.
+ *
+ * Underneath there is open knee space on chrome legs with black feet — no
+ * aprons, which is what the photographs of the built room show.
  */
 export function buildWorktop({ spec, d, mats }: BuildContext): THREE.Group {
   const { width: W, length: L } = spec;
   const { startZ, leftLength, backLength, thickness, height, depth, legs } = d.worktop;
   const group = new THREE.Group();
 
-  const leftRun = put(
-    box(depth, thickness, leftLength, mats.topLeft),
-    W - depth / 2,
-    height - thickness / 2,
-    startZ + leftLength / 2,
-    group,
+  const leftRun = slab(
+    [
+      [W - depth, startZ],
+      [W, startZ],
+      [W, startZ + leftLength],
+      [W - depth, startZ + leftLength - depth],
+    ] as const,
+    thickness,
+    mats.topLeft,
   );
-  const backRun = put(
-    box(backLength, thickness, depth, mats.topBack),
-    backLength / 2,
-    height - thickness / 2,
-    L - depth / 2,
-    group,
+  const backRun = slab(
+    [
+      [W - backLength, L],
+      [W, L],
+      [W - depth, L - depth],
+      [W - backLength, L - depth],
+    ] as const,
+    thickness,
+    mats.topBack,
   );
-  shadowOn(leftRun);
-  shadowOn(backRun);
+  for (const run of [leftRun, backRun]) {
+    run.position.y = height - thickness;
+    shadowOn(run);
+    group.add(run);
+  }
 
-  /* aprons give the top some visual weight */
-  const apron = 0.07;
-  put(
-    box(0.018, apron, leftLength, mats.topLeft),
-    W - depth + 0.009,
-    height - thickness - apron / 2,
-    startZ + leftLength / 2,
-    group,
-  );
-  put(
-    box(depth, apron, 0.018, mats.topLeft),
-    W - depth / 2,
-    height - thickness - apron / 2,
-    startZ + 0.009,
-    group,
-  );
-  put(
-    box(backLength, apron, 0.018, mats.topBack),
-    backLength / 2,
-    height - thickness - apron / 2,
-    L - depth + 0.009,
-    group,
-  );
+  /*
+   * The jointing strip sits in the mitre, proud of the surface by a millimetre:
+   * a 40 mm brushed bar from the inside corner to the room corner.
+   */
+  const seam = Math.hypot(depth, depth);
+  const strip = new THREE.Mesh(new THREE.BoxGeometry(seam, 0.003, 0.04), mats.chromeSatin);
+  strip.position.set(W - depth / 2, height + 0.0005, L - depth / 2);
+  strip.rotation.y = -Math.PI / 4;
+  strip.castShadow = true;
+  group.add(strip);
 
-  const legHeight = height - thickness;
+  /* Chrome legs: a 40 mm post with a black adjustable foot. */
+  const footHeight = 0.02;
+  const legHeight = height - thickness - footHeight;
   const leg = (x: number, z: number): void => {
-    const post = box(0.032, legHeight, 0.032, mats.steel);
-    put(post, x, legHeight / 2, z, group);
+    const post = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.02, 0.02, legHeight, 20),
+      mats.chromeSatin,
+    );
+    put(post, x, footHeight + legHeight / 2, z, group);
     post.castShadow = true;
+
+    const foot = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.022, 0.026, footHeight, 20),
+      mats.dark,
+    );
+    put(foot, x, footHeight / 2, z, group);
   };
 
   /* Positions come from derive() so the cut list and the model agree. */

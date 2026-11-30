@@ -125,20 +125,20 @@ test.describe('build sheet', () => {
     await page.keyboard.press('b');
     await expect(sheet).toBeVisible();
     await expect(page.locator('#sheet h2')).toHaveText('Build sheet');
-    await expect(page.locator('.cut-list tbody tr')).toHaveCount(8);
+    await expect(page.locator('.cut-list tbody tr')).toHaveCount(6);
     await expect(page.locator('.cut-list tbody tr').first()).toContainText('3000 × 600 × 38');
     await expect(page.locator('.sheet-checks li')).toHaveCount(5);
     await expect(page.locator('.sheet-figure svg')).toHaveCount(2);
     /* The cut list quotes the boards it nested onto, not a waste percentage. */
     await expect(page.locator('.sheet-total')).toContainText('3 boards');
-    await expect(page.locator('.sheet-total')).toContainText('offcut 58%');
+    await expect(page.locator('.sheet-total')).toContainText('offcut 29%');
     await expect(page.locator('.sheet-total')).toContainText('Longest piece 3000 mm');
 
     /* Each board is drawn, its pieces are marked to match the cut list, and the
        stock sizes say where they come from rather than appearing from nowhere. */
-    await expect(page.locator('.board-figure')).toHaveCount(3);
-    await expect(page.locator('.board-figure svg')).toHaveCount(3);
-    await expect(page.locator('.board-figure').first()).toContainText('4100 × 620');
+    await expect(page.locator('.board-figure')).toHaveCount(2);
+    await expect(page.locator('.board-figure svg')).toHaveCount(2);
+    await expect(page.locator('.board-figure').first()).toContainText('3050 × 620');
     await expect(page.locator('.cut-list .mark').first()).toHaveText('A');
     await expect(page.locator('.sheet-basis')).toContainText('2440 / 3050 × 1220');
 
@@ -159,7 +159,7 @@ test.describe('build sheet', () => {
 
     await expect(page.locator('#sheetOverlay')).toBeVisible();
     await expect(page.locator('.sheet-meta')).toContainText('1600 × 3400');
-    await expect(page.locator('.cut-list tbody tr')).toHaveCount(8);
+    await expect(page.locator('.cut-list tbody tr')).toHaveCount(6);
     await expect(page.locator('.sheet-shot img')).toHaveCount(1);
     expect((await page.locator('#sheet').boundingBox())?.width ?? 0).toBeGreaterThan(600);
   });

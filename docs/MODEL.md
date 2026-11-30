@@ -5,15 +5,15 @@ number a builder may use.
 
 ## 1. Layout the defaults describe
 
-| Item              | Default                         | Notes                              |
-| ----------------- | ------------------------------- | ---------------------------------- |
-| Worktop height    | 0.90                            | editable                           |
-| Worktop depth     | 0.60                            | editable                           |
-| Worktop shape     | **L** — left wall + back wall   | fixed by the design                |
-| Clear walkway     | 0.90                            | derived from width − worktop depth |
-| Shelves           | 2 open boards above the worktop | heights filtered by ceiling        |
-| Under the worktop | open knee space                 | no doors or drawers                |
-| Right wall        | blank                           | ghosted in the 3D view             |
+| Item              | Default                       | Notes                              |
+| ----------------- | ----------------------------- | ---------------------------------- |
+| Worktop height    | 0.90                          | editable                           |
+| Worktop depth     | 0.60                          | editable                           |
+| Worktop shape     | **L** — left wall + back wall | two boards, mitred at the corner   |
+| Clear walkway     | 0.90                          | derived from width − worktop depth |
+| Shelves           | 2 boards wrapping both walls  | heights filtered by ceiling        |
+| Under the worktop | open knee space               | no doors or drawers                |
+| Right wall        | blank                         | ghosted in the 3D view             |
 
 ## 2. Spec defaults
 
@@ -27,7 +27,7 @@ number a builder may use.
 | Shelf depth       | 0.30                        | cannot exceed the worktop depth         |
 | Door leaf         | 0.78 × 2.02                 | must fit the entrance wall              |
 | Wall thickness    | 0.10                        | construction constant, not in the panel |
-| Worktop thickness | 0.038                       | nominal 40 mm oak block                 |
+| Worktop thickness | 0.038                       | marble-effect laminate, square edge     |
 | Socket            | 146 × 86 faceplate, 1.18 up | UK double socket                        |
 
 ## 3. Derived values
@@ -37,7 +37,9 @@ number a builder may use.
 | Walkway              | `W − worktopDepth`                          | 0.90        |
 | Knee-space length    | `L − worktopStart`                          | 3.00        |
 | Left worktop run     | `z ∈ [worktopStart, L]` at `x ∈ [W − d, W]` | 0.60 × 3.00 |
-| Back worktop return  | `x ∈ [0, W − d]` at `z ∈ [L − d, L]`        | 0.90 × 0.60 |
+| Back worktop return  | `x ∈ [0, W]` at `z ∈ [L − d, L]`, mitred    | 1.50 × 0.60 |
+| Left shelf run       | `z ∈ [0.35, L]` at `x ∈ [W − d, W]`         | 0.30 × 2.95 |
+| Back shelf run       | `x ∈ [0.05, W]` at `z ∈ [L − d, L]`, mitred | 0.30 × 1.45 |
 | Door hinge           | `x = 0.06` (next to the blank wall)         | —           |
 | Door latch           | `x = 0.06 + doorWidth`                      | 0.84        |
 | Pier to worktop wall | `W − latch`                                 | 0.66        |

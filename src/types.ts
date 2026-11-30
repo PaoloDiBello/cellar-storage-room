@@ -79,7 +79,9 @@ export interface WorktopLeg {
 
 export interface WorktopModel {
   startZ: number;
+  /** Length of the long run along the left wall, to the corner mitre. */
   leftLength: number;
+  /** Length of the back return along the back wall, to the corner mitre. */
   backLength: number;
   thickness: number;
   height: number;
@@ -92,11 +94,18 @@ export interface ShelfModel {
   heights: number[];
   z0: number;
   z1: number;
+  /** Wall-edge length of the run along the left wall. */
   length: number;
+  /** The back run starts this far from the blank wall. */
+  backStart: number;
+  /** Wall-edge length of the run along the back wall, to the corner mitre. */
+  backLength: number;
   thickness: number;
   depth: number;
-  /** Bracket positions along the shelf run. */
+  /** Bracket positions along the left run. */
   bracketZs: number[];
+  /** Bracket positions along the back run. */
+  bracketXs: number[];
 }
 
 export interface CeilingBand {

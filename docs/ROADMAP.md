@@ -41,7 +41,7 @@ is signed off.
 - **MIT licence** — `LICENSE` at the root, so the model can be reused.
 - **Continuous integration** — `.github/workflows/ci.yml` runs `format:check`,
   `build`, `check` and `test:e2e` on every push to `main`.
-- **Build sheet** — `B` or `?sheet=1` renders an A3 landscape plan at 1:25, a
+- **Build sheet** — `B` or `?sheet=1` renders an A3 landscape plan at 1:30, a
   1:20 elevation, a millimetre cut list and an assembly order from the same
   `derive()`; `Escape` closes it and the browser prints or saves it as PDF.
 - **Visual gate** — the four views are compared against baselines rendered on
@@ -57,6 +57,10 @@ is signed off.
   each piece marked to match the cut list, the offcut hatched, and the stock
   sizes printed with where they come from (`STOCK_SOURCE`), so the board order is
   one a merchant can fill.
+- **As-built reconciliation** — the finished room's photographs and video were
+  read back into the model: mitred top with a jointing strip, chrome legs, no
+  aprons, white shelves wrapping both walls on diagonal brackets, and a white
+  marble laminate instead of oak under the pattern. The cut list follows.
 - **Presets and link previews** — `?preset=workshop|pantry|bike` opens a finished
   layout, and the page carries Open Graph metadata so a shared link shows the
   room rather than a grey rectangle.

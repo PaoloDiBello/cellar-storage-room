@@ -36,8 +36,8 @@ re-applies visibility. No module owns a mutable singleton.
 | `src/model/derive.ts`     | **Pure** `derive(spec): Derived` — every number the builders use                                       |
 | `src/model/shell.ts`      | Floor, walls, entrance opening, corridor panels, stepped ceiling bands, wall boxing, spots             |
 | `src/model/door.ts`       | Frame, leaf, panels, lever, hinges                                                                     |
-| `src/model/worktop.ts`    | L-shaped top, aprons, legs                                                                             |
-| `src/model/shelves.ts`    | Two shelves + brackets                                                                                 |
+| `src/model/worktop.ts`    | Mitred L top, jointing strip, chrome legs with black feet                                              |
+| `src/model/shelves.ts`    | Two shelves wrapping both walls, on white diagonal brackets                                            |
 | `src/model/socket.ts`     | Double socket on the back wall                                                                         |
 | `src/model/ladder.ts`     | The ladder, leaning on the blank right wall                                                            |
 | `src/model/contents.ts`   | Crates, tubs, stool, toolbox, bucket, carton                                                           |
@@ -45,7 +45,7 @@ re-applies visibility. No module owns a mutable singleton.
 | `src/model/build.ts`      | Assembles all parts into `root` and returns named handles                                              |
 | `src/model/takeoff.ts`    | Millimetre cut list, board orders, assembly order, site notes                                          |
 | `src/model/packing.ts`    | Nesting: pieces onto stock at a kerf, cheapest blank that holds them, real offcut                      |
-| `src/render/textures.ts`  | Seeded canvas textures (floor, socket, oak under a white pattern)                                      |
+| `src/render/textures.ts`  | Seeded canvas textures (floor, socket, white marble laminate)                                          |
 | `src/render/materials.ts` | PBR material library + crate cache                                                                     |
 | `src/render/lighting.ts`  | Hemisphere + key + three ceiling points                                                                |
 | `src/render/labels.ts`    | Projects `LabelSpec`s to DOM each frame                                                                |
@@ -85,7 +85,10 @@ it is deliberate and matches the layout the model is built from.
 
 - `walkway = width - worktopDepth`
 - `kneeSpaceLength = length - worktopStart`
-- worktop runs: left `z ∈ [worktopStart, L]`, back `x ∈ [0, W - worktopDepth]`
+- worktop runs: left `z ∈ [worktopStart, L]`, back `x ∈ [0, W]`, both to the
+  corner; each board carries a 45° mitre so the two do not overlap
+- shelf runs: left `z ∈ [0.35, L]`, back `x ∈ [0.05, W]`, mitred over the same
+  corner; the front edges stop one depth short
 - shelf heights filtered by `height - 0.25`
 - door opening: hinge at `x = 0.06` (against the blank wall), latch at
   `x = 0.06 + doorWidth`, swing `+95°` inward
