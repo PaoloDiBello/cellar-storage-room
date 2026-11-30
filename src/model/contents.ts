@@ -174,18 +174,39 @@ export function buildContents({ spec, d, mats }: BuildContext): THREE.Group {
   trugFloor.position.y = 0.004;
   trug.add(trugFloor);
 
-  const trugRim = new THREE.Mesh(new THREE.TorusGeometry(trugTop, 0.012, 8, 28), mats.orange);
+  /* The tub's lip is a rolled, flat band, not a thin wire. */
+  const trugLip = new THREE.Mesh(
+    new THREE.CylinderGeometry(trugTop + 0.007, trugTop + 0.005, 0.05, 28, 1, true),
+    mats.orange,
+  );
+  trugLip.position.y = trugHeight - 0.025;
+  trug.add(trugLip);
+
+  const trugRim = new THREE.Mesh(
+    new THREE.TorusGeometry(trugTop + 0.006, 0.014, 8, 28),
+    mats.orange,
+  );
   trugRim.rotation.x = Math.PI / 2;
   trugRim.position.y = trugHeight;
   trug.add(trugRim);
 
-  /* Two loop handles over the rim, which is what makes it a trug. */
+  /*
+   * Two moulded handles arching over the lip, which is what makes it a trug.
+   * Each is a fat moulded loop about 11 cm wide and 8 cm tall with a small oval
+   * hole, its feet melted into the lip and the pair leaning out over the rim.
+   */
   for (const side of [-1, 1]) {
     const handle = new THREE.Mesh(
-      new THREE.TorusGeometry(0.058, 0.012, 8, 16, Math.PI),
+      new THREE.TorusGeometry(0.042, 0.025, 12, 28, Math.PI),
       mats.orange,
     );
-    handle.position.set(side * (trugTop - 0.012), trugHeight, 0);
+    /* Narrow and tall like the real loop, its feet sunk into the lip. */
+    handle.scale.set(0.8, 1.55, 0.6);
+    /* Hung just outside the rolled rim, so the rim closes the bottom of the hole. */
+    handle.position.set(0, trugHeight - 0.005, side * (trugTop + 0.012));
+    handle.rotation.x = side * 0.18;
+    handle.castShadow = true;
+    handle.receiveShadow = true;
     trug.add(handle);
   }
   trug.position.set(W - 0.31, height, benchFront - 0.36);
