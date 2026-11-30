@@ -17,9 +17,10 @@ export default defineConfig({
     /*
      * Baselines are rendered by the CI runner and compared there, so the
      * tolerance only has to absorb driver-level noise on that one machine.
-     * Two percent of the viewport still catches a moved shelf or a lost wall.
+     * Two percent was too generous: repainting the whole worktop changed only
+     * 1.25% of pixels and sailed through, so the budget is a tenth of that.
      */
-    toHaveScreenshot: { maxDiffPixelRatio: 0.02, animations: 'disabled', caret: 'hide' },
+    toHaveScreenshot: { maxDiffPixelRatio: 0.001, animations: 'disabled', caret: 'hide' },
   },
   use: {
     channel: 'chrome',
