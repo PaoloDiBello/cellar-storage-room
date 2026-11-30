@@ -221,5 +221,110 @@ export function buildContents({ spec, d, mats }: BuildContext): THREE.Group {
   shadowOn(crate);
   group.add(crate);
 
+  /* -- the knee space: tarpaulin, hose and cable reel ------------------ */
+  const kneeZ = L - depth / 2;
+
+  /* A folded blue tarpaulin: crumpled sheets, not stacked blocks. */
+  const tarp = new THREE.Group();
+  const tarpSheet = (w: number, d: number, amp: number, phase: number): THREE.Mesh => {
+    const geometry = new THREE.PlaneGeometry(w, d, 10, 8);
+    const position = geometry.getAttribute('position') as THREE.BufferAttribute;
+    for (let i = 0; i < position.count; i++) {
+      const x = position.getX(i);
+      const y = position.getY(i);
+      const z =
+        0.03 +
+        amp * Math.sin(x * 9 + phase) * Math.cos(y * 7 - phase) +
+        amp * 0.6 * Math.sin(y * 13 + phase * 2);
+      position.setZ(i, z);
+    }
+    geometry.computeVertexNormals();
+    geometry.rotateX(-Math.PI / 2);
+    const mesh = new THREE.Mesh(geometry, mats.tarp);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    return mesh;
+  };
+
+  const tarpBase = tarpSheet(0.55, 0.4, 0.055, 0.4);
+  tarpBase.position.y = -0.03;
+  tarp.add(tarpBase);
+  const tarpTop = tarpSheet(0.42, 0.32, 0.06, 2.1);
+  tarpTop.position.set(0.02, 0.035, -0.015);
+  tarpTop.rotation.set(0.06, 0.5, 0.05);
+  tarp.add(tarpTop);
+  /* One corner left hanging over the front edge. */
+  const flap = tarpSheet(0.3, 0.24, 0.04, 4.3);
+  flap.position.set(-0.1, 0.025, 0.2);
+  flap.rotation.set(-1.3, 0.3, 0);
+  tarp.add(flap);
+  /* A loose scrap thrown on top of the heap. */
+  const scrap = tarpSheet(0.2, 0.16, 0.04, 5.7);
+  scrap.position.set(0.04, 0.09, 0.01);
+  scrap.rotation.set(0.12, -0.6, -0.08);
+  tarp.add(scrap);
+  tarp.position.set(0.53, 0, kneeZ + 0.03);
+  shadowOn(tarp);
+  group.add(tarp);
+
+  /* The green hose, coiled on the floor beside it with the end run out. */
+  const coilPoints: THREE.Vector3[] = [];
+  const wraps = 2.8;
+  for (let i = 0; i <= 120; i++) {
+    const t = i / 120;
+    const angle = t * wraps * Math.PI * 2;
+    const radius = 0.07 + 0.055 * t;
+    coilPoints.push(
+      new THREE.Vector3(Math.cos(angle) * radius, 0.018 + 0.006 * t, Math.sin(angle) * radius),
+    );
+  }
+  coilPoints.push(
+    new THREE.Vector3(0.16, 0.016, 0.15),
+    new THREE.Vector3(0.28, 0.016, 0.22),
+    new THREE.Vector3(0.36, 0.016, 0.14),
+  );
+  const hose = new THREE.Mesh(
+    new THREE.TubeGeometry(new THREE.CatmullRomCurve3(coilPoints), 260, 0.015, 7, false),
+    mats.hose,
+  );
+  hose.position.set(0.16, 0, kneeZ - 0.12);
+  hose.castShadow = true;
+  hose.receiveShadow = true;
+  group.add(hose);
+
+  /* The orange cable reel, standing on its rim and leaning on the tarp. */
+  const reel = new THREE.Group();
+  const drum = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.088, 0.07, 20), mats.dark);
+  drum.rotation.x = Math.PI / 2;
+  reel.add(drum);
+  for (const side of [-1, 1]) {
+    const cheek = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.012, 24), mats.orange);
+    cheek.rotation.x = Math.PI / 2;
+    cheek.position.z = side * 0.041;
+    reel.add(cheek);
+  }
+  /* Two moulded grips on the cheeks. */
+  for (const side of [-1, 1]) {
+    put(box(0.05, 0.026, 0.012, mats.orange), 0.05, 0.06, side * 0.05, reel);
+  }
+  reel.position.set(0.72, 0.11, kneeZ - 0.15);
+  reel.rotation.set(-0.24, 0.4, 0.05);
+  shadowOn(reel);
+  group.add(reel);
+
+  /* Its cable, run out across the floor under the bench. */
+  const leadPoints = [
+    new THREE.Vector3(0.7, 0.09, kneeZ - 0.16),
+    new THREE.Vector3(0.6, 0.04, kneeZ - 0.26),
+    new THREE.Vector3(0.46, 0.012, kneeZ - 0.24),
+    new THREE.Vector3(0.3, 0.012, kneeZ - 0.18),
+  ];
+  const lead = new THREE.Mesh(
+    new THREE.TubeGeometry(new THREE.CatmullRomCurve3(leadPoints), 40, 0.009, 6, false),
+    mats.dark,
+  );
+  lead.castShadow = true;
+  group.add(lead);
+
   return group;
 }

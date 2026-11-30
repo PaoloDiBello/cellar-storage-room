@@ -26,6 +26,10 @@ export interface Materials {
   clearBox: THREE.MeshStandardMaterial;
   /** Solid white plastic body — the room has opaque tubs too. */
   tub: THREE.MeshStandardMaterial;
+  /** Woven blue tarpaulin: matte, so it reads as cloth and not as plastic. */
+  tarp: THREE.MeshStandardMaterial;
+  /** Green garden hose. */
+  hose: THREE.MeshStandardMaterial;
   /** Soft contact shadow under a ceiling step — a gradient decal, not a dark strip. */
   ceilShade: THREE.MeshBasicMaterial;
   card: THREE.MeshStandardMaterial;
@@ -109,6 +113,12 @@ export function createMaterials(textures: TextureSet): Materials {
       side: THREE.DoubleSide,
     }),
     tub: new THREE.MeshStandardMaterial({ color: 0xf1efe9, roughness: 0.42, metalness: 0.02 }),
+    tarp: new THREE.MeshStandardMaterial({
+      color: 0x1f4aa8,
+      roughness: 0.94,
+      side: THREE.DoubleSide,
+    }),
+    hose: new THREE.MeshStandardMaterial({ color: 0x1c7a4b, roughness: 0.48 }),
     clearBox: new THREE.MeshStandardMaterial({
       color: 0xdde8ef,
       transparent: true,

@@ -83,11 +83,15 @@ them appear in any photograph, so they were removed.
 | Orange trug               | Ø 0.47 rim, 0.30 high          |
 | Yellow crate              | 0.30 × 0.20 × 0.22             |
 | Carton                    | 0.52 × 0.24 × 0.27             |
+| Blue tarpaulin (folded)   | 0.55 × 0.40, about 0.15 high   |
+| Garden hose (coiled)      | Ø 0.30 coil, 15 mm             |
+| Cable reel                | Ø 0.22 × 0.09                  |
 | Ladder (folded)           | 2.00 long × 0.43 wide          |
 
 The three-high stack sits under the bench just inside the door with the row of
 80-litre boxes beyond it, the trug and crate stand on the left run short of the
-mitre, and the carton sits on the top back shelf. Contents exist to make the
+mitre, the carton sits on the top back shelf, and the tarpaulin, hose and reel
+fill the knee space by the corner. Contents exist to make the
 clearances legible; they are sized to fit the default room and are not
 collision-checked.
 

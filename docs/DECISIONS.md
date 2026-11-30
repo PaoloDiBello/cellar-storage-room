@@ -411,3 +411,25 @@ depends on them, so the numbers are untouched. The left elevation loses its
 conditional hiding, and the four visual baselines were re-rendered. Anything the
 photographs do show on the floor (the blue tarpaulin, hose and cable reel) is
 still unmodelled; it would be its own pass.
+
+---
+
+## ADR-022 — The knee space keeps what the photographs put there
+
+**Context.** After ADR-021 stripped the model back to the photographed contents,
+one photographed heap was still missing: the finished room's knee space holds a
+folded blue tarpaulin, a coiled green hose and an orange cable reel, piled under
+the return by the corner. The model's knee space was empty floor.
+
+**Decision.** Build the three items as their own props in `contents.ts`: the
+tarpaulin as two or three wavy, double-sided cloth sheets with a corner left
+draped, the hose as a tube swept along a Catmull-Rom coil with its end run out
+across the floor, and the reel as two orange cheeks on a dark drum standing on
+its rim and leaning on the tarp, with its lead trailing across the floor. Two
+matte materials (`tarp`, `hose`) join the library; everything else reuses what is
+already there.
+
+**Consequences.** The heap sits inside the knee-space footprint and clear of the
+90 cm walkway, so no clearance, dimension or take-off number changes — it is
+visual only, like the rest of the contents. The file grows ~3 kB and the four
+visual baselines were re-rendered.

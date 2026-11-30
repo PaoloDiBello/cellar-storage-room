@@ -40,7 +40,7 @@ re-applies visibility. No module owns a mutable singleton.
 | `src/model/shelves.ts`    | Two left-wall shelves (the top one wrapping onto the back wall), on white diagonal brackets            |
 | `src/model/socket.ts`     | Double socket on the back wall                                                                         |
 | `src/model/ladder.ts`     | The ladder, leaning on the blank right wall                                                            |
-| `src/model/contents.ts`   | Trug, yellow crate, clear storage tubs, carton                                                         |
+| `src/model/contents.ts`   | Trug, crate, clear storage tubs, carton, tarpaulin, hose, cable reel                                   |
 | `src/model/dimensions.ts` | Dimension lines + label descriptors                                                                    |
 | `src/model/build.ts`      | Assembles all parts into `root` and returns named handles                                              |
 | `src/model/takeoff.ts`    | Millimetre cut list, board orders, assembly order, site notes                                          |
