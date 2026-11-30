@@ -33,4 +33,14 @@ for (const view of views) {
   console.log(`wrote ${path.relative(projectRoot, file)}`);
 }
 
+/* The build sheet is an A3 landscape page, so it gets its own frame. */
+await page.setViewportSize({ width: 1600, height: 1130 });
+await page.goto(`${pageUrl}?sheet=1`);
+await page.waitForFunction(() => Boolean(globalThis.__cellar));
+await page.addStyleTag({ content: '#hint { display: none !important; }' });
+await page.waitForTimeout(800);
+const sheetFile = path.join(outDir, `sheet.${extension}`);
+await page.screenshot({ path: sheetFile, type: 'jpeg', quality: 90 });
+console.log(`wrote ${path.relative(projectRoot, sheetFile)}`);
+
 await browser.close();

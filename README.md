@@ -15,6 +15,24 @@ deploy.
 Built with three.js, TypeScript (strict) and Vite, and shipped as one
 self-contained HTML file that opens offline by double-click.
 
+## A real room, not a demo
+
+The room exists: a cellar store 1.50 × 3.30 × 2.20 m, fitted with an L-shaped
+laminate top on chrome legs and two runs of white shelves. The model was drawn
+from the plan, then reconciled against photographs of the finished job — so its
+details are the ones on site rather than the ones a generic kitchen generator
+would invent:
+
+- the top is **mitred** at the corner under a metal jointing strip, with the two
+  runs cut from separate boards;
+- the back wall carries **one** shelf: the lower board stops square at the
+  corner, which is why the wall above the socket is clear;
+- **flat oval chrome legs** with paper labels, white skirting on three walls, and
+  white marble-effect laminate with fine grey veining;
+- the things actually stored in it: the orange trug, the yellow crate, a
+  three-high stack of clear Really Useful boxes, the lawnmower carton on the top
+  shelf, and the tarpaulin, hose and cable reel in the knee space.
+
 ## What it does
 
 - **Live dimensions.** Width, length, height, worktop height and depth are
@@ -66,7 +84,7 @@ Spec (metres)
       ├── shell        floor, skirting, walls, opening, stepped ceiling, downlights
       ├── worktop      mitred L top, joint strip, chrome legs
       ├── shelves      left run + top run round the corner, on white brackets
-      ├── contents     trug, yellow crate, clear tubs, carton
+      ├── contents     trug, crate, clear tubs, carton, floor clutter
       ├── door         architrave, lining, leaf, hinges, lever
       ├── socket       double socket
       ├── ladder       leaning, tied to the contents toggle
@@ -188,6 +206,8 @@ Press `B`, click **Build sheet**, or open `index.html?sheet=1` for the A3
 landscape sheet of whatever is on screen. Nothing on it is typed by hand — it is
 rendered from the same `Derived` object as the 3D view.
 
+![The A3 build sheet](docs/screenshots/sheet.jpg)
+
 | Block          | What it gives you                                                                                   |
 | -------------- | --------------------------------------------------------------------------------------------------- |
 | 01 · Plan      | 1:30 plan with hatched walls, the door swing, the ladder footprint, the socket and chain dimensions |
@@ -233,7 +253,7 @@ three shelf pieces (two left runs and the top back run).
 
 The deliverable is generated: `vite build` emits `dist/index.html`,
 `scripts/publish.mjs` copies it to the repository root and refuses to ship a
-file that still references an external asset. The root `index.html` is ~658 kB
+file that still references an external asset. The root `index.html` is ~661 kB
 including three.js, the CSS and every canvas-drawn texture (no image files, no
 fonts, no network). Never edit it by hand — edit `src/` and rebuild.
 
