@@ -131,8 +131,16 @@ test.describe('build sheet', () => {
     await expect(page.locator('.sheet-figure svg')).toHaveCount(2);
     /* The cut list quotes the boards it nested onto, not a waste percentage. */
     await expect(page.locator('.sheet-total')).toContainText('3 boards');
-    await expect(page.locator('.sheet-total')).toContainText('offcut 32%');
+    await expect(page.locator('.sheet-total')).toContainText('offcut 58%');
     await expect(page.locator('.sheet-total')).toContainText('Longest piece 3000 mm');
+
+    /* Each board is drawn, its pieces are marked to match the cut list, and the
+       stock sizes say where they come from rather than appearing from nowhere. */
+    await expect(page.locator('.board-figure')).toHaveCount(3);
+    await expect(page.locator('.board-figure svg')).toHaveCount(3);
+    await expect(page.locator('.board-figure').first()).toContainText('4100 × 620');
+    await expect(page.locator('.cut-list .mark').first()).toHaveText('A');
+    await expect(page.locator('.sheet-basis')).toContainText('2440 / 3050 × 1220');
 
     /* The sheet carries a render of the model, not only linework. */
     const shot = page.locator('.sheet-shot img');

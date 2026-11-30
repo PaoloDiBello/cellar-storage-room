@@ -49,13 +49,39 @@ describe('buildTakeoff', () => {
     expect(takeoff.boardCount).toBe(3);
     expect(takeoff.boards.map((plan) => plan.nesting.size)).toEqual([
       { length: 4100, width: 620 },
-      { length: 3050, width: 610 },
-      { length: 3050, width: 610 },
+      { length: 3050, width: 1220 },
+      { length: 3050, width: 1220 },
     ]);
-    expect(takeoff.boardArea).toBeCloseTo(2.542 + 1.8605 + 1.8605, 3);
+    expect(takeoff.boardArea).toBeCloseTo(2.542 + 3.721 + 3.721, 3);
     expect(takeoff.wasteArea).toBeCloseTo(takeoff.boardArea - 4.233, 3);
     expect(takeoff.wasteFraction).toBeGreaterThan(0);
     expect(takeoff.wasteFraction).toBeLessThan(1);
+  });
+
+  it('marks every cut piece and keeps the marks with its boards', () => {
+    expect(takeoff.items.map((item) => item.mark)).toEqual([
+      'A',
+      'B',
+      'C',
+      'D',
+      'E',
+      'F',
+      undefined,
+      undefined,
+    ]);
+    expect(takeoff.boards.map((plan) => plan.marks)).toEqual([['A', 'B'], ['C'], ['D', 'E', 'F']]);
+
+    for (const plan of takeoff.boards) {
+      const marked = takeoff.items.filter((item) => item.stock === plan.stock && item.mark);
+      for (const board of plan.nesting.boards) {
+        for (const piece of board.pieces) {
+          const item = marked.find((candidate) => candidate.mark === piece.mark);
+          expect(item, `${piece.mark} is on the cut list`).toBeTruthy();
+          expect(piece.length).toBe(item?.length);
+          expect(piece.width).toBe(item?.width);
+        }
+      }
+    }
   });
 
   it('quotes the room, walkway and shelf headroom in the notes', () => {

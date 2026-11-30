@@ -50,7 +50,7 @@ re-applies visibility. No module owns a mutable singleton.
 | `src/render/lighting.ts`  | Hemisphere + key + three ceiling points                                                                |
 | `src/render/labels.ts`    | Projects `LabelSpec`s to DOM each frame                                                                |
 | `src/ui/panel.ts`         | Binds controls, renders the spec table, syncs state                                                    |
-| `src/ui/drawing.ts`       | Scaled plan and elevation as standalone SVG, one user unit per millimetre                              |
+| `src/ui/drawing.ts`       | Scaled plan, elevation and board cutting layouts as standalone SVG, one user unit per millimetre       |
 | `src/ui/sheet.ts`         | Printable A3 sheet overlay: render, fit to viewport, focus trap, print                                 |
 
 The entrance view is the only one that stands outside the room, so `app.ts`
@@ -128,7 +128,7 @@ locally and Pages publishes a file that has just been opened in a browser.
 | Layer           | Tool                       | What it proves                                                                                                    |
 | --------------- | -------------------------- | ----------------------------------------------------------------------------------------------------------------- |
 | Pure maths      | Vitest                     | `derive`, `fitDistance`, `clamp`, seeded RNG determinism                                                          |
-| Build sheet     | Vitest                     | Cut list sizes/quantities/waste, longest piece, chosen drawing scale, SVG well-formedness                         |
+| Build sheet     | Vitest                     | Cut list sizes/quantities/marks/waste, longest piece, drawing and board-layout scale, SVG well-formedness         |
 | Store           | Vitest                     | subscribe/unsubscribe, immutable patches                                                                          |
 | Artefact        | Playwright (system Chrome) | The built file opens over `file://`, renders a canvas, switches views, updates the spec, raises no console errors |
 | Sheet           | Playwright (system Chrome) | `B` / `?sheet=1` open it, the take-off renders, `Escape` closes, print layout is A3 landscape                     |

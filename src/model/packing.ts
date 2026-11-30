@@ -28,6 +28,8 @@ export interface BoardSize {
 
 export interface PackPiece {
   id: string;
+  /** Sheet mark, e.g. `A`, tying the piece to a cut-list row. */
+  mark: string;
   label: string;
   /** Along the grain, mm. */
   length: number;

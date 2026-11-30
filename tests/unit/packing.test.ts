@@ -21,8 +21,8 @@ const EPS = 1e-9;
 const shelfStock: BoardSize = { length: 3050, width: 610 };
 
 const runAndReturn: PackPiece[] = [
-  { id: 'run', label: 'Worktop — long run', length: 3000, width: 600 },
-  { id: 'return', label: 'Worktop — back return', length: 900, width: 600 },
+  { id: 'run', mark: 'A', label: 'Worktop — long run', length: 3000, width: 600 },
+  { id: 'return', mark: 'B', label: 'Worktop — back return', length: 900, width: 600 },
 ];
 
 function overlaps(
@@ -42,6 +42,8 @@ function expectBoardSound(plan: BoardPlan): void {
   for (const board of nesting.boards) {
     let used = 0;
     for (const piece of board.pieces) {
+      /* Every piece carries the cut-list mark it will be built from. */
+      expect(piece.mark).toMatch(/^[A-F]$/);
       /* Nothing longer or wider than the board it is cut from. */
       expect(piece.length).toBeLessThanOrEqual(board.length + EPS);
       expect(piece.width).toBeLessThanOrEqual(board.width + EPS);
@@ -98,7 +100,9 @@ describe('nest', () => {
   });
 
   it('never rotates a piece to make it fit', () => {
-    const wide: PackPiece[] = [{ id: 'wide', label: 'Too wide', length: 500, width: 700 }];
+    const wide: PackPiece[] = [
+      { id: 'wide', mark: 'A', label: 'Too wide', length: 500, width: 700 },
+    ];
     const nesting = nestOnCatalogue(wide, [shelfStock]);
     expect(nesting.custom).toBe(true);
     expect(nesting.size.width).toBe(700);
@@ -106,7 +110,9 @@ describe('nest', () => {
   });
 
   it('cuts a made-to-length blank when nothing in the catalogue holds the run', () => {
-    const long: PackPiece[] = [{ id: 'long', label: 'Very long run', length: 4700, width: 600 }];
+    const long: PackPiece[] = [
+      { id: 'long', mark: 'A', label: 'Very long run', length: 4700, width: 600 },
+    ];
     const nesting = nestOnCatalogue(long, [
       { length: 3050, width: 620 },
       { length: 4100, width: 620 },
@@ -117,7 +123,9 @@ describe('nest', () => {
   });
 
   it('keeps a stock width when only the length has to be made to order', () => {
-    const longShelf: PackPiece[] = [{ id: 's', label: 'Shelf', length: 4330, width: 300 }];
+    const longShelf: PackPiece[] = [
+      { id: 's', mark: 'A', label: 'Shelf', length: 4330, width: 300 },
+    ];
     const nesting = nestOnCatalogue(longShelf, [
       { length: 2440, width: 610 },
       { length: 3050, width: 610 },
@@ -183,13 +191,13 @@ describe('the take-off draws from real boards', () => {
     expect(takeoff.boardCount).toBe(3);
     expect(takeoff.notes.join(' ')).toContain('Boards to buy');
     expect(takeoff.notes.join(' ')).not.toContain('10%');
-    expect(takeoff.boardArea).toBeLessThan(6.5);
+    expect(takeoff.boardArea).toBeLessThan(10.1);
 
     /* Waste is reported per board, the way the question was asked. */
     const note = takeoff.notes.find((entry) => entry.startsWith('Boards to buy')) ?? '';
     expect(note).toContain('mm worktop (8% offcut)');
-    expect(note).toContain('mm shelf (15% offcut)');
-    expect(note).toContain('mm apron (83% offcut)');
+    expect(note).toContain('mm shelf (58% offcut)');
+    expect(note).toContain('mm apron (92% offcut)');
   });
 });
 

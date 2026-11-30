@@ -3,7 +3,7 @@ import { DEFAULT_SPEC, PRESETS, SPEC_LIMITS } from '../../src/config/defaults';
 import { makeRng } from '../../src/core/rng';
 import { derive, sanitizeWithReport } from '../../src/model/derive';
 import { buildTakeoff } from '../../src/model/takeoff';
-import { elevationSvg, planSvg } from '../../src/ui/drawing';
+import { boardSvg, elevationSvg, planSvg } from '../../src/ui/drawing';
 import type { Derived, Spec } from '../../src/types';
 
 /**
@@ -167,6 +167,7 @@ function checkTakeoff(d: Derived): void {
     expect(plan.count).toBe(plan.nesting.boards.length);
     for (const board of plan.nesting.boards) {
       for (const piece of board.pieces) {
+        expect(piece.mark, 'every piece is marked').not.toBe('');
         expect(piece.length).toBeLessThanOrEqual(board.length + EPS);
         expect(piece.width).toBeLessThanOrEqual(board.width + EPS);
         expect(piece.x).toBeGreaterThanOrEqual(-EPS);
@@ -176,6 +177,16 @@ function checkTakeoff(d: Derived): void {
       }
     }
   }
+  /* Every board is drawn, and every piece carries its mark onto the layout. */
+  for (const plan of takeoff.boards) {
+    const layout = boardSvg(plan);
+    expect(layout.svg).not.toContain('NaN');
+    expect(layout.svg).not.toContain('undefined');
+    for (const board of plan.nesting.boards) {
+      for (const piece of board.pieces) expect(layout.svg).toContain(`>${piece.mark}<`);
+    }
+  }
+
   expect(takeoff.longestPiece).toBeGreaterThan(0);
   /* A piece can be no longer than the room's longest dimension. */
   const longest = Math.max(d.spec.length, d.spec.width) * 1000;

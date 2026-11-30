@@ -284,9 +284,39 @@ sheet says so. The cut list quotes boards (`1 × 4100 × 620 × 38`), the offcut
 percentage and the area actually ordered.
 
 **Consequences.** The default room orders 6.26 m² across three boards with a 32%
-offcut, instead of 4.66 m² with 10% assumed; the number went up because the old
-one was fiction, not because anything got worse. Tests assert the two properties
-that matter — no piece is longer than the board it is cut from, and the pieces
-never add up to more board than was bought — and they run over the same spec
-sweep as the rest of the model. A small job still has to buy a whole sheet, so
-the sheet calls the leftover stock rather than pretending it is waste.
+offcut on the widths this ADR first used, against 4.66 m² with 10% assumed; the
+number went up because the old one was fiction, not because anything got worse.
+Tests assert the two properties that matter — no piece is longer than the board
+it is cut from, and the pieces never add up to more board than was bought — and
+they run over the same spec sweep as the rest of the model. A small job still
+has to buy a whole sheet, so the sheet calls the leftover stock rather than
+pretending it is waste. ADR-018 corrects the two convenient widths in the first
+catalogue and draws the layout; the same room then orders 9.98 m² at 58%.
+
+---
+
+## ADR-018 — Draw the boards, and quote only merchant stock
+
+**Context.** The nesting quoted boards, but the sheet only listed their sizes,
+so a builder could not see where the pieces sat or check the layout against the
+grain. Two catalogue entries were also convenient rather than purchasable: 610
+is not a sheet width, and no merchant sells a 4100 × 900 worktop blank. A board
+order that cannot be placed is a worse error than a wrong offcut percentage.
+
+**Decision.** `BOARD_CATALOGUE` holds merchant sizes only — worktop blanks at
+3050 / 3600 / 4100 × 620 and a 3050 × 900 breakfast bar, sheet goods at 2440 ×
+1220 and 3050 × 1220 — and `STOCK_SOURCE` records the basis, which the sheet
+prints under the cutting layout. Every piece carries the cut-list mark it is
+built from, and `boardSvg()` draws each board to scale with the pieces in place,
+the offcut hatched and a leader from any strip too narrow to label. The render
+moved into the views row and the plan dropped to 1:30 so the sheet still fits A3
+at both ends of the spec range.
+
+**Consequences.** The default room orders 9.98 m² across three boards with a 58%
+offcut, up from 6.26 m² and 32%: the extra is the other half of each 1220 mm
+sheet, which the old figures had quietly assumed away. The nesting now earns its
+keep on the two shelves, which share one sheet instead of taking a board each. A
+deep, long top becomes a made-to-length blank and the sheet says so rather than
+naming a size nobody stocks. Cost: the plan is smaller, the cut list gains a
+Mark column, and `boardSvg()` has to be kept true at every scale the sweep
+reaches.

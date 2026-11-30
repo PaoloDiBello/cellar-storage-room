@@ -1,4 +1,5 @@
 import { mm } from '../core/math';
+import type { BoardPlan } from '../model/takeoff';
 import type { Derived } from '../types';
 
 /**
@@ -14,7 +15,8 @@ export const DRAWING_SCALES = [20, 25, 30, 40, 50] as const;
 /** Space around the room for dimension lines and labels, in paper mm. */
 const PAD = 14;
 
-export const PLAN_BOX = { width: 140, height: 162 };
+/** The plan shares the sheet with a cutting layout, so it gets a shorter box. */
+export const PLAN_BOX = { width: 140, height: 150 };
 export const ELEVATION_BOX = { width: 220, height: 162 };
 
 export interface Drawing {
@@ -115,6 +117,12 @@ function styles(prefix: string): string {
     .lbl { font: 600 2.3px/1 ui-sans-serif, system-ui, 'Segoe UI', sans-serif; fill: #4a5057; letter-spacing: 0.06em; }
     .note { font: 2.3px/1.15 ui-sans-serif, system-ui, 'Segoe UI', sans-serif; fill: #5a6067; }
     .key { font: 700 2.6px/1 ui-sans-serif, system-ui, 'Segoe UI', sans-serif; fill: #1b1d20; letter-spacing: 0.04em; }
+    /* Cutting layout: the board is hatched offcut, the pieces sit solid on it. */
+    .board-paper { fill: url(#offcut-${prefix}); }
+    .board-edge { fill: none; stroke: #1b1d20; stroke-width: 0.4; }
+    .board-mark { font: 700 3.2px/1 ui-sans-serif, system-ui, 'Segoe UI', sans-serif; fill: #2d3238; paint-order: stroke; stroke: #fffdf8; stroke-width: 1px; text-anchor: middle; }
+    .board-note { font: 2.1px/1 ui-monospace, 'SF Mono', Menlo, Consolas, monospace; fill: #6b7076; }
+    .board-lead { fill: none; stroke: #8a8f96; stroke-width: 0.18; stroke-dasharray: 1.2 1.1; }
   </style>`;
 }
 
@@ -122,6 +130,10 @@ function defs(prefix: string): string {
   return `<defs>
     <pattern id="hatch-${prefix}" width="2.1" height="2.1" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
       <line x1="0" y1="0" x2="0" y2="2.1" stroke="#c3a06a" stroke-width="0.28"/>
+    </pattern>
+    <pattern id="offcut-${prefix}" width="1.7" height="1.7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="1.7" height="1.7" fill="#fbf7ec"/>
+      <line x1="0" y1="0" x2="0" y2="1.7" stroke="#e2dbcb" stroke-width="0.24"/>
     </pattern>
   </defs>`;
 }
@@ -460,6 +472,86 @@ export function elevationSvg(d: Derived): Drawing {
   /* The entrance is at z = 0, i.e. the left edge; the caption names it. */
   parts.push(line(PAD - 2.5, ey(0), PAD, ey(0) - 2.5, 'outline'));
   parts.push(line(PAD - 2.5, ey(0), PAD, ey(0) + 2.5, 'outline'));
+
+  parts.push('</svg>');
+  return { svg: parts.join(''), scale };
+}
+
+/* ------------------------------------------------------ cutting layout */
+
+/**
+ * Working scales for the board layouts. A 3.05 m sheet is drawn at 1:50 to fit
+ * the sheet's third of a row; a worktop blank at 1:40, where it reads larger.
+ */
+const BOARD_SCALES = [25, 30, 40, 50, 75, 100] as const;
+
+/** Box one stock's boards have to fit, in paper millimetres. */
+export const BOARD_BOX = { width: 122, height: 24 };
+
+/**
+ * A cutting layout for one stock: every board it has to buy, with each piece in
+ * place and marked as on the cut list. The board is hatched to show the offcut,
+ * so the drawing answers "what do I get out of this board" at a glance. Pieces
+ * narrower than the type get a leader into the offcut below rather than a
+ * squeezed label.
+ */
+export function boardSvg(plan: BoardPlan): Drawing {
+  const boards = plan.nesting.boards;
+  const gap = 5;
+  const padX = 3.2;
+  const padY = 2.2;
+  const runLength = boards.reduce((sum, board) => sum + board.length, 0);
+  const deepest = Math.max(...boards.map((board) => board.width), 0);
+  const scale =
+    BOARD_SCALES.find(
+      (candidate) =>
+        runLength / candidate + gap * (boards.length - 1) + padX * 2 <= BOARD_BOX.width &&
+        deepest / candidate + padY * 2 <= BOARD_BOX.height,
+    ) ?? 100;
+
+  const boxW = runLength / scale + gap * (boards.length - 1) + padX * 2;
+  const boxH = deepest / scale + padY * 2;
+  const parts: string[] = [
+    svgStart(
+      boxW,
+      boxH,
+      `${plan.label} cutting layout on ${plan.count} board${plan.count === 1 ? '' : 's'}`,
+    ),
+    defs('board'),
+    styles('board'),
+  ];
+
+  let left = padX;
+  for (const [index, board] of boards.entries()) {
+    const w = board.length / scale;
+    const h = board.width / scale;
+    parts.push(rect(left, padY, w, h, 'board-paper'));
+
+    const leaders: string[] = [];
+    for (const piece of board.pieces) {
+      const x = left + piece.x / scale;
+      const y = padY + piece.y / scale;
+      const pw = piece.length / scale;
+      const ph = piece.width / scale;
+      parts.push(rect(x, y, pw, ph, plan.stock));
+      if (ph >= 3.4 && pw >= 4.5) {
+        parts.push(text(x + pw / 2, y + ph / 2 + 1.15, piece.mark, 'board-mark'));
+      } else if (padY + h - (y + ph) >= 5) {
+        /* Strip too thin for type: lead down from its end into the offcut. */
+        const markX = x + pw - 1;
+        const markY = y + ph + Math.min((padY + h - (y + ph)) * 0.55, 7);
+        leaders.push(line(markX, y + ph, markX, markY - 1.4, 'board-lead'));
+        leaders.push(text(markX, markY, piece.mark, 'board-mark'));
+      }
+    }
+    /* Leaders go over every piece, so one from an upper row stays visible. */
+    parts.push(...leaders);
+    parts.push(rect(left, padY, w, h, 'board-edge'));
+    if (boards.length > 1) {
+      parts.push(text(left + 1, padY + h - 1, String(index + 1), 'board-note'));
+    }
+    left += w + gap;
+  }
 
   parts.push('</svg>');
   return { svg: parts.join(''), scale };

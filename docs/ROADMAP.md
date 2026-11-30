@@ -50,9 +50,13 @@ is signed off.
 - **Spec-range sweep** — a grid plus 150 seeded specs assert the documented
   limits, the take-off arithmetic, determinism and well-formed drawings at every
   size the sliders allow, instead of trusting the defaults.
-- **Nested cut list** — the pieces are laid out on real stock at a 4 mm kerf and
-  the cheapest blank that holds them wins, so the sheet quotes boards and a real
-  offcut instead of a flat 10% allowance.
+- **Nested cut list** — the pieces are laid out on merchant stock at a 4 mm
+  kerf and the cheapest blank that holds them wins, so the sheet quotes boards
+  and a real offcut instead of a flat 10% allowance.
+- **Cutting layout and stock provenance** — every board is drawn to scale with
+  each piece marked to match the cut list, the offcut hatched, and the stock
+  sizes printed with where they come from (`STOCK_SOURCE`), so the board order is
+  one a merchant can fill.
 - **Presets and link previews** — `?preset=workshop|pantry|bike` opens a finished
   layout, and the page carries Open Graph metadata so a shared link shows the
   room rather than a grey rectangle.

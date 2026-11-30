@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_SPEC } from '../../src/config/defaults';
 import { derive } from '../../src/model/derive';
-import { DRAWING_SCALES, chooseScale, elevationSvg, planSvg } from '../../src/ui/drawing';
+import { buildTakeoff } from '../../src/model/takeoff';
+import {
+  BOARD_BOX,
+  DRAWING_SCALES,
+  boardSvg,
+  chooseScale,
+  elevationSvg,
+  planSvg,
+} from '../../src/ui/drawing';
 
 describe('chooseScale', () => {
   it('picks the largest standard scale that fits', () => {
@@ -25,10 +33,10 @@ describe('planSvg', () => {
   const drawing = planSvg(d);
 
   it('is sized in millimetres at the stated scale', () => {
-    expect(drawing.scale).toBe(25);
-    expect(drawing.svg).toContain('width="88mm"');
-    expect(drawing.svg).toContain('height="166mm"');
-    expect(drawing.svg).toContain('viewBox="0 0 88 166"');
+    expect(drawing.scale).toBe(30);
+    expect(drawing.svg).toContain('width="78mm"');
+    expect(drawing.svg).toContain('height="144mm"');
+    expect(drawing.svg).toContain('viewBox="0 0 78 144"');
   });
 
   it('draws the fitted furniture, the door swing and the blank wall', () => {
@@ -74,5 +82,47 @@ describe('elevationSvg', () => {
     expect(drawing.svg).toContain('360');
     expect(drawing.svg).toContain('520');
     expect(drawing.svg).not.toContain('NaN');
+  });
+});
+
+describe('boardSvg', () => {
+  const takeoff = buildTakeoff(derive(DEFAULT_SPEC));
+
+  it('draws one board per blank and every piece on it', () => {
+    for (const plan of takeoff.boards) {
+      const drawing = boardSvg(plan);
+      expect(drawing.svg).toMatch(/^<svg /);
+      expect(drawing.svg).toContain('viewBox="0 0 ');
+      expect(drawing.svg).not.toContain('NaN');
+      expect(drawing.svg).not.toContain('undefined');
+
+      const boards = (drawing.svg.match(/class="board-paper"/g) ?? []).length;
+      expect(boards).toBe(plan.count);
+      for (const board of plan.nesting.boards) {
+        for (const piece of board.pieces) {
+          expect(drawing.svg, `${plan.stock} ${piece.mark} placed`).toContain(`>${piece.mark}<`);
+        }
+      }
+    }
+  });
+
+  it('fits its box and states the scale it was drawn at', () => {
+    for (const plan of takeoff.boards) {
+      const drawing = boardSvg(plan);
+      const width = Number(/width="([\d.]+)mm"/.exec(drawing.svg)?.[1]);
+      const height = Number(/height="([\d.]+)mm"/.exec(drawing.svg)?.[1]);
+      expect(width).toBeGreaterThan(0);
+      expect(width).toBeLessThanOrEqual(BOARD_BOX.width + 0.1);
+      expect(height).toBeLessThanOrEqual(BOARD_BOX.height + 0.1);
+      expect(drawing.scale).toBeGreaterThan(0);
+    }
+  });
+
+  it('is deterministic and hatches the offcut, not the pieces', () => {
+    const plan = takeoff.boards[0];
+    expect(plan).toBeTruthy();
+    if (!plan) return;
+    expect(boardSvg(plan).svg).toBe(boardSvg(plan).svg);
+    expect(boardSvg(plan).svg).toContain('offcut-board');
   });
 });

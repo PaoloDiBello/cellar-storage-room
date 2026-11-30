@@ -1,9 +1,9 @@
 import { mm } from '../core/math';
 import { buildChecks } from '../model/checks';
 import { derive } from '../model/derive';
-import { STOCK_LABEL, buildTakeoff } from '../model/takeoff';
+import { STOCK_LABEL, STOCK_SOURCE, buildTakeoff } from '../model/takeoff';
 import type { Spec } from '../types';
-import { elevationSvg, planSvg } from './drawing';
+import { boardSvg, elevationSvg, planSvg } from './drawing';
 
 /**
  * The printable build sheet: a scaled plan, a worktop-wall elevation, the cut
@@ -36,11 +36,24 @@ function render(spec: Spec, preview: string | null): string {
   const cutRows = takeoff.items
     .map(
       (item) => `<tr>
+        <td class="mark">${item.mark ?? '·'}</td>
         <th scope="row">${item.label} <small>${STOCK_LABEL[item.stock]}</small></th>
-        <td>${item.length} × ${item.width} × ${item.thickness}</td>
+        <td class="size">${item.length} × ${item.width} × ${item.thickness}</td>
         <td class="qty">${item.qty}</td>
       </tr>`,
     )
+    .join('');
+
+  const boardFigures = takeoff.boards
+    .map((plan) => {
+      const layout = boardSvg(plan);
+      const { length, width } = plan.nesting.size;
+      return `<figure class="board-figure">
+        ${layout.svg}
+        <figcaption><span>${plan.label}</span><span>${plan.count} × ${length} × ${width}</span></figcaption>
+        <p class="board-meta"><span>${plan.marks.join(' ')} · ${Math.round(plan.nesting.wasteFraction * 100)}% offcut</span><span>1:${layout.scale}</span></p>
+      </figure>`;
+    })
     .join('');
 
   const checkRows = checks
@@ -78,13 +91,27 @@ function render(spec: Spec, preview: string | null): string {
       ${elevation.svg}
       <figcaption><span>02 · Worktop wall, entrance at the left</span><span>1:${elevation.scale}</span></figcaption>
     </figure>
+    ${
+      preview
+        ? `<figure class="sheet-shot">
+        <img src="${preview}" alt="Isometric render of the room as modelled">
+        <figcaption><span>03 · As modelled</span><span>iso</span></figcaption>
+      </figure>`
+        : ''
+    }
   </div>
+
+  <section class="sheet-block sheet-boards">
+    <h3>Cutting layout <span>4 mm kerf · grain along the length · hatching is offcut</span></h3>
+    <div class="board-row">${boardFigures}</div>
+    <p class="sheet-basis">${STOCK_SOURCE.basis}</p>
+  </section>
 
   <div class="sheet-lower">
     <section class="sheet-block">
       <h3>Cut list <span>length × width × thickness</span></h3>
       <table class="cut-list">
-        <thead><tr><th scope="col">Item</th><th scope="col">L × W × T (mm)</th><th scope="col">Qty</th></tr></thead>
+        <thead><tr><th scope="col">Mark</th><th scope="col">Item</th><th scope="col">L × W × T (mm)</th><th scope="col">Qty</th></tr></thead>
         <tbody>${cutRows}</tbody>
       </table>
       <p class="sheet-total">
@@ -104,14 +131,6 @@ function render(spec: Spec, preview: string | null): string {
     <section class="sheet-block">
       <h3>Notes</h3>
       <ul class="sheet-notes">${noteRows}</ul>
-      ${
-        preview
-          ? `<figure class="sheet-shot">
-        <img src="${preview}" alt="Isometric render of the room as modelled">
-        <figcaption><span>03 · As modelled</span><span>iso</span></figcaption>
-      </figure>`
-          : ''
-      }
     </section>
   </div>
 

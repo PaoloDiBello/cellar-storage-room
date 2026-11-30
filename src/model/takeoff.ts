@@ -15,30 +15,52 @@ const LEG_SECTION = 32;
 const BRACKET_DEPTH = 120;
 const BRACKET_THICKNESS = 16;
 /**
- * Stock the sheet may buy, mm. The nesting picks the narrowest blank that holds
- * the pieces, so a 3 m run does not arrive as a 900 mm-wide island blank.
+ * Stock the sheet may buy, mm — merchant sizes, not dimensions chosen to make
+ * the nesting come out tidy. UK worktops are sold 3.0 / 3.6 / 4.1 m long and
+ * 620 mm deep (a 600 mm carcass plus overhang), with a 3050 × 900 breakfast bar
+ * for a deeper top; sheet goods come 2440 × 1220 (8 × 4 ft) and 3050 × 1220
+ * (10 × 4 ft). Keeping the catalogue to purchasable blanks is what makes the
+ * "cheapest blank" the nesting picks an order someone can actually place.
  */
 export const BOARD_CATALOGUE = {
   worktop: [
     { length: 3050, width: 620 },
+    { length: 3600, width: 620 },
     { length: 4100, width: 620 },
     { length: 3050, width: 900 },
-    { length: 4100, width: 900 },
   ],
   shelf: [
-    { length: 2440, width: 610 },
-    { length: 3050, width: 610 },
+    { length: 2440, width: 1220 },
+    { length: 3050, width: 1220 },
   ],
   apron: [
-    { length: 2440, width: 610 },
-    { length: 3050, width: 610 },
+    { length: 2440, width: 1220 },
+    { length: 3050, width: 1220 },
   ],
 } as const satisfies Record<string, readonly BoardSize[]>;
+
+/**
+ * Where the catalogue comes from, so the sheet can say it rather than asking the
+ * reader to trust four numbers. Ranges move between merchants and seasons, which
+ * is why the last line is always "check the supplier's list".
+ */
+export const STOCK_SOURCE = {
+  /** Printed under the cutting layout. */
+  basis:
+    'Stock: merchant sizes — worktop blanks 3050 / 3600 / 4100 × 620 and a 3050 × 900 breakfast bar; sheet goods 2440 / 3050 × 1220. Check the supplier’s list before ordering.',
+  sources: [
+    'Kronospan UK merchant worktop range: 38 mm square edge at 3050 × 620, breakfast bar at 3050 × 900.',
+    'UK worktop stock lengths of 3.0 / 3.6 / 4.1 m at 600–620 mm deep, as listed by the large trade suppliers.',
+    'Sheet goods at 2440 × 1220 (8 × 4 ft) and 3050 × 1220 (10 × 4 ft), the two lengths MDF is pressed in.',
+  ],
+} as const;
 
 export type Stock = 'worktop' | 'shelf' | 'apron' | 'steel';
 
 export interface CutItem {
   id: string;
+  /** Cut-list mark, e.g. `A`; absent for steel, which is not nested on a board. */
+  mark?: string;
   label: string;
   /** Principal dimension, mm. */
   length: number;
@@ -57,6 +79,8 @@ export type BoardStock = 'worktop' | 'shelf' | 'apron';
 export interface BoardPlan {
   stock: BoardStock;
   label: string;
+  /** Cut-list marks that land on this stock, in cut-list order. */
+  marks: string[];
   thickness: number;
   /** Boards of this stock needed. */
   count: number;
@@ -108,6 +132,7 @@ export function buildTakeoff(d: Derived): Takeoff {
   const items: CutItem[] = [
     {
       id: 'worktop-run',
+      mark: 'A',
       label: 'Worktop — long run',
       length: mm(top.leftLength),
       width: mm(top.depth),
@@ -118,6 +143,7 @@ export function buildTakeoff(d: Derived): Takeoff {
     },
     {
       id: 'worktop-return',
+      mark: 'B',
       label: 'Worktop — back return',
       length: mm(top.backLength),
       width: mm(top.depth),
@@ -128,6 +154,7 @@ export function buildTakeoff(d: Derived): Takeoff {
     },
     {
       id: 'shelf',
+      mark: 'C',
       label: 'Shelf',
       length: mm(shelf.length),
       width: mm(shelf.depth),
@@ -141,6 +168,7 @@ export function buildTakeoff(d: Derived): Takeoff {
     },
     {
       id: 'apron-front',
+      mark: 'D',
       label: 'Apron — long front edge',
       length: mm(top.leftLength),
       width: APRON_DEPTH,
@@ -150,6 +178,7 @@ export function buildTakeoff(d: Derived): Takeoff {
     },
     {
       id: 'apron-return',
+      mark: 'E',
       label: 'Apron — back return',
       length: mm(top.backLength),
       width: APRON_DEPTH,
@@ -159,6 +188,7 @@ export function buildTakeoff(d: Derived): Takeoff {
     },
     {
       id: 'apron-end',
+      mark: 'F',
       label: 'Apron — entrance end',
       length: mm(top.depth),
       width: APRON_DEPTH,
@@ -204,25 +234,30 @@ export function buildTakeoff(d: Derived): Takeoff {
   const longestPiece = Math.max(...items.map((item) => item.length));
 
   /* Lay the real pieces out on the real stock, rather than assuming 10% waste. */
-  const boards: BoardPlan[] = (['worktop', 'shelf', 'apron'] as const).map((stock) => {
-    const candidates = items.filter((item) => item.stock === stock);
-    const pieces: PackPiece[] = candidates.flatMap((item, index) =>
-      Array.from({ length: item.qty }, (_, copy) => ({
-        id: `${item.id}-${index + 1}-${copy + 1}`,
-        label: item.label,
-        length: item.length,
-        width: item.width,
-      })),
-    );
-    const nesting = nestOnCatalogue(pieces, BOARD_CATALOGUE[stock], KERF);
-    return {
-      stock,
-      label: STOCK_LABEL[stock],
-      thickness: candidates.reduce((worst, item) => Math.max(worst, item.thickness), 0),
-      count: nesting.boards.length,
-      nesting,
-    };
-  });
+  const boards: BoardPlan[] = (['worktop', 'shelf', 'apron'] as const)
+    .map((stock) => {
+      const candidates = items.filter((item) => item.stock === stock);
+      const pieces: PackPiece[] = candidates.flatMap((item) =>
+        Array.from({ length: item.qty }, (_, copy) => ({
+          id: `${item.id}-${copy + 1}`,
+          mark: item.mark ?? '',
+          label: item.label,
+          length: item.length,
+          width: item.width,
+        })),
+      );
+      const nesting = nestOnCatalogue(pieces, BOARD_CATALOGUE[stock], KERF);
+      return {
+        stock,
+        label: STOCK_LABEL[stock],
+        marks: [...new Set(candidates.flatMap((item) => (item.mark ? [item.mark] : [])))],
+        thickness: candidates.reduce((worst, item) => Math.max(worst, item.thickness), 0),
+        count: nesting.boards.length,
+        nesting,
+      } satisfies BoardPlan;
+    })
+    /* A level with no pieces is not a board to buy. */
+    .filter((plan) => plan.nesting.placedArea > 0);
 
   const boardArea = boards.reduce((sum, plan) => sum + plan.nesting.boardArea, 0);
   const placedArea = boards.reduce((sum, plan) => sum + plan.nesting.placedArea, 0);

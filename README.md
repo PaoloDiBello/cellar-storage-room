@@ -28,10 +28,11 @@ self-contained HTML file that opens offline by double-click.
 - **Four framed views** — dollhouse, plan, eye-level entrance and a wall
   elevation — plus PNG export, shareable URLs and keyboard control.
 - **A build sheet, not just a picture.** `B` (or `?sheet=1`) opens an A3 sheet
-  generated from the same numbers: a plan at 1:25, a 1:20 elevation, a
-  millimetre cut list nested onto real stock with the boards to buy and the real
-  offcut, the clearance verdict and an assembly order — printable, or saved as a
-  PDF from the print dialog.
+  generated from the same numbers: a plan at 1:30, a 1:20 elevation, every board
+  drawn to scale with its pieces marked, a millimetre cut list nested onto
+  merchant stock with the boards to buy and the real offcut, the clearance
+  verdict and an assembly order — printable, or saved as a PDF from the print
+  dialog.
 
 | 3D                                           | Plan                                              |
 | -------------------------------------------- | ------------------------------------------------- |
@@ -49,7 +50,7 @@ open index.html
 npm install
 npm run dev        # http://localhost:5173
 npm run build      # typecheck → bundle → publish the root index.html
-npm run check      # typecheck + lint + 72 unit tests
+npm run check      # typecheck + lint + 76 unit tests
 ```
 
 Requires Node 22.12+. Chrome is only needed for the Playwright suite.
@@ -187,17 +188,30 @@ rendered from the same `Derived` object as the 3D view.
 
 | Block          | What it gives you                                                                                   |
 | -------------- | --------------------------------------------------------------------------------------------------- |
-| 01 · Plan      | 1:25 plan with hatched walls, the door swing, the ladder footprint, the socket and chain dimensions |
+| 01 · Plan      | 1:30 plan with hatched walls, the door swing, the ladder footprint, the socket and chain dimensions |
 | 02 · Elevation | 1:20 worktop-wall elevation: top, shelves, legs, knee space, heights and shelf spacing              |
-| Cut list       | every piece in millimetres with quantity, the boards it nests onto and the real offcut              |
+| 03 · Model     | a small isometric render of the scene, so the sheet carries a picture as well as numbers            |
+| Cutting layout | each board it has to buy, drawn to scale, with every piece in place and marked `A`–`F`              |
+| Cut list       | every piece in millimetres with its mark, quantity, the boards it nests onto and the real offcut    |
 | Clearances     | the panel's checks, printed in millimetres                                                          |
 | Assembly       | the order the pieces go in, and the site notes                                                      |
-| 03 · Model     | a small isometric render of the scene, so the sheet carries a picture as well as numbers            |
 
 One SVG user unit is one millimetre, so the drawings are true paper scale at
-1:25 and 1:20 — a ruler held against the printout measures the room. Print from
-the sheet (A3 landscape, `@page size: A3`) or use the browser's "save as PDF";
-`?sheet=1` makes that a one-click link.
+1:30 and 1:20, and the board layouts at 1:40–1:75 — a ruler held against the
+printout measures the room. Print from the sheet (A3 landscape,
+`@page size: A3`) or use the browser's "save as PDF"; `?sheet=1` makes that a
+one-click link.
+
+### The board order quotes stock you can buy
+
+`BOARD_CATALOGUE` holds merchant sizes, not dimensions chosen to make the nesting
+come out tidy: worktop blanks at 3.0 / 3.6 / 4.1 m and 620 mm deep (600 mm
+carcass plus overhang), a 3050 × 900 breakfast bar for a deeper top, and sheet
+goods at 2440 × 1220 (8 × 4 ft) or 3050 × 1220 (10 × 4 ft), which is how MDF is
+pressed. `STOCK_SOURCE` in `src/model/takeoff.ts` records that basis, and the
+sheet prints it under the cutting layout. Ranges move between merchants and
+seasons, which is why the line ends with "check the supplier's list" — the
+catalogue is the one place to change a size.
 
 ## Stack
 
@@ -233,7 +247,7 @@ src/
   model/packing.ts      nesting: pieces onto stock at a kerf, cheapest blank wins
   render/               textures, materials, lighting, DOM labels
   ui/panel.ts           panel bindings + verdict + spec table
-  ui/drawing.ts         scaled plan + elevation as standalone SVG
+  ui/drawing.ts         scaled plan, elevation and board layouts as standalone SVG
   ui/sheet.ts           the printable A3 sheet overlay
 tests/
   unit/                 Vitest: derive, camera framing, store, RNG
