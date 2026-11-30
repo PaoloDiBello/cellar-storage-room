@@ -39,6 +39,14 @@ for (const [key, name] of views) {
     await page.keyboard.press(key);
     await page.waitForTimeout(800);
 
-    await expect(page).toHaveScreenshot(`${name}.png`);
+    /*
+     * Playwright waits for two identical frames before capturing; a live render
+     * loop with damping never obliges, which times out on a software renderer.
+     * Stop the loop so the last frame is the only frame.
+     */
+    await page.evaluate(() => window.__cellar?.renderer.setAnimationLoop(null));
+    await page.waitForTimeout(150);
+
+    await expect(page).toHaveScreenshot(`${name}.png`, { timeout: 15_000 });
   });
 }
