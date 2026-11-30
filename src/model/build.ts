@@ -13,6 +13,8 @@ import { buildDimensions, type DimensionParts } from './dimensions';
 export interface SceneParts {
   root: THREE.Group;
   entranceWall: THREE.Group;
+  /** Panels continuing the entrance wall outward; entrance view only. */
+  corridor: THREE.Group;
   rightWall: THREE.Mesh;
   ceiling: THREE.Group;
   door: THREE.Group;
@@ -57,6 +59,7 @@ export function buildScene(ctx: BuildContext): SceneParts {
   return {
     root,
     entranceWall: shell.entranceWall,
+    corridor: shell.corridor,
     rightWall: shell.rightWall,
     ceiling: shell.ceiling,
     door,

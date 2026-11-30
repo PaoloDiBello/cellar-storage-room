@@ -179,6 +179,7 @@ rendered from the same `Derived` object as the 3D view.
 | Cut list       | every piece in millimetres with quantity, board areas, 10 % waste and the longest piece             |
 | Clearances     | the panel's checks, printed in millimetres                                                          |
 | Assembly       | the order the pieces go in, and the site notes                                                      |
+| 03 · Model     | a small isometric render of the scene, so the sheet carries a picture as well as numbers            |
 
 One SVG user unit is one millimetre, so the drawings are true paper scale at
 1:25 and 1:20 — a ruler held against the printout measures the room. Print from

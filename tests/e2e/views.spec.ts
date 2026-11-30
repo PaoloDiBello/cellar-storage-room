@@ -114,6 +114,12 @@ test.describe('build sheet', () => {
     await expect(page.locator('.sheet-figure svg')).toHaveCount(2);
     await expect(page.locator('.sheet-total')).toContainText('longest piece 3000 mm');
 
+    /* The sheet carries a render of the model, not only linework. */
+    const shot = page.locator('.sheet-shot img');
+    await expect(shot).toHaveCount(1);
+    await expect(shot).toHaveAttribute('src', /^data:image\/jpeg/);
+    expect(await shot.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(200);
+
     await page.keyboard.press('Escape');
     await expect(sheet).toBeHidden();
     expect(errors).toEqual([]);
@@ -126,6 +132,7 @@ test.describe('build sheet', () => {
     await expect(page.locator('#sheetOverlay')).toBeVisible();
     await expect(page.locator('.sheet-meta')).toContainText('1600 × 3400');
     await expect(page.locator('.cut-list tbody tr')).toHaveCount(8);
+    await expect(page.locator('.sheet-shot img')).toHaveCount(1);
     expect((await page.locator('#sheet').boundingBox())?.width ?? 0).toBeGreaterThan(600);
   });
 

@@ -226,6 +226,8 @@ export function createApp({ canvas, labelsHost, panelRoot, sheetRoot }: AppOptio
     const rightMode = ui.cutaway ? def.rightWall : 'solid';
 
     parts.entranceWall.visible = !ui.cutaway;
+    /* Only the entrance view stands outside, so only it needs the corridor. */
+    parts.corridor.visible = ui.view === 'entry' && !ui.cutaway;
     parts.door.visible = ui.view !== 'left';
     /* The swing arc is a drawing annotation, so it belongs to the plan. */
     parts.doorSwing.visible = ui.view === 'plan';
@@ -299,6 +301,48 @@ export function createApp({ canvas, labelsHost, panelRoot, sheetRoot }: AppOptio
     store.set({ ui: { ...DEFAULT_VIEW } });
   }
 
+  /**
+   * One iso frame for the build sheet. A sheet with no picture of the thing is
+   * a spreadsheet, so the deliverable carries a render of the model it
+   * describes. Reuses the live canvas: render iso, capture it, put it back.
+   */
+  function capturePreview(): string | null {
+    if (!parts) return null;
+    const state = store.get();
+    const previous = {
+      position: camera.position.clone(),
+      target: controls.target.clone(),
+      up: camera.up.clone(),
+      fov: camera.fov,
+    };
+    try {
+      applyVisibility({
+        ...state,
+        ui: {
+          ...state.ui,
+          view: 'iso',
+          cutaway: VIEW_DEFS.iso.cutaway,
+          ceiling: VIEW_DEFS.iso.ceiling,
+        },
+      });
+      applyPose(cameraFor('iso', derive(state.spec), camera.aspect));
+      labelLayer.setVisible(false);
+      renderer.render(scene, camera);
+      return canvas.toDataURL('image/jpeg', 0.82);
+    } catch {
+      return null;
+    } finally {
+      camera.position.copy(previous.position);
+      controls.target.copy(previous.target);
+      camera.up.copy(previous.up);
+      camera.fov = previous.fov;
+      camera.updateProjectionMatrix();
+      controls.update();
+      applyVisibility(store.get());
+      renderer.render(scene, camera);
+    }
+  }
+
   function savePng(): void {
     renderer.render(scene, camera);
     const link = document.createElement('a');
@@ -337,7 +381,7 @@ export function createApp({ canvas, labelsHost, panelRoot, sheetRoot }: AppOptio
       savePng();
     },
     onBuildSheet() {
-      sheet.toggle(store.get().spec);
+      sheet.toggle(store.get().spec, capturePreview());
     },
   });
 
@@ -410,7 +454,7 @@ export function createApp({ canvas, labelsHost, panelRoot, sheetRoot }: AppOptio
 
     if (key === 'b') {
       event.preventDefault();
-      sheet.open(store.get().spec);
+      sheet.open(store.get().spec, capturePreview());
       return;
     }
 
@@ -484,7 +528,7 @@ export function createApp({ canvas, labelsHost, panelRoot, sheetRoot }: AppOptio
 
   /* ?sheet=1 is the shareable, print-ready view of the same model. */
   if (new URLSearchParams(location.search).get('sheet') === '1') {
-    sheet.open(initial.spec);
+    sheet.open(initial.spec, capturePreview());
   }
 
   const app: App = {

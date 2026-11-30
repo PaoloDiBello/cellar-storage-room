@@ -85,10 +85,15 @@ export function cameraFor(view: ViewId, d: Derived, aspect: number): CameraPose 
       };
     }
     case 'entry':
+      /*
+       * Eye level just outside the doorway. The corridor panels fill the edges
+       * of the frame, so the view reads as standing at the door rather than
+       * floating outside the building.
+       */
       return {
-        position: [0.14, 1.5, -1.35],
-        target: [0.72, 1.02, 2.1],
-        fov: 52,
+        position: [0.42, 1.55, -0.55],
+        target: [0.55, 1.05, 2.1],
+        fov: 60,
         up: [0, 1, 0],
       };
     case 'left':

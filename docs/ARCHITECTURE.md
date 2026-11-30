@@ -34,7 +34,7 @@ re-applies visibility. No module owns a mutable singleton.
 | `src/core/rng.ts`         | Seeded `mulberry32` + helpers                                                                          |
 | `src/core/dispose.ts`     | Recursive geometry disposal (materials/textures are owned by the app)                                  |
 | `src/model/derive.ts`     | **Pure** `derive(spec): Derived` — every number the builders use                                       |
-| `src/model/shell.ts`      | Floor, walls, entrance opening, stepped ceiling bands, wall boxing, spots                              |
+| `src/model/shell.ts`      | Floor, walls, entrance opening, corridor panels, stepped ceiling bands, wall boxing, spots             |
 | `src/model/door.ts`       | Frame, leaf, panels, lever, hinges                                                                     |
 | `src/model/worktop.ts`    | L-shaped top, aprons, legs                                                                             |
 | `src/model/shelves.ts`    | Two shelves + brackets                                                                                 |
@@ -51,10 +51,14 @@ re-applies visibility. No module owns a mutable singleton.
 | `src/ui/panel.ts`         | Binds controls, renders the spec table, syncs state                                                    |
 | `src/ui/drawing.ts`       | Scaled plan and elevation as standalone SVG, one user unit per millimetre                              |
 | `src/ui/sheet.ts`         | Printable A3 sheet overlay: render, fit to viewport, focus trap, print                                 |
-| `src/styles.css`          | Panel, labels, hint, responsive rules                                                                  |
-| `scripts/publish.mjs`     | Copies `dist/index.html` to the root deliverable and checks it is self-contained                       |
-| `tests/unit/**`           | Vitest specs for `derive`, take-off, drawing scales, camera framing, store, RNG and maths              |
-| `tests/e2e/**`            | Playwright specs against the built file over `file://`                                                 |
+
+The entrance view is the only one that stands outside the room, so `app.ts`
+shows the corridor panels (two wall extensions either side of the doorway) for
+that view alone; every other view hides them.
+| `src/styles.css` | Panel, labels, hint, responsive rules |
+| `scripts/publish.mjs` | Copies `dist/index.html` to the root deliverable and checks it is self-contained |
+| `tests/unit/**` | Vitest specs for `derive`, take-off, drawing scales, camera framing, store, RNG and maths |
+| `tests/e2e/**` | Playwright specs against the built file over `file://` |
 
 Builders take `(ctx)` and return `THREE.Object3D`; they never read the store or
 the camera. `build.ts` is the only place that knows the whole graph.

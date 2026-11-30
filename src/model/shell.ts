@@ -31,6 +31,7 @@ export interface ShellParts {
   group: THREE.Group;
   rightWall: THREE.Mesh;
   entranceWall: THREE.Group;
+  corridor: THREE.Group;
   ceiling: THREE.Group;
 }
 
@@ -76,6 +77,21 @@ export function buildShell({ spec, d, mats }: BuildContext): ShellParts {
     entranceWall,
   );
   for (const wall of [pierLeft, pierRight, header]) wall.receiveShadow = true;
+
+  /*
+   * The corridor the door opens onto. Only the entrance view stands outside the
+   * room; without this the frame shows the empty page past the blank-wall
+   * corner. Two panels continue the entrance wall's plane outward, and the view
+   * layer shows them for that view alone.
+   */
+  const corridor = new THREE.Group();
+  const CORRIDOR = 1.2;
+  const corridorPanels = [
+    put(box(CORRIDOR, H, T, mats.wall), -CORRIDOR / 2, H / 2, -T / 2, corridor),
+    put(box(CORRIDOR, H, T, mats.wall), W + CORRIDOR / 2, H / 2, -T / 2, corridor),
+  ];
+  for (const panel of corridorPanels) panel.receiveShadow = true;
+  group.add(corridor);
 
   /*
    * Ceiling: a flat plane broken by shallow boxed-out bands, each recessed
@@ -159,5 +175,5 @@ export function buildShell({ spec, d, mats }: BuildContext): ShellParts {
     ceiling.add(halo);
   }
 
-  return { group, rightWall, entranceWall, ceiling };
+  return { group, rightWall, entranceWall, corridor, ceiling };
 }

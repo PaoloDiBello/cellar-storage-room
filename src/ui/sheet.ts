@@ -13,9 +13,10 @@ import { elevationSvg, planSvg } from './drawing';
  */
 
 export interface Sheet {
-  open(spec: Spec): void;
+  /** `preview` is a data URL of the current scene; the sheet carries it as a figure. */
+  open(spec: Spec, preview?: string | null): void;
   close(): void;
-  toggle(spec: Spec): void;
+  toggle(spec: Spec, preview?: string | null): void;
   readonly isOpen: boolean;
 }
 
@@ -25,7 +26,7 @@ function required<T extends Element>(root: ParentNode, selector: string): T {
   return element;
 }
 
-function render(spec: Spec): string {
+function render(spec: Spec, preview: string | null): string {
   const d = derive(spec);
   const plan = planSvg(d);
   const elevation = elevationSvg(d);
@@ -102,6 +103,14 @@ function render(spec: Spec): string {
     <section class="sheet-block">
       <h3>Notes</h3>
       <ul class="sheet-notes">${noteRows}</ul>
+      ${
+        preview
+          ? `<figure class="sheet-shot">
+        <img src="${preview}" alt="Isometric render of the room as modelled">
+        <figcaption><span>03 · As modelled</span><span>iso</span></figcaption>
+      </figure>`
+          : ''
+      }
     </section>
   </div>
 
@@ -161,10 +170,10 @@ export function createSheet(root: HTMLElement): Sheet {
     }
   }
 
-  function openSheet(spec: Spec): void {
+  function openSheet(spec: Spec, preview: string | null = null): void {
     if (!open)
       lastFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    paper.innerHTML = render(spec);
+    paper.innerHTML = render(spec, preview);
     root.hidden = false;
     open = true;
     document.body.classList.add('sheet-open');
@@ -194,9 +203,9 @@ export function createSheet(root: HTMLElement): Sheet {
   return {
     open: openSheet,
     close,
-    toggle(spec) {
+    toggle(spec, preview = null) {
       if (open) close();
-      else openSheet(spec);
+      else openSheet(spec, preview);
     },
     get isOpen() {
       return open;

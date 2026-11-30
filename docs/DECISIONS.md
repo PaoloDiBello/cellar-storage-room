@@ -192,3 +192,22 @@ millimetres while the panel stays in centimetres. The sheet is modal, so the
 other shortcuts wait behind it, and `@page { size: A3 landscape }` makes the
 print match the screen. Cost: the drawing code is a second renderer to maintain,
 and its type sizes are set in px because user units are millimetres here.
+
+---
+
+## ADR-014 — The entrance view gets a corridor, nothing else does
+
+**Context.** The entrance camera stands outside the room, in front of the door.
+With nothing beyond the blank-wall corner, the right edge of the frame showed
+the empty page behind the scene — a dark strip that read as a rendering fault in
+the flagship screenshot.
+
+**Decision.** `shell.ts` adds two corridor panels that continue the entrance
+wall's plane 1.2 m outward, and `app.ts` shows them only when the entrance view
+is active and the cutaway is off. The room itself is untouched.
+
+**Consequences.** The doorway now reads as standing in a corridor, and no view
+outside the model leaks in. The plan and elevation views never see the panels,
+so the drawings still describe the room exactly. Cost: one more part in the
+scene graph whose visibility is view-dependent, which is why it is named in
+`SceneParts` and stated here.

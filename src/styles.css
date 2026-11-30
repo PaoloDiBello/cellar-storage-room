@@ -758,6 +758,34 @@ input[type='range']::-moz-range-thumb {
   color: #5a6067;
 }
 
+/* A render of the model itself, so the sheet is not only linework. */
+.sheet-shot {
+  margin: 2.4mm 0 0;
+  width: 50mm;
+  display: flex;
+  flex-direction: column;
+  gap: 1.2mm;
+}
+
+.sheet-shot img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border: 0.2mm solid #d8d2c4;
+  background: #2b3037;
+}
+
+.sheet-shot figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: 4mm;
+  font-size: 2.15mm;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: #5a6067;
+}
+
 .sheet-lower {
   display: grid;
   grid-template-columns: 1.55fr 1fr 1fr;
