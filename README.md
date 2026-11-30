@@ -66,7 +66,7 @@ Spec (metres)
       ├── shell        floor, skirting, walls, opening, stepped ceiling, downlights
       ├── worktop      mitred L top, joint strip, chrome legs
       ├── shelves      left run + top run round the corner, on white brackets
-      ├── contents     tubs, crates, rail, mop, stool, carton
+      ├── contents     trug, yellow crate, clear tubs, carton
       ├── door         architrave, lining, leaf, hinges, lever
       ├── socket       double socket
       ├── ladder       leaning, tied to the contents toggle
@@ -137,8 +137,8 @@ which is how the finished room joins them.
 | **Entrance**  | Eye level in the doorway, where the ceiling and door read                          |
 | **Left wall** | Elevation of the worktop wall — top, shelves, knee space                           |
 
-Other controls: **Dimensions**, **Contents** (crates, tubs, stool, bucket,
-carton and the ladder), **Cutaway**, **Ceiling**, **Build sheet**, **Save PNG**,
+Other controls: **Dimensions**, **Contents** (trug, crate, clear tubs, carton and
+the ladder), **Cutaway**, **Ceiling**, **Build sheet**, **Save PNG**,
 **Reset view**, and a two-click **Reset to the defaults**.
 
 | Key                   | Action                                 |
@@ -233,7 +233,7 @@ three shelf pieces (two left runs and the top back run).
 
 The deliverable is generated: `vite build` emits `dist/index.html`,
 `scripts/publish.mjs` copies it to the repository root and refuses to ship a
-file that still references an external asset. The root `index.html` is ~662 kB
+file that still references an external asset. The root `index.html` is ~658 kB
 including three.js, the CSS and every canvas-drawn texture (no image files, no
 fonts, no network). Never edit it by hand — edit `src/` and rebuild.
 

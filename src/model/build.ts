@@ -23,7 +23,6 @@ export interface SceneParts {
   socket: THREE.Group;
   ladder: THREE.Group;
   items: THREE.Group;
-  rightWallItems: THREE.Group;
   dimensions: DimensionParts;
   labels: LabelSpec[];
 }
@@ -50,8 +49,8 @@ export function buildScene(ctx: BuildContext): SceneParts {
   const ladderGroup = buildLadder(ctx);
   root.add(ladderGroup);
 
-  const contents = buildContents(ctx);
-  root.add(contents.group);
+  const items = buildContents(ctx);
+  root.add(items);
 
   const dimensions = buildDimensions(ctx);
   root.add(dimensions.group);
@@ -66,8 +65,7 @@ export function buildScene(ctx: BuildContext): SceneParts {
     doorSwing,
     socket,
     ladder: ladderGroup,
-    items: contents.group,
-    rightWallItems: contents.rightWallItems,
+    items,
     dimensions,
     labels: dimensions.labels,
   };

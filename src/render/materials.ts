@@ -10,7 +10,6 @@ export interface Materials {
   shelf: THREE.MeshStandardMaterial;
   /** White-painted steel shelf bracket. */
   bracket: THREE.MeshStandardMaterial;
-  steel: THREE.MeshStandardMaterial;
   dark: THREE.MeshStandardMaterial;
   trim: THREE.MeshStandardMaterial;
   socket: THREE.MeshStandardMaterial;
@@ -22,21 +21,14 @@ export interface Materials {
    *  light in a scene with no environment map to reflect. */
   chromeSatin: THREE.MeshStandardMaterial;
   yellow: THREE.MeshStandardMaterial;
-  blue: THREE.MeshStandardMaterial;
   orange: THREE.MeshStandardMaterial;
-  green: THREE.MeshStandardMaterial;
-  red: THREE.MeshStandardMaterial;
   /** Clear plastic body of a lidded storage box. */
   clearBox: THREE.MeshStandardMaterial;
   /** Solid white plastic body — the room has opaque tubs too. */
   tub: THREE.MeshStandardMaterial;
-  cloth: THREE.MeshStandardMaterial;
-  /** Polished brass — the ball finials on the clothes rail. */
-  brass: THREE.MeshStandardMaterial;
   /** Soft contact shadow under a ceiling step — a gradient decal, not a dark strip. */
   ceilShade: THREE.MeshBasicMaterial;
   card: THREE.MeshStandardMaterial;
-  wood: THREE.MeshStandardMaterial;
   wallGhost: THREE.MeshStandardMaterial;
   /** White inside of the downlight recess, lifted so it reads as lit. */
   spotCup: THREE.MeshStandardMaterial;
@@ -94,7 +86,6 @@ export function createMaterials(textures: TextureSet): Materials {
       emissive: 0xf7f5ef,
       emissiveIntensity: 0.12,
     }),
-    steel: new THREE.MeshStandardMaterial({ color: 0x9aa1a8, roughness: 0.34, metalness: 0.85 }),
     dark: new THREE.MeshStandardMaterial({ color: 0x3a4047, roughness: 0.45, metalness: 0.55 }),
     trim: new THREE.MeshStandardMaterial({ color: 0xfbfaf7, roughness: 0.55 }),
     socket: new THREE.MeshStandardMaterial({ map: textures.socket, roughness: 0.55 }),
@@ -112,22 +103,11 @@ export function createMaterials(textures: TextureSet): Materials {
       metalness: 0.35,
     }),
     yellow: new THREE.MeshStandardMaterial({ color: 0xf2b418, roughness: 0.55 }),
-    blue: new THREE.MeshStandardMaterial({
-      color: 0x1f63b8,
-      roughness: 0.5,
-      side: THREE.DoubleSide,
-    }),
     orange: new THREE.MeshStandardMaterial({
       color: 0xe8621f,
       roughness: 0.55,
       side: THREE.DoubleSide,
     }),
-    green: new THREE.MeshStandardMaterial({
-      color: 0x3f8f4f,
-      roughness: 0.5,
-      side: THREE.DoubleSide,
-    }),
-    red: new THREE.MeshStandardMaterial({ color: 0xb0362b, roughness: 0.5 }),
     tub: new THREE.MeshStandardMaterial({ color: 0xf1efe9, roughness: 0.42, metalness: 0.02 }),
     clearBox: new THREE.MeshStandardMaterial({
       color: 0xdde8ef,
@@ -136,8 +116,6 @@ export function createMaterials(textures: TextureSet): Materials {
       roughness: 0.08,
       depthWrite: false,
     }),
-    cloth: new THREE.MeshStandardMaterial({ color: 0x35604a, roughness: 0.95 }),
-    brass: new THREE.MeshStandardMaterial({ color: 0xb08d3a, roughness: 0.3, metalness: 0.9 }),
     ceilShade: new THREE.MeshBasicMaterial({
       map: textures.ceilingShade,
       transparent: true,
@@ -146,7 +124,6 @@ export function createMaterials(textures: TextureSet): Materials {
       side: THREE.DoubleSide,
     }),
     card: new THREE.MeshStandardMaterial({ color: 0xb58a5b, roughness: 0.95 }),
-    wood: new THREE.MeshStandardMaterial({ color: 0x6f5137, roughness: 0.7 }),
     wallGhost: new THREE.MeshStandardMaterial({
       color: 0xdfe4ea,
       transparent: true,

@@ -248,7 +248,6 @@ export function createApp({ canvas, labelsHost, panelRoot, sheetRoot }: AppOptio
     parts.items.visible = ui.contents;
     /* The ladder is part of the room's contents, so it goes with them. */
     parts.ladder.visible = ui.contents && ui.view !== 'left' && ui.view !== 'plan';
-    parts.rightWallItems.visible = ui.view !== 'left';
     parts.dimensions.group.visible = ui.dims;
     parts.dimensions.elevation.visible = ui.dims && ui.view !== 'plan';
     parts.dimensions.plan.visible = ui.dims && ui.view === 'plan';

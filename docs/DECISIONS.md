@@ -382,3 +382,32 @@ order is the same three boards, but the default offcut rises from 29% to 35% (th
 shelf board is 41%): the back run only needs one board. Bracket count drops from
 12 to 10. The file grows about 2 kB and the four visual baselines had to be
 re-rendered. This corrects ADR-019's claim that both shelves wrap the corner.
+
+---
+
+## ADR-021 — Contents are only what the photographs show
+
+**Context.** Earlier passes dressed the room to make it feel used: a stool in the
+knee space, a toolbox on the top, a clothes airer against the blank wall, a mop
+beside it, three builders' buckets with a wringer basket, and five tubs on the
+two shelves. None of them is in the finished room's photographs. Those show the
+orange trug and the yellow crate on the bench, a three-high stack of clear Really
+Useful boxes under it just inside the door, a row of 80-litre boxes beyond them,
+the LawnMaster carton on the top back shelf, and the folding ladder on the right
+wall. Everything else in the room is bare: the shelves hold nothing but the
+carton and the floor holds nothing but boxes.
+
+**Decision.** Remove the airer, mop, buckets and wringer, stool, toolbox and the
+five shelf tubs, along with the six materials only they used (`steel`, `wood`,
+`blue`, `green`, `red`, `cloth`, `brass`). Put the three-high stack where the
+photographs have it — under the bench just inside the door — with the 80-litre
+boxes running on from it, and stand the trug and crate on the left run short of
+the mitre instead of on the back return. The `rightWallItems` group existed only
+to hide the airer and mop from the left elevation, so it goes too.
+
+**Consequences.** The scene is lighter and no longer claims storage the room does
+not have. Contents remain visual only: no dimension, take-off or sheet figure
+depends on them, so the numbers are untouched. The left elevation loses its
+conditional hiding, and the four visual baselines were re-rendered. Anything the
+photographs do show on the floor (the blue tarpaulin, hose and cable reel) is
+still unmodelled; it would be its own pass.

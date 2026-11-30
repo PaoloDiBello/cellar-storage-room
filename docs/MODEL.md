@@ -72,19 +72,24 @@ change:
 
 ## 6. Contents (indicative sizes)
 
-| Item                      | Size (m)               |
-| ------------------------- | ---------------------- |
-| Really Useful–style boxes | 0.30 × 0.28 × 0.46     |
-| Clear stacking boxes      | 0.60 × 0.40 × 0.35     |
-| Blue lidded tubs          | 0.54 × 0.44 × 0.40     |
-| Stool                     | Ø 0.31 seat, 0.45 high |
-| Toolbox                   | 0.36 × 0.15 × 0.20     |
-| Builder's bucket          | Ø 0.31, 0.30 high      |
-| Carton                    | 0.45 × 0.35 × 0.33     |
-| Ladder (folded)           | 2.00 long × 0.43 wide  |
+The model holds only what the finished room's photographs show. Earlier passes
+carried a stool, a toolbox, a clothes airer, a mop and builders' buckets; none of
+them appear in any photograph, so they were removed.
 
-Contents exist to make the clearances legible; they are sized to fit the
-default room and are not collision-checked.
+| Item                      | Size (m)                       |
+| ------------------------- | ------------------------------ |
+| Really Useful–style boxes | 0.50 × 0.23 × 0.36, three high |
+| 80-litre clear boxes      | 0.52 × 0.40 × 0.42             |
+| Orange trug               | Ø 0.47 rim, 0.30 high          |
+| Yellow crate              | 0.30 × 0.20 × 0.22             |
+| Carton                    | 0.52 × 0.24 × 0.27             |
+| Ladder (folded)           | 2.00 long × 0.43 wide          |
+
+The three-high stack sits under the bench just inside the door with the row of
+80-litre boxes beyond it, the trug and crate stand on the left run short of the
+mitre, and the carton sits on the top back shelf. Contents exist to make the
+clearances legible; they are sized to fit the default room and are not
+collision-checked.
 
 ## 7. Ladder
 
