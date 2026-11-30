@@ -1,4 +1,4 @@
-# Parametric room study
+# Cellar storage room — a parametric study
 
 [![CI](https://github.com/PaoloDiBello/cellar-storage-room/actions/workflows/ci.yml/badge.svg)](https://github.com/PaoloDiBello/cellar-storage-room/actions/workflows/ci.yml)
 
@@ -52,11 +52,11 @@ would invent:
   verdict and an assembly order — printable, or saved as a PDF from the print
   dialog.
 
-| 3D                                           | Plan                                              |
-| -------------------------------------------- | ------------------------------------------------- |
-| ![Dollhouse view](docs/screenshots/iso.jpg)  | ![Plan view](docs/screenshots/plan.jpg)           |
-| **Entrance**                                 | **Left wall**                                     |
-| ![Entrance view](docs/screenshots/entry.jpg) | ![Left wall elevation](docs/screenshots/left.jpg) |
+| 3D                                                                     | Plan                                                                        |
+| ---------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| <img src="docs/screenshots/iso.jpg" alt="Dollhouse view" width="390">  | <img src="docs/screenshots/plan.jpg" alt="Plan view" width="390">           |
+| **Entrance**                                                           | **Left wall**                                                               |
+| <img src="docs/screenshots/entry.jpg" alt="Entrance view" width="390"> | <img src="docs/screenshots/left.jpg" alt="Left wall elevation" width="390"> |
 
 ## Quick start
 
