@@ -7,6 +7,9 @@ name: CI
 on:
   push:
     branches: [main]
+  # Also runnable by hand: refreshing visual baselines pushes with the workflow
+  # token, which does not trigger a run of its own.
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -42,3 +45,17 @@ jobs:
       # playwright.config.ts uses the runner's preinstalled Google Chrome
       # (`channel: 'chrome'`), so there is no browser download step.
       - run: npm run test:e2e
+
+      # A pixel count is not a diagnosis: keep the three images Playwright
+      # writes for a failed snapshot so the difference can be looked at.
+      - name: Upload visual diffs
+        if: failure()
+        uses: actions/upload-artifact@v5
+        with:
+          name: visual-diff
+          path: |
+            test-results/**/*-expected.png
+            test-results/**/*-actual.png
+            test-results/**/*-diff.png
+          if-no-files-found: ignore
+          retention-days: 14

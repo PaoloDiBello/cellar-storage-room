@@ -44,7 +44,7 @@ re-applies visibility. No module owns a mutable singleton.
 | `src/model/dimensions.ts` | Dimension lines + label descriptors                                                                    |
 | `src/model/build.ts`      | Assembles all parts into `root` and returns named handles                                              |
 | `src/model/takeoff.ts`    | Millimetre cut list, board areas, waste allowance, assembly order, site notes                          |
-| `src/render/textures.ts`  | Seeded canvas textures (floor, socket, marble-patterned stone)                                         |
+| `src/render/textures.ts`  | Seeded canvas textures (floor, socket, oak under a white pattern)                                      |
 | `src/render/materials.ts` | PBR material library + crate cache                                                                     |
 | `src/render/lighting.ts`  | Hemisphere + key + three ceiling points                                                                |
 | `src/render/labels.ts`    | Projects `LabelSpec`s to DOM each frame                                                                |

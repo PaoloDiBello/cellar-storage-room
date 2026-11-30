@@ -229,7 +229,9 @@ baseline exists for the current platform, so a developer run stays green and a
 missing baseline is never a failure.
 
 **Consequences.** The gate compares like with like, and refreshing a baseline is
-one manual workflow run rather than a local capture nobody can reproduce.
+one manual workflow run rather than a local capture nobody can reproduce. A
+failure uploads the expected, actual and diff images as the `visual-diff`
+artifact, so the pixel count is never the only evidence.
 Tolerance is `maxDiffPixelRatio: 0.02` with animations disabled and reduced
 motion forced, which absorbs driver noise while still failing on a moved shelf.
 The render loop is stopped before each capture: Playwright waits for two
@@ -240,16 +242,18 @@ the comparison is proved by the next ordinary push to `main`.
 
 ---
 
-## ADR-016 — The worktop is pale stone, not oak
+## ADR-016 — The worktop is oak under a white marble pattern
 
-**Context.** The worktop was rendered in oak. The real top is a white
-marble-patterned surface, and the discrepancy was visible in every view.
+**Context.** The top was rendered as plain oak, but the real one is wood with a
+white marble-patterned finish over it. Painting it as solid white stone fixed
+the colour and lost the board: it stopped reading as timber.
 
-**Decision.** `drawStone()` replaces the oak texture with a pale ground and
-seeded grey veining, and the plan and elevation drawings hatch the worktop in
-matching grey. One function, one seed per run.
+**Decision.** `drawWorktop()` paints the oak first — ground, 120 grain lines,
+knots — then lays the pattern over it: soft white fields, three broad drifts and
+nine branching white veins with haloes. The plan and elevation hatch the worktop
+warm, because the board underneath is wood.
 
-**Consequences.** The model reads as the room it describes, and the sheet agrees
-with the render. When the photographed pattern arrives it replaces the body of
-`drawStone()` and nothing else; the texture keys (`stoneAlong`, `stoneAcross`)
-and the material wiring stay put.
+**Consequences.** The grain stays visible through the veining, so the top reads
+as the real finish rather than a slab. When the photographed pattern arrives it
+replaces the second half of `drawWorktop()`; the oak base, the texture keys
+(`worktopAlong`, `worktopAcross`) and the material wiring stay put.

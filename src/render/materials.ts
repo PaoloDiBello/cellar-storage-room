@@ -75,10 +75,10 @@ export function createMaterials(textures: TextureSet): Materials {
       roughness: 0.52,
       metalness: 0.04,
     }),
-    /* Pale marble-patterned stone: the real top's finish, standing in until the
-       photographed pattern is supplied. Polished, so the roughness is low. */
-    topLeft: new THREE.MeshStandardMaterial({ map: textures.stoneAcross, roughness: 0.3 }),
-    topBack: new THREE.MeshStandardMaterial({ map: textures.stoneAlong, roughness: 0.3 }),
+    /* Oak under the white marble pattern, which is what the real top is.
+       Polished, so the roughness stays low. */
+    topLeft: new THREE.MeshStandardMaterial({ map: textures.worktopAcross, roughness: 0.34 }),
+    topBack: new THREE.MeshStandardMaterial({ map: textures.worktopAlong, roughness: 0.34 }),
     shelf: new THREE.MeshStandardMaterial({ color: 0xb8b3a8, roughness: 0.82 }),
     steel: new THREE.MeshStandardMaterial({ color: 0x9aa1a8, roughness: 0.34, metalness: 0.85 }),
     dark: new THREE.MeshStandardMaterial({ color: 0x3a4047, roughness: 0.45, metalness: 0.55 }),

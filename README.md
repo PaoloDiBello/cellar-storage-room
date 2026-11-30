@@ -121,8 +121,8 @@ study is 260 cm` — rather than silently changing the room. The rules live in
 Every one of these is a default you can correct in the panel or the URL; the
 model treats them as assumptions, not survey data.
 
-The worktop is drawn as pale, veined stone — the finish the real top has — and
-the build sheet hatches it the same way, so the drawing and the render agree.
+The worktop is drawn as oak with a white marble-patterned finish over it — the
+grain still reads through the veining, which is what the real top looks like.
 
 ## Using the view
 
@@ -248,7 +248,8 @@ CI runs `format:check`, `build`, `check` and `test:e2e` on every push to `main`
 suite just opened. Among those e2e tests are four snapshot comparisons against
 baselines rendered **on the runner** — they skip on any machine that has no
 baseline for its platform, so a laptop GPU can never fail the gate, and
-`visual.yml` regenerates them on demand.
+`visual.yml` regenerates them on demand. When one fails, the job uploads the
+expected, actual and diff images as the `visual-diff` artifact.
 
 ## Documentation
 
