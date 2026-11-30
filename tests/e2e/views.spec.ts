@@ -129,7 +129,10 @@ test.describe('build sheet', () => {
     await expect(page.locator('.cut-list tbody tr').first()).toContainText('3000 × 600 × 38');
     await expect(page.locator('.sheet-checks li')).toHaveCount(5);
     await expect(page.locator('.sheet-figure svg')).toHaveCount(2);
-    await expect(page.locator('.sheet-total')).toContainText('longest piece 3000 mm');
+    /* The cut list quotes the boards it nested onto, not a waste percentage. */
+    await expect(page.locator('.sheet-total')).toContainText('3 boards');
+    await expect(page.locator('.sheet-total')).toContainText('offcut 32%');
+    await expect(page.locator('.sheet-total')).toContainText('Longest piece 3000 mm');
 
     /* The sheet carries a render of the model, not only linework. */
     const shot = page.locator('.sheet-shot img');

@@ -43,7 +43,8 @@ re-applies visibility. No module owns a mutable singleton.
 | `src/model/contents.ts`   | Crates, tubs, stool, toolbox, bucket, carton                                                           |
 | `src/model/dimensions.ts` | Dimension lines + label descriptors                                                                    |
 | `src/model/build.ts`      | Assembles all parts into `root` and returns named handles                                              |
-| `src/model/takeoff.ts`    | Millimetre cut list, board areas, waste allowance, assembly order, site notes                          |
+| `src/model/takeoff.ts`    | Millimetre cut list, board orders, assembly order, site notes                                          |
+| `src/model/packing.ts`    | Nesting: pieces onto stock at a kerf, cheapest blank that holds them, real offcut                      |
 | `src/render/textures.ts`  | Seeded canvas textures (floor, socket, oak under a white pattern)                                      |
 | `src/render/materials.ts` | PBR material library + crate cache                                                                     |
 | `src/render/lighting.ts`  | Hemisphere + key + three ceiling points                                                                |

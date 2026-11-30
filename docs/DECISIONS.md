@@ -265,3 +265,28 @@ warm, because the board underneath is wood.
 as the real finish rather than a slab. When the photographed pattern arrives it
 replaces the second half of `drawWorktop()`; the oak base, the texture keys
 (`worktopAlong`, `worktopAcross`) and the material wiring stay put.
+
+---
+
+## ADR-017 — Nest the cut list instead of allowing 10% for waste
+
+**Context.** The sheet ordered `finished area × 1.1`. That is a guess in both
+directions: a small job over-orders a whole sheet it barely touches, and a 3 m
+run cannot be bought from a 3.05 m blank at all, however much allowance is
+added. The assumption also hid the real question a builder asks — how many
+boards do I buy, and what do I get out of each.
+
+**Decision.** `src/model/packing.ts` places the real rectangles on real stock at
+a 4 mm kerf, refusing rotation because grain runs along the board. `takeoff.ts`
+tries a short catalogue per material and keeps the blank with the least board
+area; when no catalogue size holds a piece, the blank is cut to length and the
+sheet says so. The cut list quotes boards (`1 × 4100 × 620 × 38`), the offcut
+percentage and the area actually ordered.
+
+**Consequences.** The default room orders 6.26 m² across three boards with a 32%
+offcut, instead of 4.66 m² with 10% assumed; the number went up because the old
+one was fiction, not because anything got worse. Tests assert the two properties
+that matter — no piece is longer than the board it is cut from, and the pieces
+never add up to more board than was bought — and they run over the same spec
+sweep as the rest of the model. A small job still has to buy a whole sheet, so
+the sheet calls the leftover stock rather than pretending it is waste.

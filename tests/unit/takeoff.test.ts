@@ -39,12 +39,23 @@ describe('buildTakeoff', () => {
     expect(byId('bracket')).toMatchObject({ length: 260, qty: 8, stock: 'steel' });
   });
 
-  it('adds up finished board area and the waste allowance', () => {
+  it('quotes the boards it nested the pieces onto, not a percentage', () => {
     expect(takeoff.areas.worktop).toBeCloseTo(2.34, 6);
     expect(takeoff.areas.shelf).toBeCloseTo(1.578, 6);
     expect(takeoff.areas.apron).toBeCloseTo(0.315, 6);
-    expect(takeoff.boardArea).toBeCloseTo(4.6563, 6);
     expect(takeoff.longestPiece).toBe(3000);
+
+    /* One 4.1 m blank carries the 3 m run and its 0.9 m return end to end. */
+    expect(takeoff.boardCount).toBe(3);
+    expect(takeoff.boards.map((plan) => plan.nesting.size)).toEqual([
+      { length: 4100, width: 620 },
+      { length: 3050, width: 610 },
+      { length: 3050, width: 610 },
+    ]);
+    expect(takeoff.boardArea).toBeCloseTo(2.542 + 1.8605 + 1.8605, 3);
+    expect(takeoff.wasteArea).toBeCloseTo(takeoff.boardArea - 4.233, 3);
+    expect(takeoff.wasteFraction).toBeGreaterThan(0);
+    expect(takeoff.wasteFraction).toBeLessThan(1);
   });
 
   it('quotes the room, walkway and shelf headroom in the notes', () => {

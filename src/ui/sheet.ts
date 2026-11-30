@@ -89,7 +89,8 @@ function render(spec: Spec, preview: string | null): string {
       </table>
       <p class="sheet-total">
         <span>${area(takeoff.areas.worktop)} worktop · ${area(takeoff.areas.shelf)} shelves · ${area(takeoff.areas.apron)} aprons</span>
-        <span>Order ${area(takeoff.boardArea)} with 10% waste · longest piece ${takeoff.longestPiece} mm</span>
+        <span>${takeoff.boardCount} board${takeoff.boardCount === 1 ? '' : 's'} · ${area(takeoff.boardArea)} · offcut ${Math.round(takeoff.wasteFraction * 100)}%</span>
+        <span>Longest piece ${takeoff.longestPiece} mm</span>
       </p>
     </section>
 

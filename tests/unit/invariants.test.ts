@@ -157,6 +157,25 @@ function checkTakeoff(d: Derived): void {
   const boards = areas.worktop + areas.shelf + areas.apron;
   expect(boards).toBeGreaterThan(0);
   expect(takeoff.boardArea).toBeGreaterThanOrEqual(boards - EPS);
+
+  /* Nesting: every piece inside its board, and the boards at least cover the pieces. */
+  expect(takeoff.boardCount).toBeGreaterThan(0);
+  const placed = takeoff.boards.reduce((sum, plan) => sum + plan.nesting.placedArea, 0);
+  expect(placed).toBeLessThanOrEqual(takeoff.boardArea + EPS);
+  expect(takeoff.wasteArea).toBeGreaterThanOrEqual(-EPS);
+  for (const plan of takeoff.boards) {
+    expect(plan.count).toBe(plan.nesting.boards.length);
+    for (const board of plan.nesting.boards) {
+      for (const piece of board.pieces) {
+        expect(piece.length).toBeLessThanOrEqual(board.length + EPS);
+        expect(piece.width).toBeLessThanOrEqual(board.width + EPS);
+        expect(piece.x).toBeGreaterThanOrEqual(-EPS);
+        expect(piece.y).toBeGreaterThanOrEqual(-EPS);
+        expect(piece.x + piece.length).toBeLessThanOrEqual(board.length + EPS);
+        expect(piece.y + piece.width).toBeLessThanOrEqual(board.width + EPS);
+      }
+    }
+  }
   expect(takeoff.longestPiece).toBeGreaterThan(0);
   /* A piece can be no longer than the room's longest dimension. */
   const longest = Math.max(d.spec.length, d.spec.width) * 1000;

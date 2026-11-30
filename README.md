@@ -29,8 +29,9 @@ self-contained HTML file that opens offline by double-click.
   elevation — plus PNG export, shareable URLs and keyboard control.
 - **A build sheet, not just a picture.** `B` (or `?sheet=1`) opens an A3 sheet
   generated from the same numbers: a plan at 1:25, a 1:20 elevation, a
-  millimetre cut list, the clearance verdict and an assembly order — printable,
-  or saved as a PDF from the print dialog.
+  millimetre cut list nested onto real stock with the boards to buy and the real
+  offcut, the clearance verdict and an assembly order — printable, or saved as a
+  PDF from the print dialog.
 
 | 3D                                           | Plan                                              |
 | -------------------------------------------- | ------------------------------------------------- |
@@ -48,7 +49,7 @@ open index.html
 npm install
 npm run dev        # http://localhost:5173
 npm run build      # typecheck → bundle → publish the root index.html
-npm run check      # typecheck + lint + 61 unit tests
+npm run check      # typecheck + lint + 72 unit tests
 ```
 
 Requires Node 22.12+. Chrome is only needed for the Playwright suite.
@@ -188,7 +189,7 @@ rendered from the same `Derived` object as the 3D view.
 | -------------- | --------------------------------------------------------------------------------------------------- |
 | 01 · Plan      | 1:25 plan with hatched walls, the door swing, the ladder footprint, the socket and chain dimensions |
 | 02 · Elevation | 1:20 worktop-wall elevation: top, shelves, legs, knee space, heights and shelf spacing              |
-| Cut list       | every piece in millimetres with quantity, board areas, 10 % waste and the longest piece             |
+| Cut list       | every piece in millimetres with quantity, the boards it nests onto and the real offcut              |
 | Clearances     | the panel's checks, printed in millimetres                                                          |
 | Assembly       | the order the pieces go in, and the site notes                                                      |
 | 03 · Model     | a small isometric render of the scene, so the sheet carries a picture as well as numbers            |
@@ -228,7 +229,8 @@ src/
   config/               defaults + slider limits, per-view camera definitions
   core/                 store, math, seeded RNG, disposal
   model/                pure derive() + one builder per object
-  model/takeoff.ts      cut list, board areas, waste, assembly order
+  model/takeoff.ts      cut list, board orders, assembly order
+  model/packing.ts      nesting: pieces onto stock at a kerf, cheapest blank wins
   render/               textures, materials, lighting, DOM labels
   ui/panel.ts           panel bindings + verdict + spec table
   ui/drawing.ts         scaled plan + elevation as standalone SVG
