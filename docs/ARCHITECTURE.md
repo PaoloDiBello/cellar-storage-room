@@ -27,7 +27,7 @@ re-applies visibility. No module owns a mutable singleton.
 | `src/main.ts`             | Boot, WebGL2 capability check, mount `App`, surface fatal errors                                       |
 | `src/app.ts`              | Renderer, scene, camera, controls, animation loop, view switching, export, shortcuts, URL/localStorage |
 | `src/types.ts`            | `Spec`, `Derived`, `ViewId`, `ViewState`, `LabelSpec`                                                  |
-| `src/config/defaults.ts`  | `DEFAULT_SPEC`, slider limits, storage key, `sanitizeUi`                                               |
+| `src/config/defaults.ts`  | `DEFAULT_SPEC`, `PRESETS`, slider limits, storage key, `sanitizeUi`                                    |
 | `src/config/views.ts`     | Per-view visibility + camera descriptors                                                               |
 | `src/core/store.ts`       | ~40-line typed observable store                                                                        |
 | `src/core/math.ts`        | `clamp`, `cm`, `fitDistance`, `easeInOutCubic`                                                         |

@@ -48,7 +48,7 @@ open index.html
 npm install
 npm run dev        # http://localhost:5173
 npm run build      # typecheck → bundle → publish the root index.html
-npm run check      # typecheck + lint + 55 unit tests
+npm run check      # typecheck + lint + 61 unit tests
 ```
 
 Requires Node 22.12+. Chrome is only needed for the Playwright suite.
@@ -158,12 +158,21 @@ index.html?view=plan
 index.html?view=left&w=160&l=340&th=95&td=55
 ```
 
-| Parameter       | Meaning                        | Unit |
-| --------------- | ------------------------------ | ---- |
-| `view`          | `iso`, `plan`, `entry`, `left` | —    |
-| `w` / `l` / `h` | room width, length, height     | cm   |
-| `th` / `td`     | worktop height, depth          | cm   |
-| `sheet`         | `1` opens the build sheet      | —    |
+| Parameter       | Meaning                                    | Unit |
+| --------------- | ------------------------------------------ | ---- |
+| `view`          | `iso`, `plan`, `entry`, `left`             | —    |
+| `w` / `l` / `h` | room width, length, height                 | cm   |
+| `th` / `td`     | worktop height, depth                      | cm   |
+| `sheet`         | `1` opens the build sheet                  | —    |
+| `preset`        | `standard`, `workshop`, `pantry` or `bike` | —    |
+
+A preset replaces the whole starting spec, so a link can open a finished layout
+rather than the hand-drawn plan; any dimension parameter still overrides it:
+
+```
+index.html?preset=workshop
+index.html?preset=bike&view=plan
+```
 
 State is also kept in `localStorage` (`cellar-storage:v2`) and sanitised on load:
 the walkway can never fall below 45 cm, the door always fits, and the worktop

@@ -58,6 +58,23 @@ test.describe('built file over file://', () => {
     expect(state?.spec.worktopDepth).toBeCloseTo(0.55, 6);
   });
 
+  test('opens a named preset, and ignores an unknown one', async ({ page }) => {
+    await page.goto(`${pageUrl}?preset=workshop`);
+    await page.waitForFunction(() => Boolean(window.__cellar));
+
+    const state = await page.evaluate(() => window.__cellar?.store.get());
+    expect(state?.spec.width).toBeCloseTo(1.8, 6);
+    expect(state?.spec.length).toBeCloseTo(4.0, 6);
+    expect(state?.spec.worktopHeight).toBeCloseTo(0.95, 6);
+    await expect(page.locator('#summary')).toContainText('95 cm high');
+    await expect(page.locator('#spec')).toContainText('370 cm along the left wall');
+
+    await page.goto(`${pageUrl}?preset=not-a-preset`);
+    await page.waitForFunction(() => Boolean(window.__cellar));
+    const fallback = await page.evaluate(() => window.__cellar?.store.get());
+    expect(fallback?.spec.width).toBeCloseTo(1.5, 6);
+  });
+
   test('reports a narrow walkway as a check to watch', async ({ page }) => {
     await page.goto(pageUrl);
     await page.waitForFunction(() => Boolean(window.__cellar));

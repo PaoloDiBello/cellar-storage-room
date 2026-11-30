@@ -22,6 +22,32 @@ export const SPEC_LIMITS = {
   worktopDepth: [0.4, 0.75],
 } as const satisfies Record<string, readonly [number, number]>;
 
+/**
+ * Named starting points, for a link or a demo. Each one is a whole spec rather
+ * than a patch, so a preset keeps meaning what it meant even if the defaults
+ * move. `?preset=workshop` and dimension parameters can be combined; the
+ * dimensions win.
+ */
+export const PRESETS = {
+  standard: DEFAULT_SPEC,
+  workshop: {
+    ...DEFAULT_SPEC,
+    width: 1.8,
+    length: 4.0,
+    worktopHeight: 0.95,
+    worktopDepth: 0.7,
+  },
+  pantry: { ...DEFAULT_SPEC, width: 1.4, length: 3.0, worktopDepth: 0.45 },
+  bike: { ...DEFAULT_SPEC, width: 1.2, length: 5.0, worktopDepth: 0.4, worktopStart: 0.6 },
+} as const satisfies Record<string, Spec>;
+
+export type PresetId = keyof typeof PRESETS;
+
+/** Narrow an arbitrary string to a known preset. */
+export function isPresetId(value: string | null | undefined): value is PresetId {
+  return typeof value === 'string' && Object.hasOwn(PRESETS, value);
+}
+
 export const DEFAULT_VIEW: ViewState = {
   view: 'iso',
   dims: true,

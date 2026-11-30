@@ -1,6 +1,14 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { DEFAULT_SPEC, DEFAULT_VIEW, STORAGE_KEY, isViewId, sanitizeUi } from './config/defaults';
+import {
+  DEFAULT_SPEC,
+  DEFAULT_VIEW,
+  PRESETS,
+  STORAGE_KEY,
+  isPresetId,
+  isViewId,
+  sanitizeUi,
+} from './config/defaults';
 import { VIEW_DEFS, cameraFor, type CameraPose } from './config/views';
 import { createStore, type Store } from './core/store';
 import { easeInOutCubic } from './core/math';
@@ -71,7 +79,9 @@ function readStoredState(): StoredState {
 
 function readUrlState(base: AppState): AppState {
   const params = new URLSearchParams(location.search);
-  const requested: Spec = { ...base.spec };
+  /* A preset replaces the whole starting spec; dimensions still override it. */
+  const preset = params.get('preset');
+  const requested: Spec = isPresetId(preset) ? { ...PRESETS[preset] } : { ...base.spec };
 
   for (const [param, key] of Object.entries(URL_SPEC_KEYS)) {
     const raw = params.get(param);

@@ -47,6 +47,12 @@ is signed off.
 - **Visual gate** — the four views are compared against baselines rendered on
   the CI runner, so a moved shelf fails a pull request without a developer
   machine being able to poison the reference.
+- **Spec-range sweep** — a grid plus 150 seeded specs assert the documented
+  limits, the take-off arithmetic, determinism and well-formed drawings at every
+  size the sliders allow, instead of trusting the defaults.
+- **Presets and link previews** — `?preset=workshop|pantry|bike` opens a finished
+  layout, and the page carries Open Graph metadata so a shared link shows the
+  room rather than a grey rectangle.
 
 ## P2 — the next level
 
