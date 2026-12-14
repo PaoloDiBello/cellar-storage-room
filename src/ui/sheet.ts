@@ -219,6 +219,10 @@ export function createSheet(root: HTMLElement): Sheet {
 
   closeButton.addEventListener('click', close);
   printButton.addEventListener('click', () => window.print());
+  /* Clicking the dark surround dismisses the sheet; the sheet itself does not. */
+  viewport.addEventListener('click', (event) => {
+    if (event.target === viewport) close();
+  });
 
   return {
     open: openSheet,

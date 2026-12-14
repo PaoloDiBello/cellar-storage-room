@@ -68,6 +68,11 @@ is signed off.
 - **Presets and link previews** — `?preset=workshop|pantry|bike` opens a finished
   layout, and the page carries Open Graph metadata so a shared link shows the
   room rather than a grey rectangle.
+- **Share link and slider fills** — `L` or the footer button copies a link built
+  from the live state rather than the debounced address bar, with a legacy
+  fallback over `file://` and an honest failure state; the dimension sliders
+  gained filled tracks, larger thumbs and press feedback, and clicking the
+  build sheet's backdrop now closes it.
 
 ## P2 — the next level
 

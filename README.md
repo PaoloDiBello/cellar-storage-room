@@ -68,7 +68,7 @@ open index.html
 npm install
 npm run dev        # http://localhost:5173
 npm run build      # typecheck → bundle → publish the root index.html
-npm run check      # typecheck + lint + 77 unit tests
+npm run check      # typecheck + lint + 81 unit tests
 ```
 
 Requires Node 22.12+. Chrome is only needed for the Playwright suite.
@@ -156,15 +156,15 @@ which is how the finished room joins them.
 | **Left wall** | Elevation of the worktop wall — top, shelves, knee space                           |
 
 Other controls: **Dimensions**, **Contents** (trug, crate, clear tubs, carton and
-the ladder), **Cutaway**, **Ceiling**, **Build sheet**, **Save PNG**,
-**Reset view**, and a two-click **Reset to the defaults**.
+the ladder), **Cutaway**, **Ceiling**, **Build sheet**, **Save PNG**, **Share
+link**, **Reset view**, and a two-click **Reset to the defaults**.
 
-| Key                   | Action                                 |
-| --------------------- | -------------------------------------- |
-| `1` `2` `3` `4`       | 3D, Plan, Entrance, Left wall          |
-| `D` / `I` / `C` / `E` | Dimensions, Contents, Cutaway, Ceiling |
-| `R` / `S`             | Reset the camera / save a PNG          |
-| `B` / `Esc`           | Open the build sheet / close it        |
+| Key                   | Action                                            |
+| --------------------- | ------------------------------------------------- |
+| `1` `2` `3` `4`       | 3D, Plan, Entrance, Left wall                     |
+| `D` / `I` / `C` / `E` | Dimensions, Contents, Cutaway, Ceiling            |
+| `R` / `S` / `L`       | Reset the camera / save a PNG / copy a share link |
+| `B` / `Esc`           | Open the build sheet / close it                   |
 
 Drag to orbit, scroll to zoom, right-drag to pan. Shortcuts are ignored while a
 field or menu has focus, and `prefers-reduced-motion` turns camera moves into
@@ -195,6 +195,12 @@ rather than the hand-drawn plan; any dimension parameter still overrides it:
 index.html?preset=workshop
 index.html?preset=bike&view=plan
 ```
+
+**Share link** (or `L`) copies a URL built from the view and dimensions on screen
+right now — not from the address bar, which is only rewritten on a debounce — and
+says `Link copied` on the button. Over `file://` Chrome may refuse the clipboard
+API, so the app falls back to the legacy copy command and, if that is refused too,
+the button says `Copy failed` rather than pretending the link was copied.
 
 State is also kept in `localStorage` (`cellar-storage:v2`) and sanitised on load:
 the walkway can never fall below 45 cm, the door always fits, and the worktop

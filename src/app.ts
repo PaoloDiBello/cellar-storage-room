@@ -11,6 +11,7 @@ import {
 } from './config/defaults';
 import { VIEW_DEFS, cameraFor, type CameraPose } from './config/views';
 import { createStore, type Store } from './core/store';
+import { buildShareUrl, SHARE_SPEC_KEYS } from './core/share';
 import { easeInOutCubic } from './core/math';
 import { disposeGeometries } from './core/dispose';
 import { derive, sanitizeWithReport } from './model/derive';
@@ -21,6 +22,7 @@ import { createLighting, type Lighting } from './render/lighting';
 import { LabelLayer } from './render/labels';
 import { createPanel, type PanelState } from './ui/panel';
 import { createSheet } from './ui/sheet';
+import { copyText } from './ui/clipboard';
 import type { Spec, ViewId, ViewState } from './types';
 
 export type AppState = PanelState;
@@ -39,19 +41,12 @@ export interface App {
   /** Return every measurement and view toggle to the hand-drawn plan. */
   resetAll(): void;
   savePng(): void;
+  /** Copy a link to the current view and dimensions; false if the browser refused. */
+  shareLink(): Promise<boolean>;
   destroy(): void;
 }
 
 /* ------------------------------------------------------------------ state */
-
-/** URL parameter → spec field, in centimetres. */
-const URL_SPEC_KEYS = {
-  w: 'width',
-  l: 'length',
-  h: 'height',
-  th: 'worktopHeight',
-  td: 'worktopDepth',
-} as const satisfies Record<string, keyof Spec>;
 
 interface StoredState {
   spec?: Partial<Spec>;
@@ -83,7 +78,7 @@ function readUrlState(base: AppState): AppState {
   const preset = params.get('preset');
   const requested: Spec = isPresetId(preset) ? { ...PRESETS[preset] } : { ...base.spec };
 
-  for (const [param, key] of Object.entries(URL_SPEC_KEYS)) {
+  for (const [param, key] of Object.entries(SHARE_SPEC_KEYS)) {
     const raw = params.get(param);
     if (raw === null) continue;
     const value = Number(raw);
@@ -259,14 +254,7 @@ export function createApp({ canvas, labelsHost, panelRoot, sheetRoot }: AppOptio
 
   function writeUrl(state: AppState): void {
     try {
-      const url = new URL(location.href);
-      url.searchParams.set('view', state.ui.view);
-      url.searchParams.set('w', String(Math.round(state.spec.width * 100)));
-      url.searchParams.set('l', String(Math.round(state.spec.length * 100)));
-      url.searchParams.set('h', String(Math.round(state.spec.height * 100)));
-      url.searchParams.set('th', String(Math.round(state.spec.worktopHeight * 100)));
-      url.searchParams.set('td', String(Math.round(state.spec.worktopDepth * 100)));
-      history.replaceState(null, '', url);
+      history.replaceState(null, '', buildShareUrl(location.href, state.spec, state.ui.view));
     } catch {
       /* Some browsers forbid history.replaceState on file:// — the app still works. */
     }
@@ -360,6 +348,22 @@ export function createApp({ canvas, labelsHost, panelRoot, sheetRoot }: AppOptio
     link.click();
   }
 
+  /**
+   * Copy a link built from the live state, not the (debounced) address bar.
+   * The pending write is flushed first so the bar catches up too; if the
+   * browser refuses both copy routes, resolve false so the button can say so
+   * instead of pretending the link was copied.
+   */
+  function shareLink(): Promise<boolean> {
+    const state = store.get();
+    if (urlTimer !== undefined) {
+      window.clearTimeout(urlTimer);
+      urlTimer = undefined;
+    }
+    writeUrl(state);
+    return copyText(buildShareUrl(location.href, state.spec, state.ui.view));
+  }
+
   function setToggle(key: 'dims' | 'contents' | 'cutaway' | 'ceiling', value: boolean): void {
     const ui: ViewState = { ...store.get().ui };
     if (key === 'dims') ui.dims = value;
@@ -388,6 +392,9 @@ export function createApp({ canvas, labelsHost, panelRoot, sheetRoot }: AppOptio
     },
     onSave() {
       savePng();
+    },
+    onShare() {
+      return shareLink();
     },
     onBuildSheet() {
       sheet.toggle(store.get().spec, capturePreview());
@@ -493,6 +500,9 @@ export function createApp({ canvas, labelsHost, panelRoot, sheetRoot }: AppOptio
       case 's':
         savePng();
         break;
+      case 'l':
+        void panel.share();
+        break;
       default:
         return;
     }
@@ -546,6 +556,7 @@ export function createApp({ canvas, labelsHost, panelRoot, sheetRoot }: AppOptio
     resetView,
     resetAll,
     savePng,
+    shareLink,
     destroy() {
       unsubscribe();
       resizeObserver.disconnect();

@@ -155,6 +155,22 @@ test.describe('build sheet', () => {
     expect(errors).toEqual([]);
   });
 
+  test('closes when the backdrop around the sheet is clicked', async ({ page }) => {
+    await page.goto(pageUrl);
+    await page.waitForFunction(() => Boolean(window.__cellar));
+
+    const sheet = page.locator('#sheetOverlay');
+    await page.keyboard.press('b');
+    await expect(sheet).toBeVisible();
+
+    /* The sheet itself must not dismiss: only the dark surround does. */
+    await page.locator('#sheet').click();
+    await expect(sheet).toBeVisible();
+
+    await page.locator('#sheetViewport').click({ position: { x: 2, y: 2 } });
+    await expect(sheet).toBeHidden();
+  });
+
   test('opens from ?sheet=1 and follows the dimensions', async ({ page }) => {
     await page.goto(`${pageUrl}?w=160&l=340&sheet=1`);
     await page.waitForFunction(() => Boolean(window.__cellar));

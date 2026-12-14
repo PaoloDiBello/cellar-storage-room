@@ -30,6 +30,7 @@ re-applies visibility. No module owns a mutable singleton.
 | `src/config/defaults.ts`  | `DEFAULT_SPEC`, `PRESETS`, slider limits, storage key, `sanitizeUi`                                    |
 | `src/config/views.ts`     | Per-view visibility + camera descriptors                                                               |
 | `src/core/store.ts`       | ~40-line typed observable store                                                                        |
+| `src/core/share.ts`       | Pure URL builder for the view + dimensions behind the share link and address bar                       |
 | `src/core/math.ts`        | `clamp`, `cm`, `fitDistance`, `easeInOutCubic`                                                         |
 | `src/core/rng.ts`         | Seeded `mulberry32` + helpers                                                                          |
 | `src/core/dispose.ts`     | Recursive geometry disposal (materials/textures are owned by the app)                                  |
@@ -50,6 +51,7 @@ re-applies visibility. No module owns a mutable singleton.
 | `src/render/lighting.ts`  | Hemisphere + key + three ceiling points                                                                |
 | `src/render/labels.ts`    | Projects `LabelSpec`s to DOM each frame                                                                |
 | `src/ui/panel.ts`         | Binds controls, renders the spec table, syncs state                                                    |
+| `src/ui/clipboard.ts`     | Clipboard API with a selection fallback for `file://`, reporting success honestly                      |
 | `src/ui/drawing.ts`       | Scaled plan, elevation and board cutting layouts as standalone SVG, one user unit per millimetre       |
 | `src/ui/sheet.ts`         | Printable A3 sheet overlay: render, fit to viewport, focus trap, print                                 |
 

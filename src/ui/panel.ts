@@ -19,10 +19,14 @@ export interface PanelCallbacks {
   onResetAll(): void;
   onSave(): void;
   onBuildSheet(): void;
+  /** Copy the current share link; resolves false when the browser refused. */
+  onShare(): Promise<boolean>;
 }
 
 export interface Panel {
   sync(state: PanelState): void;
+  /** Copy the share link and show the outcome on the button itself. */
+  share(): Promise<void>;
 }
 
 type EditableKey = keyof typeof SPEC_LIMITS;
@@ -61,6 +65,13 @@ const TOGGLES = [
 const RESET_LABEL = 'Reset to the defaults';
 const RESET_CONFIRM = 'Click again to reset';
 const RESET_WINDOW_MS = 4000;
+const SHARE_LABEL = 'Share link';
+const SHARE_COPIED = 'Link copied';
+const SHARE_FAILED = 'Copy failed';
+const SHARE_FEEDBACK_MS = 1500;
+const SHARE_TITLE = 'Copy a link to this view and these dimensions';
+const SHARE_FAILED_TITLE =
+  'The browser blocked the clipboard — select the address bar and copy the link.';
 
 function required<T extends Element>(root: ParentNode, selector: string): T {
   const element = root.querySelector<T>(selector);
@@ -148,7 +159,7 @@ export function createPanel(root: HTMLElement, callbacks: PanelCallbacks): Panel
       if (current) number.value = String(cm(current.spec[key]));
     });
 
-    return { key, slider, number, note };
+    return { key, slider, number, note, min: cm(min), max: cm(max) };
   });
 
   /* -- views and toggles ---------------------------------------------- */
@@ -180,6 +191,39 @@ export function createPanel(root: HTMLElement, callbacks: PanelCallbacks): Panel
   required<HTMLButtonElement>(root, '#buildSheet').addEventListener('click', () =>
     callbacks.onBuildSheet(),
   );
+
+  /* -- share: copy now, then say what happened for a moment ------------- */
+  const shareButton = required<HTMLButtonElement>(root, '#share');
+  let shareTimer: number | undefined;
+  let shareAttempt = 0;
+
+  function showShare(state: 'idle' | 'copied' | 'failed'): void {
+    if (shareTimer !== undefined) window.clearTimeout(shareTimer);
+    shareTimer = undefined;
+    shareButton.dataset.state = state;
+    shareButton.textContent =
+      state === 'copied' ? SHARE_COPIED : state === 'failed' ? SHARE_FAILED : SHARE_LABEL;
+    shareButton.title = state === 'failed' ? SHARE_FAILED_TITLE : SHARE_TITLE;
+    if (state === 'idle') return;
+    shareTimer = window.setTimeout(() => showShare('idle'), SHARE_FEEDBACK_MS);
+  }
+
+  showShare('idle');
+
+  async function shareNow(): Promise<void> {
+    const attempt = ++shareAttempt;
+    try {
+      const copied = await callbacks.onShare();
+      /* A second click owns the feedback; the first result is already stale. */
+      if (attempt === shareAttempt) showShare(copied ? 'copied' : 'failed');
+    } catch {
+      if (attempt === shareAttempt) showShare('failed');
+    }
+  }
+
+  shareButton.addEventListener('click', () => {
+    void shareNow();
+  });
 
   /* Discarding the user's measurements takes two clicks, 4 s apart. */
   let armed = false;
@@ -213,6 +257,12 @@ export function createPanel(root: HTMLElement, callbacks: PanelCallbacks): Panel
 
     for (const row of rows) {
       const value = String(cm(spec[row.key]));
+      /* The filled track mirrors the value, even while this slider is dragged. */
+      const filled = Math.min(
+        100,
+        Math.max(0, ((cm(spec[row.key]) - row.min) / (row.max - row.min)) * 100),
+      );
+      row.slider.style.setProperty('--fill', `${filled}%`);
       /* Never fight the field the user is typing in. */
       if (document.activeElement !== row.slider && row.slider.value !== value) {
         row.slider.value = value;
@@ -272,5 +322,5 @@ export function createPanel(root: HTMLElement, callbacks: PanelCallbacks): Panel
     resetAll.hidden = !diverged;
   }
 
-  return { sync };
+  return { sync, share: shareNow };
 }
