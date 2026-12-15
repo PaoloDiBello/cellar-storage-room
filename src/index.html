@@ -51,6 +51,29 @@
         <div class="panel-actions">
           <button
             type="button"
+            id="tourToggle"
+            class="panel-toggle"
+            aria-pressed="false"
+            aria-label="Play the guided tour"
+            title="Play the guided tour (T)"
+          >
+            <svg
+              viewBox="0 0 16 16"
+              width="13"
+              height="13"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <g class="ico-play">
+                <path d="M5.4 3.4 12.4 8l-7 4.6z" fill="currentColor" />
+              </g>
+              <g class="ico-stop">
+                <rect x="4.4" y="4.4" width="7.2" height="7.2" rx="1.6" fill="currentColor" />
+              </g>
+            </svg>
+          </button>
+          <button
+            type="button"
             id="fullToggle"
             class="panel-toggle"
             aria-pressed="false"
@@ -94,6 +117,13 @@
           <button type="button" data-view="plan" aria-pressed="false">Plan</button>
           <button type="button" data-view="entry" aria-pressed="false">Entrance</button>
           <button type="button" data-view="left" aria-pressed="false">Left wall</button>
+        </div>
+
+        <div class="preset-row">
+          <label for="preset">Preset</label>
+          <div class="select-wrap">
+            <select id="preset" aria-label="Starting layout preset"></select>
+          </div>
         </div>
 
         <p class="verdict" id="verdict" aria-live="polite"></p>
@@ -226,23 +256,134 @@
           <label><input type="checkbox" id="tCeil" /> Ceiling</label>
         </div>
 
-        <div class="sec"><span>Design</span></div>
-        <dl class="spec" id="spec"></dl>
+        <details class="design">
+          <summary>Design <span>details</span></summary>
+          <dl class="spec" id="spec"></dl>
+        </details>
 
         <div class="foot">
           <button type="button" id="buildSheet" class="sheet-button">
+            <svg
+              viewBox="0 0 16 16"
+              width="15"
+              height="15"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path
+                d="M3.6 1.9h5.6L13 5.6v8.5H3.6z"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.3"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M9.2 1.9v3.7H13"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.3"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M5.9 8.5h4.2M5.9 11h4.2"
+                stroke="currentColor"
+                stroke-width="1.3"
+                stroke-linecap="round"
+              />
+            </svg>
             Build sheet <span>B</span>
           </button>
           <button type="button" id="resetAll" class="ghost" hidden>Reset to the defaults</button>
-          <button type="button" id="reset">Reset view</button>
-          <button type="button" id="save">Save PNG</button>
+          <button type="button" id="reset" class="util">
+            <svg
+              viewBox="0 0 16 16"
+              width="15"
+              height="15"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path
+                d="M13 8a5 5 0 1 1-1.6-3.7"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+              />
+              <path
+                d="M13.2 2.4v3.3H9.9"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <span>Reset view</span>
+          </button>
+          <button type="button" id="save" class="util">
+            <svg
+              viewBox="0 0 16 16"
+              width="15"
+              height="15"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path
+                d="M8 2.5v7.2M5 6.9l3 3 3-3"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M3 12.4h10"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+              />
+            </svg>
+            <span>Save PNG</span>
+          </button>
           <button
             type="button"
             id="share"
+            class="util"
             aria-live="polite"
             title="Copy a link to this view and these dimensions"
           >
-            Share link
+            <svg
+              viewBox="0 0 16 16"
+              width="15"
+              height="15"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path
+                d="M6.6 9.4 9.4 6.6"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+              />
+              <path
+                d="M7.3 4.7 8.7 3.3a2.9 2.9 0 0 1 4.1 4.1l-1.4 1.4"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M8.7 11.3 7.3 12.7a2.9 2.9 0 0 1-4.1-4.1l1.4-1.4"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <span id="shareLabel">Share link</span>
           </button>
         </div>
       </div>
@@ -250,10 +391,107 @@
 
     <p id="hint">
       Type a measurement in cm, or drag the slider<br />
-      Drag to orbit · scroll to zoom · double-click to reset<br />
+      Drag to orbit · scroll to zoom · double-click resets<br />
       <kbd>1–4</kbd> views · <kbd>D</kbd> <kbd>I</kbd> <kbd>C</kbd> <kbd>E</kbd> toggles ·
-      <kbd>R</kbd> reset · <kbd>S</kbd> save · <kbd>B</kbd> build sheet · <kbd>L</kbd> share
+      <kbd>B</kbd> sheet · <kbd>L</kbd> link<br />
+      <kbd>Ctrl</kbd> <kbd>K</kbd> commands · <kbd>T</kbd> guided tour
     </p>
+
+    <footer id="brand">
+      <a
+        class="brand-id"
+        href="https://github.com/PaoloDiBello/cellar-storage-room"
+        target="_blank"
+        rel="noreferrer"
+        title="Read the source on GitHub"
+      >
+        <svg class="brand-logo" viewBox="0 0 32 32" width="19" height="19" aria-hidden="true">
+          <rect width="32" height="32" rx="7" fill="rgba(255, 255, 255, 0.07)" />
+          <path d="M7 6h5v15h14v5H7z" fill="#f4f1e6" />
+          <path d="M12.5 21.5h13" stroke="#c9a35b" stroke-width="2" stroke-linecap="round" />
+        </svg>
+        <span class="brand-text">
+          <strong>Cellar</strong>
+          <span>parametric storage study</span>
+        </span>
+        <span class="brand-src">source ↗</span>
+      </a>
+      <button
+        type="button"
+        id="openPalette"
+        class="brand-command"
+        aria-haspopup="dialog"
+        aria-controls="palette"
+        aria-expanded="false"
+        aria-label="Open the command palette"
+      >
+        <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" focusable="false">
+          <circle
+            cx="7"
+            cy="7"
+            r="4.2"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+          />
+          <path
+            d="m10.2 10.2 3 3"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+          />
+        </svg>
+        Commands
+        <kbd>Ctrl</kbd><kbd>K</kbd>
+      </button>
+    </footer>
+
+    <div id="palette" class="palette" hidden>
+      <div class="palette-panel" role="dialog" aria-modal="true" aria-labelledby="paletteTitle">
+        <h2 id="paletteTitle" class="sr-only">Command palette</h2>
+        <div class="palette-field">
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
+            <circle cx="7" cy="7" r="4.2" fill="none" stroke="currentColor" stroke-width="1.4" />
+            <path
+              d="m10.2 10.2 3.2 3.2"
+              stroke="currentColor"
+              stroke-width="1.4"
+              stroke-linecap="round"
+            />
+          </svg>
+          <input
+            id="paletteInput"
+            type="text"
+            role="combobox"
+            aria-expanded="true"
+            aria-controls="paletteList"
+            aria-autocomplete="list"
+            aria-label="Search commands"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="Type a command or a dimension…"
+          />
+          <kbd class="palette-esc">Esc</kbd>
+        </div>
+        <ul id="paletteList" class="palette-list" role="listbox" aria-label="Commands"></ul>
+        <p id="paletteEmpty" class="palette-empty" hidden>No command matches that.</p>
+        <div class="palette-foot">
+          <span><kbd>↑</kbd><kbd>↓</kbd> move</span>
+          <span><kbd>↵</kbd> run</span>
+          <span><kbd>Esc</kbd> close</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" role="status" aria-live="polite"></div>
+
+    <div id="tour" class="tour" role="region" aria-label="Guided tour" hidden>
+      <p id="tourCaption" class="tour-caption" aria-live="polite"></p>
+      <div class="tour-meta">
+        <span id="tourDots" class="tour-dots" aria-hidden="true"></span>
+        <button type="button" id="tourStop" class="tour-stop">Stop <kbd>Esc</kbd></button>
+      </div>
+    </div>
 
     <div
       id="sheetOverlay"

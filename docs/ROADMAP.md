@@ -77,6 +77,15 @@ is signed off.
   and larger toggle hit areas, a focusable canvas with a visible focus ring and
   double-click reset, a panel collapse that is remembered across reloads, a
   fullscreen button in the panel head, and `kbd`-styled shortcut hints.
+- **Showcase layer** — a command palette on `Ctrl/⌘ K`, `/` or the Commands
+  button that searches every action by label or keyword (`rankActions()` is
+  pure and unit-tested); a preset picker that turns to `Custom` on the first
+  hand edit; a four-step guided tour on `T` that fades the chrome and stops when
+  the model is touched; polite toasts for save/reset/preset; a serif display
+  face, segmented view control, branded footer and a vignette over the render.
+- **First-load motion** — the camera opens slightly wide and settles into the
+  framed view, and the panel rises in, both suppressed under
+  `prefers-reduced-motion`.
 
 ## P2 — the next level
 

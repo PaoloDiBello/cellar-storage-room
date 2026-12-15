@@ -1,4 +1,12 @@
-import { DEFAULT_SPEC, SPEC_LIMITS } from '../config/defaults';
+import {
+  DEFAULT_SPEC,
+  PRESET_LABELS,
+  PRESETS,
+  SPEC_LIMITS,
+  isPresetId,
+  presetFor,
+  type PresetId,
+} from '../config/defaults';
 import { cm } from '../core/math';
 import { buildChecks } from '../model/checks';
 import { derive } from '../model/derive';
@@ -19,12 +27,18 @@ export interface PanelCallbacks {
   onResetAll(): void;
   onSave(): void;
   onBuildSheet(): void;
+  /** Replace the measurements with one of the named starting points. */
+  onPreset(id: PresetId): void;
+  /** Start or stop the guided tour. */
+  onTour(): void;
   /** Copy the current share link; resolves false when the browser refused. */
   onShare(): Promise<boolean>;
 }
 
 export interface Panel {
   sync(state: PanelState): void;
+  /** Reflect the tour's state on the play/stop button. */
+  syncTour(running: boolean): void;
   /** Copy the share link and show the outcome on the button itself. */
   share(): Promise<void>;
 }
@@ -164,6 +178,21 @@ export function createPanel(root: HTMLElement, callbacks: PanelCallbacks): Panel
   document.addEventListener('fullscreenchange', syncFullToggle);
   syncFullToggle();
 
+  /* -- guided tour ----------------------------------------------------- */
+  const tourToggle = required<HTMLButtonElement>(root, '#tourToggle');
+
+  function syncTour(running: boolean): void {
+    tourToggle.setAttribute('aria-pressed', String(running));
+    tourToggle.setAttribute(
+      'aria-label',
+      running ? 'Stop the guided tour' : 'Play the guided tour',
+    );
+    tourToggle.title = running ? 'Stop the guided tour (Esc)' : 'Play the guided tour (T)';
+  }
+
+  tourToggle.addEventListener('click', () => callbacks.onTour());
+  syncTour(false);
+
   /* -- measurements: slider for feel, number field for the tape measure */
   const rows = ROW_KEYS.map((key) => {
     const slider = required<HTMLInputElement>(root, `#${SLIDER_IDS[key]}`);
@@ -227,6 +256,25 @@ export function createPanel(root: HTMLElement, callbacks: PanelCallbacks): Panel
     );
   }
 
+  /* -- presets --------------------------------------------------------- */
+  const presetSelect = required<HTMLSelectElement>(root, '#preset');
+
+  for (const id of Object.keys(PRESETS) as PresetId[]) {
+    const option = document.createElement('option');
+    option.value = id;
+    option.textContent = PRESET_LABELS[id];
+    presetSelect.append(option);
+  }
+  const customOption = document.createElement('option');
+  customOption.value = 'custom';
+  customOption.textContent = 'Custom';
+  customOption.disabled = true;
+  presetSelect.append(customOption);
+
+  presetSelect.addEventListener('change', () => {
+    if (isPresetId(presetSelect.value)) callbacks.onPreset(presetSelect.value);
+  });
+
   /* -- actions -------------------------------------------------------- */
   required<HTMLButtonElement>(root, '#reset').addEventListener('click', () =>
     callbacks.onResetView(),
@@ -238,6 +286,7 @@ export function createPanel(root: HTMLElement, callbacks: PanelCallbacks): Panel
 
   /* -- share: copy now, then say what happened for a moment ------------- */
   const shareButton = required<HTMLButtonElement>(root, '#share');
+  const shareLabel = required<HTMLElement>(root, '#shareLabel');
   let shareTimer: number | undefined;
   let shareAttempt = 0;
 
@@ -245,7 +294,7 @@ export function createPanel(root: HTMLElement, callbacks: PanelCallbacks): Panel
     if (shareTimer !== undefined) window.clearTimeout(shareTimer);
     shareTimer = undefined;
     shareButton.dataset.state = state;
-    shareButton.textContent =
+    shareLabel.textContent =
       state === 'copied' ? SHARE_COPIED : state === 'failed' ? SHARE_FAILED : SHARE_LABEL;
     shareButton.title = state === 'failed' ? SHARE_FAILED_TITLE : SHARE_TITLE;
     if (state === 'idle') return;
@@ -324,6 +373,8 @@ export function createPanel(root: HTMLElement, callbacks: PanelCallbacks): Panel
       toggle.input.checked = ui[toggle.key];
     }
 
+    presetSelect.value = presetFor(spec) ?? 'custom';
+
     for (const button of viewButtons) {
       const active = button.dataset.view === ui.view;
       button.classList.toggle('on', active);
@@ -366,5 +417,5 @@ export function createPanel(root: HTMLElement, callbacks: PanelCallbacks): Panel
     resetAll.hidden = !diverged;
   }
 
-  return { sync, share: shareNow };
+  return { sync, syncTour, share: shareNow };
 }

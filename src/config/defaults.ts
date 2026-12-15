@@ -43,9 +43,32 @@ export const PRESETS = {
 
 export type PresetId = keyof typeof PRESETS;
 
+/** Human labels for the presets, shared by the panel and the palette. */
+export const PRESET_LABELS: Record<PresetId, string> = {
+  standard: 'Standard',
+  workshop: 'Workshop',
+  pantry: 'Pantry',
+  bike: 'Bike store',
+};
+
 /** Narrow an arbitrary string to a known preset. */
 export function isPresetId(value: string | null | undefined): value is PresetId {
   return typeof value === 'string' && Object.hasOwn(PRESETS, value);
+}
+
+/** True when a spec is exactly one of the named starting points. */
+export function matchesPreset(spec: Spec, preset: Spec): boolean {
+  return (Object.keys(preset) as (keyof Spec)[]).every(
+    (key) => Math.abs(spec[key] - preset[key]) < 1e-9,
+  );
+}
+
+/** The preset the spec currently equals, if any. */
+export function presetFor(spec: Spec): PresetId | null {
+  for (const id of Object.keys(PRESETS) as PresetId[]) {
+    if (matchesPreset(spec, PRESETS[id])) return id;
+  }
+  return null;
 }
 
 export const DEFAULT_VIEW: ViewState = {

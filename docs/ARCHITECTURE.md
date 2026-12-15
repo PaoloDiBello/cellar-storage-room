@@ -27,7 +27,7 @@ re-applies visibility. No module owns a mutable singleton.
 | `src/main.ts`             | Boot, WebGL2 capability check, mount `App`, surface fatal errors                                       |
 | `src/app.ts`              | Renderer, scene, camera, controls, animation loop, view switching, export, shortcuts, URL/localStorage |
 | `src/types.ts`            | `Spec`, `Derived`, `ViewId`, `ViewState`, `LabelSpec`                                                  |
-| `src/config/defaults.ts`  | `DEFAULT_SPEC`, `PRESETS`, slider limits, storage key, `sanitizeUi`                                    |
+| `src/config/defaults.ts`  | `DEFAULT_SPEC`, `PRESETS`, `PRESET_LABELS`, `presetFor`, slider limits, storage key, `sanitizeUi`      |
 | `src/config/views.ts`     | Per-view visibility + camera descriptors                                                               |
 | `src/core/store.ts`       | ~40-line typed observable store                                                                        |
 | `src/core/share.ts`       | Pure URL builder for the view + dimensions behind the share link and address bar                       |
@@ -50,18 +50,21 @@ re-applies visibility. No module owns a mutable singleton.
 | `src/render/materials.ts` | PBR material library + crate cache                                                                     |
 | `src/render/lighting.ts`  | Hemisphere + key + three ceiling points                                                                |
 | `src/render/labels.ts`    | Projects `LabelSpec`s to DOM each frame                                                                |
-| `src/ui/panel.ts`         | Binds controls, renders the spec table, syncs state                                                    |
+| `src/ui/panel.ts`         | Binds controls, renders the spec table and verdict, owns the preset picker                             |
+| `src/ui/palette.ts`       | Command palette: pure `rankActions()` search plus focus, selection and rendering                       |
+| `src/ui/tour.ts`          | Guided tour: four framed views, captions, auto-advance, stop on Esc/button/pointer                     |
+| `src/ui/toast.ts`         | One polite status toast, shared by save, reset and preset                                              |
 | `src/ui/clipboard.ts`     | Clipboard API with a selection fallback for `file://`, reporting success honestly                      |
 | `src/ui/drawing.ts`       | Scaled plan, elevation and board cutting layouts as standalone SVG, one user unit per millimetre       |
 | `src/ui/sheet.ts`         | Printable A3 sheet overlay: render, fit to viewport, focus trap, print                                 |
+| `src/styles.css`          | Panel, labels, hint, brand, palette, toast, tour, responsive and motion rules                          |
+| `scripts/publish.mjs`     | Copies `dist/index.html` to the root deliverable and checks it is self-contained                       |
+| `tests/unit/**`           | Vitest specs for `derive`, take-off, drawing scales, presets, palette search, camera framing, store    |
+| `tests/e2e/**`            | Playwright specs against the built file over `file://`                                                 |
 
 The entrance view is the only one that stands outside the room, so `app.ts`
 shows the corridor panels (two wall extensions either side of the doorway) for
 that view alone; every other view hides them.
-| `src/styles.css` | Panel, labels, hint, responsive rules |
-| `scripts/publish.mjs` | Copies `dist/index.html` to the root deliverable and checks it is self-contained |
-| `tests/unit/**` | Vitest specs for `derive`, take-off, drawing scales, camera framing, store, RNG and maths |
-| `tests/e2e/**` | Playwright specs against the built file over `file://` |
 
 Builders take `(ctx)` and return `THREE.Object3D`; they never read the store or
 the camera. `build.ts` is the only place that knows the whole graph.
@@ -110,7 +113,34 @@ A view is data:
 `applyVisibility(parts, view)` is idempotent. `camera` is produced by pure
 helpers (`fitDistance`, `frameFrom`) so the framing can be unit-tested.
 
-## 6. Build & publish
+## 6. The UI layer
+
+Three small widgets share one rule: state lives in the store or in the URL, and
+each widget only owns its own DOM.
+
+- **Palette** (`ui/palette.ts`). `app.ts` supplies `paletteActions()`, a fresh
+  list built from the live store on every open — which is how a label can read
+  "Hide the dimensions" while the toggles are off. `rankActions()` is pure and
+  unit-tested; the widget handles focus, `aria-selected`, arrow/Home/End/Enter
+  navigation, backdrop close and the trigger's `aria-expanded`. It is modal in
+  practice: `Ctrl/⌘ K`, `/` and `?` open it from anywhere, including a field.
+- **Tour** (`ui/tour.ts`). A list of `{ view, caption }` steps; each step calls
+  `setView(view, true)` and holds for 5.4 s. It sets `body.touring` so the panel,
+  hint and brand fade out through CSS rather than being removed from the DOM.
+  Stops on `Esc`, the Stop button, the last step, or a `pointerdown` on the
+  canvas — the last one matters because taking the camera by hand is a vote
+  against being driven.
+- **Toast** (`ui/toast.ts`). One polite live region, 3 s; save, reset and preset
+  all report through it so no action is silent. The palette's share command
+  reuses the panel's own button state instead, so `Link copied` still appears
+  where the user's eyes already are.
+
+Presets are data, not UI: `PRESETS` holds whole `Spec`s, `presetFor(spec)` maps
+a spec back to its id or `null`, and `matchesPreset` compares every field. The
+panel select and the palette presets both read that one source, so a hand edit
+turns the menu to `Custom` in both places at once.
+
+## 7. Build & publish
 
 ```
 npm run dev      # Vite dev server, HMR, http://localhost:5173
@@ -128,15 +158,18 @@ generated — never edit it by hand.
 every push to `main`, in order, so a push is verified by the same gates you run
 locally and Pages publishes a file that has just been opened in a browser.
 
-## 7. Testing strategy
+## 8. Testing strategy
 
 | Layer           | Tool                       | What it proves                                                                                                    |
 | --------------- | -------------------------- | ----------------------------------------------------------------------------------------------------------------- |
 | Pure maths      | Vitest                     | `derive`, `fitDistance`, `clamp`, seeded RNG determinism                                                          |
 | Build sheet     | Vitest                     | Cut list sizes/quantities/marks/waste, longest piece, drawing and board-layout scale, SVG well-formedness         |
+| Presets         | Vitest                     | Every preset round-trips through `presetFor`, and any field change reports `custom`                               |
+| Palette search  | Vitest                     | Label/keyword matching, all-token requirement, start-of-label ranking, group order preserved on an empty query    |
 | Store           | Vitest                     | subscribe/unsubscribe, immutable patches                                                                          |
 | Artefact        | Playwright (system Chrome) | The built file opens over `file://`, renders a canvas, switches views, updates the spec, raises no console errors |
 | Sheet           | Playwright (system Chrome) | `B` / `?sheet=1` open it, the take-off renders, `Escape` closes, print layout is A3 landscape                     |
+| Showcase        | Playwright (system Chrome) | Palette opens/filters/runs/closes, presets apply and revert to `custom`, tour advances and stops                  |
 | Visual (opt-in) | Playwright screenshots     | `VISUAL=1 npm run test:e2e` writes per-view PNGs for eyeballing                                                   |
 | Visual gate     | Playwright snapshots       | The four views against runner-rendered baselines; skips on any platform without one                               |
 
@@ -144,7 +177,7 @@ There is no golden-image gate by default: the scene is still being designed, and
 churny snapshots would slow that down. When the layout freezes, promote the
 opt-in screenshots to committed baselines.
 
-## 8. Failure modes handled
+## 9. Failure modes handled
 
 - No WebGL2 → readable message instead of a black canvas.
 - Context lost → renderer restores on `webglcontextrestored`; the scene is

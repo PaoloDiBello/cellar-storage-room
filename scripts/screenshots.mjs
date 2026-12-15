@@ -33,6 +33,24 @@ for (const view of views) {
   console.log(`wrote ${path.relative(projectRoot, file)}`);
 }
 
+/* The showcase layer gets its own frames: the palette, then the tour. */
+await page.goto(`${pageUrl}?view=iso`);
+await page.waitForFunction(() => Boolean(globalThis.__cellar));
+await page.waitForTimeout(900);
+await page.keyboard.press('Control+k');
+await page.waitForTimeout(500);
+const paletteFile = path.join(outDir, `palette.${extension}`);
+await page.screenshot({ path: paletteFile, type: 'jpeg', quality: 90 });
+console.log(`wrote ${path.relative(projectRoot, paletteFile)}`);
+
+await page.keyboard.press('Escape');
+await page.waitForTimeout(300);
+await page.keyboard.press('t');
+await page.waitForTimeout(1400);
+const tourFile = path.join(outDir, `tour.${extension}`);
+await page.screenshot({ path: tourFile, type: 'jpeg', quality: 90 });
+console.log(`wrote ${path.relative(projectRoot, tourFile)}`);
+
 /* The build sheet is an A3 landscape page, so it gets its own frame. */
 await page.setViewportSize({ width: 1600, height: 1130 });
 await page.goto(`${pageUrl}?sheet=1`);

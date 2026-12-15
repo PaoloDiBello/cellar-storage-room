@@ -45,6 +45,17 @@ would invent:
   itself in the panel instead of quietly moving the plan.
 - **Four framed views** — dollhouse, plan, eye-level entrance and a wall
   elevation — plus PNG export, shareable URLs and keyboard control.
+- **A command palette that teaches the app.** `Ctrl/⌘ K` (or `/`, or the
+  Commands button) lists every action in one searchable list: views, toggles,
+  presets, deliverables, camera and reset. Typing "pdf" finds the build sheet;
+  typing "workshop" finds the preset.
+- **Four presets, one menu.** Standard, Workshop, Pantry and Bike store swap the
+  whole starting spec from a picker under the view buttons — or from the palette,
+  or from `?preset=workshop`. The menu reads `Custom` the moment a dimension is
+  hand-edited.
+- **A guided tour.** `T` (or the play button) walks the four framed views with a
+  caption each, hides the panel and hint, and stops on `Esc`, the Stop button or
+  a drag of the model.
 - **A build sheet, not just a picture.** `B` (or `?sheet=1`) opens an A3 sheet
   generated from the same numbers: a plan at 1:30, a 1:20 elevation, every board
   drawn to scale with its pieces marked, a millimetre cut list nested onto
@@ -58,6 +69,17 @@ would invent:
 | **Entrance**                                                           | **Left wall**                                                               |
 | <img src="docs/screenshots/entry.jpg" alt="Entrance view" width="390"> | <img src="docs/screenshots/left.jpg" alt="Left wall elevation" width="390"> |
 
+### The showcase layer
+
+The palette is the whole app in one searchable list — views, toggles, presets,
+deliverables, camera and reset — and the tour is the same four framed views with
+a caption each, on a timer. Both hide the chrome so the room is the only thing
+on screen.
+
+![The command palette open over the 3D view](docs/screenshots/palette.jpg)
+
+![The guided tour showing its first caption](docs/screenshots/tour.jpg)
+
 ## Quick start
 
 ```bash
@@ -68,7 +90,7 @@ open index.html
 npm install
 npm run dev        # http://localhost:5173
 npm run build      # typecheck → bundle → publish the root index.html
-npm run check      # typecheck + lint + 81 unit tests
+npm run check      # typecheck + lint + 93 unit tests
 ```
 
 Requires Node 22.12+. Chrome is only needed for the Playwright suite.
@@ -157,7 +179,11 @@ which is how the finished room joins them.
 
 Other controls: **Dimensions**, **Contents** (trug, crate, clear tubs, carton and
 the ladder), **Cutaway**, **Ceiling**, **Build sheet**, **Save PNG**, **Share
-link**, **Reset view**, and a two-click **Reset to the defaults**.
+link**, **Reset view**, and a two-click **Reset to the defaults**. The preset
+menu under the view buttons swaps the whole starting spec; the play button in
+the panel head (or `T`) runs the guided tour; the Commands button opens the
+palette. Saving, resetting and applying a preset confirm themselves with a short
+toast.
 
 | Key                   | Action                                            |
 | --------------------- | ------------------------------------------------- |
@@ -165,12 +191,14 @@ link**, **Reset view**, and a two-click **Reset to the defaults**.
 | `D` / `I` / `C` / `E` | Dimensions, Contents, Cutaway, Ceiling            |
 | `R` / `S` / `L`       | Reset the camera / save a PNG / copy a share link |
 | `B` / `Esc`           | Open the build sheet / close it                   |
+| `Ctrl` `K` or `/`     | Open the command palette                          |
+| `T` / `Esc`           | Start the guided tour / stop it                   |
 
 Drag to orbit, scroll to zoom, right-drag to pan, and double-click the room to
 reset the camera. The chevron in the panel head collapses the panel (remembered
 across reloads) and its neighbour presents the room fullscreen. Shortcuts are
 ignored while a field or menu has focus, and `prefers-reduced-motion` turns
-camera moves into cuts.
+camera moves into cuts — the boot reveal and tour hold both shorten too.
 
 ### Shareable state
 
@@ -261,7 +289,7 @@ three shelf pieces (two left runs and the top back run).
 
 The deliverable is generated: `vite build` emits `dist/index.html`,
 `scripts/publish.mjs` copies it to the repository root and refuses to ship a
-file that still references an external asset. The root `index.html` is ~661 kB
+file that still references an external asset. The root `index.html` is ~691 kB
 including three.js, the CSS and every canvas-drawn texture (no image files, no
 fonts, no network). Never edit it by hand — edit `src/` and rebuild.
 
@@ -270,22 +298,25 @@ fonts, no network). Never edit it by hand — edit `src/` and rebuild.
 ```
 index.html              generated, self-contained deliverable
 src/
-  index.html            Vite entry (panel, labels, fallback)
+  index.html            Vite entry (panel, labels, brand, palette, tour fallback)
   main.ts               boot, WebGL2 check, fatal-error message
   app.ts                renderer, camera, controls, views, shortcuts, persistence
-  styles.css            panel, labels, hint, responsive rules
+  styles.css            panel, labels, hint, palette, tour, responsive rules
   types.ts              Spec, Derived, ViewState, LabelSpec
-  config/               defaults + slider limits, per-view camera definitions
-  core/                 store, math, seeded RNG, disposal
+  config/               defaults + presets + slider limits, per-view camera definitions
+  core/                 store, math, seeded RNG, disposal, share URL
   model/                pure derive() + one builder per object
   model/takeoff.ts      cut list, board orders, assembly order
   model/packing.ts      nesting: pieces onto stock at a kerf, cheapest blank wins
   render/               textures, materials, lighting, DOM labels
-  ui/panel.ts           panel bindings + verdict + spec table
+  ui/panel.ts           panel bindings + verdict + spec table + preset picker
+  ui/palette.ts         command palette + the pure rankActions() search
+  ui/tour.ts            the four-step guided tour controller
+  ui/toast.ts           one polite toast, shared by save/reset/preset
   ui/drawing.ts         scaled plan, elevation and board layouts as standalone SVG
   ui/sheet.ts           the printable A3 sheet overlay
 tests/
-  unit/                 Vitest: derive, camera framing, store, RNG
+  unit/                 Vitest: derive, presets, camera framing, palette search, store, RNG
   e2e/                  Playwright: the built file over file://
 docs/                   architecture, decisions, model, roadmap, screenshots
 scripts/publish.mjs     copies dist/index.html to the repository root

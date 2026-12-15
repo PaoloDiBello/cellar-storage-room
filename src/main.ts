@@ -27,9 +27,12 @@ const canvas = document.querySelector<HTMLCanvasElement>('#c');
 const labelsHost = document.querySelector<HTMLElement>('#labels');
 const panelRoot = document.querySelector<HTMLElement>('#panel');
 const sheetRoot = document.querySelector<HTMLElement>('#sheetOverlay');
+const paletteRoot = document.querySelector<HTMLElement>('#palette');
+const tourRoot = document.querySelector<HTMLElement>('#tour');
+const toastRoot = document.querySelector<HTMLElement>('#toast');
 
-if (!canvas || !labelsHost || !panelRoot || !sheetRoot) {
-  fail('The page is missing its mount points (canvas, labels, panel or sheet).');
+if (!canvas || !labelsHost || !panelRoot || !sheetRoot || !paletteRoot || !tourRoot || !toastRoot) {
+  fail('The page is missing its mount points (canvas, labels, panel, sheet, palette or tour).');
 } else if (!hasWebGL2()) {
   fail(
     'This browser does not provide WebGL2, which the 3D view needs. ' +
@@ -37,7 +40,7 @@ if (!canvas || !labelsHost || !panelRoot || !sheetRoot) {
   );
 } else {
   try {
-    createApp({ canvas, labelsHost, panelRoot, sheetRoot });
+    createApp({ canvas, labelsHost, panelRoot, sheetRoot, paletteRoot, tourRoot, toastRoot });
   } catch (error) {
     fail(
       error instanceof Error
