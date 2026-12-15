@@ -94,6 +94,77 @@ test.describe('built file over file://', () => {
     await expect(page.locator('#verdict')).toContainText('clear walkway');
   });
 
+  test('remembers a collapsed panel across reloads', async ({ page }) => {
+    const errors = trackErrors(page);
+    await page.goto(pageUrl);
+    await page.waitForFunction(() => Boolean(window.__cellar));
+
+    await page.locator('#panelToggle').click();
+    await expect(page.locator('#panel')).toHaveClass(/collapsed/);
+    await expect(page.locator('#panelBody')).toBeHidden();
+
+    await page.reload();
+    await page.waitForFunction(() => Boolean(window.__cellar));
+    await expect(page.locator('#panel')).toHaveClass(/collapsed/);
+    await expect(page.locator('#panelToggle')).toHaveAttribute('aria-expanded', 'false');
+
+    await page.locator('#panelToggle').click();
+    await expect(page.locator('#panelBody')).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
+  test('double-clicking the canvas resets the camera', async ({ page }) => {
+    await page.goto(pageUrl);
+    await page.waitForFunction(() => Boolean(window.__cellar));
+
+    const start = await page.evaluate(() => window.__cellar?.camera.position.toArray());
+    const canvas = page.locator('#c');
+    const box = await canvas.boundingBox();
+    if (!box) throw new Error('canvas has no box');
+
+    /* Orbit away, prove the camera moved, then reset with a double-click. */
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width / 2 + 180, box.y + box.height / 2 + 40, {
+      steps: 12,
+    });
+    await page.mouse.up();
+    await page.waitForTimeout(300);
+
+    const moved = await page.evaluate(() => window.__cellar?.camera.position.toArray());
+    expect(moved?.some((value, index) => Math.abs(value - (start?.[index] ?? 0)) > 0.05)).toBe(
+      true,
+    );
+
+    await canvas.dblclick();
+    await page.waitForFunction(
+      (from) => {
+        const now = window.__cellar?.camera.position.toArray();
+        const origin = from ?? [];
+        return (
+          now !== undefined &&
+          now.every((value, index) => Math.abs(value - (origin[index] ?? 0)) < 0.05)
+        );
+      },
+      start,
+      { timeout: 8000 },
+    );
+  });
+
+  test('fullscreen button is present and never errors', async ({ page }) => {
+    const errors = trackErrors(page);
+    await page.goto(pageUrl);
+    await page.waitForFunction(() => Boolean(window.__cellar));
+
+    const full = page.locator('#fullToggle');
+    await expect(full).toBeVisible();
+    await expect(full).toHaveAttribute('aria-label', 'Enter fullscreen');
+    await full.click();
+    await page.waitForTimeout(400);
+    /* Headless Chrome may refuse fullscreen; either way it must not throw. */
+    expect(errors).toEqual([]);
+  });
+
   test('writes per-view screenshots when VISUAL=1', async ({ page }) => {
     test.skip(!process.env.VISUAL, 'set VISUAL=1 to write per-view screenshots');
 

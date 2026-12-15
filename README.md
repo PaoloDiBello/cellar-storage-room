@@ -166,9 +166,11 @@ link**, **Reset view**, and a two-click **Reset to the defaults**.
 | `R` / `S` / `L`       | Reset the camera / save a PNG / copy a share link |
 | `B` / `Esc`           | Open the build sheet / close it                   |
 
-Drag to orbit, scroll to zoom, right-drag to pan. Shortcuts are ignored while a
-field or menu has focus, and `prefers-reduced-motion` turns camera moves into
-cuts.
+Drag to orbit, scroll to zoom, right-drag to pan, and double-click the room to
+reset the camera. The chevron in the panel head collapses the panel (remembered
+across reloads) and its neighbour presents the room fullscreen. Shortcuts are
+ignored while a field or menu has focus, and `prefers-reduced-motion` turns
+camera moves into cuts.
 
 ### Shareable state
 

@@ -533,8 +533,14 @@ export function createApp({ canvas, labelsHost, panelRoot, sheetRoot }: AppOptio
     renderer.setAnimationLoop(loop);
   }
 
+  /* Double-clicking the room is the gesture twin of the R key. */
+  function onCanvasDblClick(): void {
+    resetView();
+  }
+
   canvas.addEventListener('webglcontextlost', onContextLost);
   canvas.addEventListener('webglcontextrestored', onContextRestored);
+  canvas.addEventListener('dblclick', onCanvasDblClick);
 
   /* -- boot ----------------------------------------------------------- */
   const initial = store.get();
@@ -564,6 +570,7 @@ export function createApp({ canvas, labelsHost, panelRoot, sheetRoot }: AppOptio
       window.removeEventListener('keydown', onKeyDown);
       canvas.removeEventListener('webglcontextlost', onContextLost);
       canvas.removeEventListener('webglcontextrestored', onContextRestored);
+      canvas.removeEventListener('dblclick', onCanvasDblClick);
       if (urlTimer !== undefined) window.clearTimeout(urlTimer);
       renderer.setAnimationLoop(null);
       if (parts) {

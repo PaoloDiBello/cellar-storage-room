@@ -73,6 +73,10 @@ is signed off.
   fallback over `file://` and an honest failure state; the dimension sliders
   gained filled tracks, larger thumbs and press feedback, and clicking the
   build sheet's backdrop now closes it.
+- **Touch, keyboard and presentation polish** — 36 px minimum button heights
+  and larger toggle hit areas, a focusable canvas with a visible focus ring and
+  double-click reset, a panel collapse that is remembered across reloads, a
+  fullscreen button in the panel head, and `kbd`-styled shortcut hints.
 
 ## P2 — the next level
 

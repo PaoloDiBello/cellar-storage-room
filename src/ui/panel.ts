@@ -112,13 +112,57 @@ export function createPanel(root: HTMLElement, callbacks: PanelCallbacks): Panel
   const resetAll = required<HTMLButtonElement>(root, '#resetAll');
 
   /* -- collapse ------------------------------------------------------- */
-  panelToggle.addEventListener('click', () => {
-    const collapsed = root.classList.toggle('collapsed');
+  const COLLAPSED_KEY = 'cellar-storage:panel-collapsed:v1';
+
+  function readCollapsed(): boolean {
+    try {
+      return localStorage.getItem(COLLAPSED_KEY) === '1';
+    } catch {
+      return false;
+    }
+  }
+
+  function applyCollapsed(collapsed: boolean): void {
+    root.classList.toggle('collapsed', collapsed);
     panelBody.hidden = collapsed;
     panelToggle.setAttribute('aria-expanded', String(!collapsed));
     panelToggle.setAttribute('aria-label', collapsed ? 'Show controls' : 'Hide controls');
     panelToggle.title = collapsed ? 'Show controls' : 'Hide controls';
+    try {
+      localStorage.setItem(COLLAPSED_KEY, collapsed ? '1' : '0');
+    } catch {
+      /* Storage unavailable: the collapse still works for this visit. */
+    }
+  }
+
+  panelToggle.addEventListener('click', () => {
+    applyCollapsed(!root.classList.contains('collapsed'));
   });
+  /* Restore the last arrangement, so a presenter stays uncluttered on reload. */
+  if (readCollapsed()) applyCollapsed(true);
+
+  /* -- fullscreen ----------------------------------------------------- */
+  const fullToggle = required<HTMLButtonElement>(root, '#fullToggle');
+
+  function syncFullToggle(): void {
+    const active = document.fullscreenElement !== null;
+    fullToggle.setAttribute('aria-pressed', String(active));
+    fullToggle.setAttribute('aria-label', active ? 'Exit fullscreen' : 'Enter fullscreen');
+    fullToggle.title = active ? 'Exit fullscreen' : 'Present the room fullscreen';
+  }
+
+  fullToggle.addEventListener('click', () => {
+    try {
+      const pending = document.fullscreenElement
+        ? document.exitFullscreen()
+        : document.documentElement.requestFullscreen();
+      void pending.catch(() => undefined);
+    } catch {
+      /* Fullscreen refused (permissions, framing): the room stays as it was. */
+    }
+  });
+  document.addEventListener('fullscreenchange', syncFullToggle);
+  syncFullToggle();
 
   /* -- measurements: slider for feel, number field for the tape measure */
   const rows = ROW_KEYS.map((key) => {

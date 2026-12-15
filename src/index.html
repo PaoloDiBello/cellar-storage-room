@@ -31,7 +31,15 @@
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
-    <div id="app"><canvas id="c" role="img" aria-label="3D model of the cellar storage room"></canvas></div>
+    <div id="app">
+      <canvas
+        id="c"
+        tabindex="0"
+        role="img"
+        title="Drag to orbit · scroll to zoom · double-click to reset the view"
+        aria-label="3D model of the cellar storage room. Drag to orbit, scroll to zoom, double-click to reset the view."
+      ></canvas>
+    </div>
     <div id="labels" aria-hidden="true"></div>
 
     <aside id="panel" aria-label="Model controls">
@@ -40,15 +48,42 @@
           <p class="kicker">Cellar storage</p>
           <h1>3D design study</h1>
         </div>
-        <button
-          type="button"
-          id="panelToggle"
-          class="panel-toggle"
-          aria-expanded="true"
-          aria-controls="panelBody"
-          aria-label="Hide controls"
-          title="Hide controls"
-        ></button>
+        <div class="panel-actions">
+          <button
+            type="button"
+            id="fullToggle"
+            class="panel-toggle"
+            aria-pressed="false"
+            aria-label="Enter fullscreen"
+            title="Present the room fullscreen"
+          >
+            <svg
+              viewBox="0 0 16 16"
+              width="13"
+              height="13"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path
+                d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </button>
+          <button
+            type="button"
+            id="panelToggle"
+            class="panel-toggle"
+            aria-expanded="true"
+            aria-controls="panelBody"
+            aria-label="Hide controls"
+            title="Hide controls"
+          ></button>
+        </div>
       </div>
 
       <div id="panelBody">
@@ -215,8 +250,9 @@
 
     <p id="hint">
       Type a measurement in cm, or drag the slider<br />
-      Drag to orbit · scroll to zoom · 1–4 views · D I C E toggles · R reset · S save · B build sheet ·
-      L share link
+      Drag to orbit · scroll to zoom · double-click to reset<br />
+      <kbd>1–4</kbd> views · <kbd>D</kbd> <kbd>I</kbd> <kbd>C</kbd> <kbd>E</kbd> toggles ·
+      <kbd>R</kbd> reset · <kbd>S</kbd> save · <kbd>B</kbd> build sheet · <kbd>L</kbd> share
     </p>
 
     <div
