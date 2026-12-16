@@ -104,7 +104,10 @@ is signed off.
 - **Touch, keyboard and presentation polish** — 36 px minimum button heights
   and larger toggle hit areas, a focusable canvas with a visible focus ring and
   double-click reset, a panel collapse that is remembered across reloads, a
-  fullscreen button in the panel head, and `kbd`-styled shortcut hints.
+  fullscreen button in the panel head, and panel collapse persistence. The
+  bottom-corner keyboard cheat sheet was later removed: it read as a wall of
+  text over the model, and the command palette already shows each shortcut
+  beside its action.
 
 ## P2 — the next level
 

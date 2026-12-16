@@ -106,7 +106,7 @@ on screen.
   it. Labels follow live state — "Hide the dimensions" while dimensions are on —
   so a command always reads as the thing it is about to do.
 - **Guided tour.** `T` or the play button in the panel head plays four
-  captioned stops, one per framed view. It fades the panel, hint and brand
+  captioned stops, one per framed view. It fades the panel and brand
   through CSS, advances on a timer, and stops on Esc, the Stop button, the last
   step or any pointer press on the model — taking the camera by hand is a vote
   against being driven.
@@ -216,9 +216,10 @@ the wall.
 
 ## Using the view
 
-The interface is one dark control panel on the left, a brand bar with a source
-link and Commands trigger at the top right, and a small keyboard hint in the
-bottom corner. The panel reads from orientation to action:
+The interface is one dark control panel on the left and a brand bar with a
+source link and Commands trigger at the top right. The room itself is kept
+clear — no persistent instruction overlay in the corner; shortcuts live in the
+command palette. The panel reads from orientation to action:
 the four-view switcher and the five-clearance verdict first, then the five
 dimension sliders with numeric inputs, the four display toggles, a collapsible
 design-details table and the action row — Build sheet, Reset view, Save PNG and
@@ -351,7 +352,7 @@ src/
   index.html            Vite entry (panel, labels, brand, palette, tour fallback)
   main.ts               boot, WebGL2 check, fatal-error message
   app.ts                renderer, camera, controls, views, shortcuts, persistence
-  styles.css            panel, labels, hint, palette, tour, responsive rules
+  styles.css            panel, labels, brand, palette, tour, responsive rules
   types.ts              Spec, Derived, ViewState, LabelSpec
   config/               defaults + slider limits, per-view camera definitions
   core/                 store, math, seeded RNG, disposal, share URL

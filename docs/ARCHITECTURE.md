@@ -58,7 +58,7 @@ re-applies visibility. No module owns a mutable singleton.
 | `src/ui/clipboard.ts`       | Clipboard API with a selection fallback for `file://`, reporting success honestly                                 |
 | `src/ui/drawing.ts`         | Scaled plan, elevation and board cutting layouts as standalone SVG, one user unit per millimetre                  |
 | `src/ui/sheet.ts`           | Printable A3 sheet overlay: render, fit to viewport, focus trap, print                                            |
-| `src/styles.css`            | Panel, labels, hint, brand, palette, toast, tour, responsive and motion rules                                     |
+| `src/styles.css`            | Panel, labels, brand, palette, toast, tour, responsive and motion rules                                           |
 | `scripts/publish.mjs`       | Copies `dist/index.html` to the root deliverable and checks it is self-contained                                  |
 | `tests/unit/**`             | Vitest specs for `derive`, take-off, drawing scales, palette search, camera framing, store                        |
 | `tests/e2e/**`              | Playwright specs against the built file over `file://`                                                            |
@@ -133,8 +133,8 @@ each widget only owns its own DOM.
   navigation, backdrop close and the trigger's `aria-expanded`. It is modal in
   practice: `Ctrl/⌘ K`, `/` and `?` open it from anywhere, including a field.
 - **Tour** (`ui/tour.ts`). A list of `{ view, caption }` steps; each step calls
-  `setView(view, true)` and holds for 5.4 s. It sets `body.touring` so the panel,
-  hint and brand fade out through CSS rather than being removed from the DOM.
+  `setView(view, true)` and holds for 5.4 s. It sets `body.touring` so the panel
+  and brand fade out through CSS rather than being removed from the DOM.
   Stops on `Esc`, the Stop button, the last step, or a `pointerdown` on the
   canvas — the last one matters because taking the camera by hand is a vote
   against being driven.

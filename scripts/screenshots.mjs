@@ -25,8 +25,6 @@ const page = await browser.newPage({
 for (const view of views) {
   await page.goto(`${pageUrl}?view=${view}`);
   await page.waitForFunction(() => Boolean(globalThis.__cellar));
-  /* The hint is a first-run nudge, not part of the picture. */
-  await page.addStyleTag({ content: '#hint { display: none !important; }' });
   await page.waitForTimeout(600);
   const file = path.join(outDir, `${view}.${extension}`);
   await page.screenshot({ path: file, type: 'jpeg', quality: 90 });
@@ -55,7 +53,6 @@ console.log(`wrote ${path.relative(projectRoot, tourFile)}`);
 await page.setViewportSize({ width: 1600, height: 1130 });
 await page.goto(`${pageUrl}?sheet=1`);
 await page.waitForFunction(() => Boolean(globalThis.__cellar));
-await page.addStyleTag({ content: '#hint { display: none !important; }' });
 await page.waitForTimeout(800);
 const sheetFile = path.join(outDir, `sheet.${extension}`);
 await page.screenshot({ path: sheetFile, type: 'jpeg', quality: 90 });
