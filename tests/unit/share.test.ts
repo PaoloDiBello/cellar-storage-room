@@ -36,10 +36,10 @@ describe('buildShareUrl', () => {
   });
 
   it('keeps unrelated parameters and the fragment', () => {
-    const base = 'https://example.test/cellar/?preset=workshop&sheet=1#model';
+    const base = 'https://example.test/cellar/?ref=email&sheet=1#model';
     const url = new URL(buildShareUrl(base, SPEC, 'iso'));
 
-    expect(url.searchParams.get('preset')).toBe('workshop');
+    expect(url.searchParams.get('ref')).toBe('email');
     expect(url.searchParams.get('sheet')).toBe('1');
     expect(url.hash).toBe('#model');
   });

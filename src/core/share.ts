@@ -14,7 +14,7 @@ export const SHARE_SPEC_KEYS = {
  * Build the link that reproduces the current view and dimensions. Pure on
  * purpose: callers can copy the result without waiting for the debounced
  * `history.replaceState`, which is what keeps a fast click from copying a stale
- * address-bar URL. Other parameters (`preset`, `sheet`) are left alone.
+ * address-bar URL. Other parameters (`ref`, `sheet`) are left alone.
  */
 export function buildShareUrl(base: string | URL, spec: Spec, view: ViewId): string {
   const url = new URL(base);

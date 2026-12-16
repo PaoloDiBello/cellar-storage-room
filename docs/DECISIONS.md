@@ -433,3 +433,40 @@ already there.
 90 cm walkway, so no clearance, dimension or take-off number changes — it is
 visual only, like the rest of the contents. The file grows ~3 kB and the four
 visual baselines were re-rendered.
+
+---
+
+## ADR-023 — Light the room with its own surfaces, and drop presets
+
+**Context.** Next to the new close-up photographs the render still looked like a
+CAD preview: a flat grey background in every reflection, matte white boards with
+no sheen, chalky marble, and saturated ACES colour that pushed the white walls
+warm. Chrome legs, the satin lever and the brass bracket screws had almost
+nothing to reflect. Separately, the preset picker added in the showcase round
+was being maintained through the same UI, URL and test surface as the room
+itself, yet the study is a single measured room, not a catalogue of invented
+layouts.
+
+**Decision.** Add `src/render/environment.ts`: a procedural equirectangular room
+(white ceiling with three downlight pools, white walls, dark studded floor)
+prefiltered with `PMREMGenerator` and assigned to `scene.environment`, so every
+PBR material reflects the room it stands in. Switch the renderer to Neutral
+tone mapping. Rewrite the procedural texture set around the photographs: marble
+at 2048 px with value-noise mottling, jagged grey islands whose cracked
+contours break into gaps, a few wandering lengthwise and steeper crossing
+fractures, short stray seams and hairline crackle instead of parallel veins; a
+neutral-grey 30 mm studded rubber floor; a faint roller wall texture; printed
+paper leg labels; contact-shadow decals under shelves and worktop. Give the materials matching roughness/metalness values (polished
+laminate, bright chrome, satin chrome, brass, painted brackets) and add small
+detail geometry: bracket wall plates, brass screws, the countersunk joint strip,
+the leg collar and black foot. Remove presets from the panel, palette, URL
+handling, defaults and tests; the share link now carries only view and
+dimensions.
+
+**Consequences.** The room still bundles to one offline `index.html`, but the
+renderer produces different pixels, so the four visual baselines must be
+re-rendered through the Visual baselines workflow before pushing. Boot spends
+extra time building the environment and marble textures once at startup.
+`src/config/defaults.ts` no longer exports any preset data and `?preset=` links
+are ignored. The palette, tour, toasts and first-load motion remain as the
+showcase layer.

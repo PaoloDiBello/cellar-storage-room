@@ -7,20 +7,23 @@ export interface Lighting {
 }
 
 export function createLighting(scene: THREE.Scene): Lighting {
-  const hemisphere = new THREE.HemisphereLight(0xffffff, 0x98a0a8, 1.15);
+  /* The environment supplies most of the fill; the hemisphere just keeps the
+     shadowed faces from going cold. */
+  const hemisphere = new THREE.HemisphereLight(0xffffff, 0x8a8782, 0.5);
   scene.add(hemisphere);
 
-  const key = new THREE.DirectionalLight(0xfff3e3, 2.1);
+  const key = new THREE.DirectionalLight(0xfffcf6, 1.25);
   key.castShadow = true;
   key.shadow.mapSize.set(2048, 2048);
+  key.shadow.radius = 3;
   key.shadow.camera.left = -4;
   key.shadow.camera.right = 4;
   key.shadow.camera.top = 4;
   key.shadow.camera.bottom = -4;
   key.shadow.camera.near = 0.5;
   key.shadow.camera.far = 16;
-  key.shadow.bias = -0.0006;
-  key.shadow.normalBias = 0.02;
+  key.shadow.bias = -0.0005;
+  key.shadow.normalBias = 0.025;
   key.position.set(3.4, 5.2, -2.2);
   scene.add(key);
 
@@ -29,7 +32,7 @@ export function createLighting(scene: THREE.Scene): Lighting {
   key.target = target;
 
   const spots = [0, 1, 2].map(() => {
-    const light = new THREE.PointLight(0xfff0d8, 4.2, 4.6, 2);
+    const light = new THREE.PointLight(0xfff7ea, 2.5, 4.4, 2);
     scene.add(light);
     return light;
   });
@@ -41,9 +44,10 @@ export function createLighting(scene: THREE.Scene): Lighting {
       spots.forEach((light, index) => {
         const band = d.ceiling.bands[index];
         if (band) {
-          /* Far enough below the board that the ceiling is lit, not blown out. */
-          light.position.set(width / 2, band.underside - 0.18, band.centre);
-          light.intensity = 3.6;
+          /* Hung below the board like the cone of a real recessed downlight, far
+             enough down that it washes the room rather than burning the ceiling. */
+          light.position.set(width / 2, band.underside - 0.42, band.centre);
+          light.intensity = 2.5;
         } else {
           light.intensity = 0;
         }

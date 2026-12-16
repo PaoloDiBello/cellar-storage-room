@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_SPEC, PRESETS, SPEC_LIMITS } from '../../src/config/defaults';
+import { DEFAULT_SPEC, SPEC_LIMITS } from '../../src/config/defaults';
 import { makeRng } from '../../src/core/rng';
 import { derive, sanitizeWithReport } from '../../src/model/derive';
 import { buildTakeoff } from '../../src/model/takeoff';
@@ -237,15 +237,6 @@ describe('invariants across the spec range', () => {
   it('is deterministic', () => {
     const spec = sanitizeWithReport({ ...DEFAULT_SPEC, width: 2.07, length: 4.01 }).spec;
     expect(JSON.stringify(derive(spec))).toBe(JSON.stringify(derive(spec)));
-  });
-
-  it('ships presets that need no clamping', () => {
-    for (const [id, preset] of Object.entries(PRESETS)) {
-      const { spec, adjustments } = sanitizeWithReport(preset);
-      expect(adjustments, `${id} asks for nothing impossible`).toEqual([]);
-      expect(spec, `${id} is used as written`).toEqual(preset);
-      checkInvariants(derive(spec));
-    }
   });
 
   it('reports every clamp instead of silently moving the room', () => {

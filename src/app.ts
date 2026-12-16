@@ -3,15 +3,10 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import {
   DEFAULT_SPEC,
   DEFAULT_VIEW,
-  PRESETS,
-  PRESET_LABELS,
   STORAGE_KEY,
   VIEW_IDS,
-  isPresetId,
   isViewId,
-  presetFor,
   sanitizeUi,
-  type PresetId,
 } from './config/defaults';
 import { VIEW_DEFS, cameraFor, type CameraPose } from './config/views';
 import { createStore, type Store } from './core/store';
@@ -22,6 +17,7 @@ import { derive, sanitizeWithReport } from './model/derive';
 import { buildScene, type SceneParts } from './model/build';
 import { createMaterials, type Materials } from './render/materials';
 import { createTextures, type TextureSet } from './render/textures';
+import { createRoomEnvironment, type RoomEnvironment } from './render/environment';
 import { createLighting, type Lighting } from './render/lighting';
 import { LabelLayer } from './render/labels';
 import { createPanel, type PanelState } from './ui/panel';
@@ -86,9 +82,7 @@ function readStoredState(): StoredState {
 
 function readUrlState(base: AppState): AppState {
   const params = new URLSearchParams(location.search);
-  /* A preset replaces the whole starting spec; dimensions still override it. */
-  const preset = params.get('preset');
-  const requested: Spec = isPresetId(preset) ? { ...PRESETS[preset] } : { ...base.spec };
+  const requested: Spec = { ...base.spec };
 
   for (const [param, key] of Object.entries(SHARE_SPEC_KEYS)) {
     const raw = params.get(param);
@@ -154,12 +148,18 @@ export function createApp({
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.1;
+  renderer.toneMapping = THREE.NeutralToneMapping;
+  renderer.toneMappingExposure = 0.98;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color('#14171b');
+
+  /* A photographed room to reflect: chrome, gloss laminate and satin paint
+     all need one, or they read as flat swatches. */
+  const environment: RoomEnvironment = createRoomEnvironment(renderer);
+  scene.environment = environment.texture;
+  scene.environmentIntensity = 0.56;
 
   const camera = new THREE.PerspectiveCamera(42, 1, 0.05, 200);
   const controls = new OrbitControls(camera, canvas);
@@ -193,6 +193,12 @@ export function createApp({
   }
 
   function applyPose(pose: CameraPose): void {
+    /* Drain any residual orbit inertia first: with damping on, the next
+       `update()` would add the leftover drag delta on top of the new pose. */
+    const damping = controls.enableDamping;
+    controls.enableDamping = false;
+    controls.update();
+    controls.enableDamping = damping;
     camera.position.set(...pose.position);
     controls.target.set(...pose.target);
     camera.up.set(...pose.up);
@@ -320,12 +326,6 @@ export function createApp({
     toasts.show('Back to the hand-drawn plan');
   }
 
-  /** Swap in one of the named starting points without touching the view. */
-  function applyPreset(id: PresetId): void {
-    applySpec({ ...PRESETS[id] });
-    toasts.show(`${PRESET_LABELS[id]} preset applied`);
-  }
-
   /**
    * One iso frame for the build sheet. A sheet with no picture of the thing is
    * a spreadsheet, so the deliverable carries a render of the model it
@@ -422,9 +422,6 @@ export function createApp({
     onSave() {
       savePng();
     },
-    onPreset(id) {
-      applyPreset(id);
-    },
     onTour() {
       tour.toggle();
     },
@@ -493,8 +490,7 @@ export function createApp({
 
   /** The palette is rebuilt on open, so its labels can follow the live state. */
   function paletteActions(): PaletteAction[] {
-    const { ui, spec } = store.get();
-    const currentPreset = presetFor(spec);
+    const { ui } = store.get();
 
     const views = VIEW_IDS.map((view, index): PaletteAction => ({
       id: `view-${view}`,
@@ -609,20 +605,7 @@ export function createApp({
       },
     ];
 
-    const presets = (Object.keys(PRESETS) as PresetId[]).map((id): PaletteAction => {
-      const applied = currentPreset === id;
-      return {
-        id: `preset-${id}`,
-        group: 'Presets',
-        label: `Use the ${PRESET_LABELS[id]} preset`,
-        keywords: id,
-        state: applied ? 'applied' : undefined,
-        active: applied,
-        run: () => applyPreset(id),
-      };
-    });
-
-    return [...views, ...display, ...deliverables, ...camera, ...design, ...presets];
+    return [...views, ...display, ...deliverables, ...camera, ...design];
   }
 
   const palette = createPalette(paletteRoot, {
@@ -865,6 +848,7 @@ export function createApp({
       lighting.dispose();
       mats.dispose();
       textures.dispose();
+      environment.dispose();
       controls.dispose();
       renderer.dispose();
     },

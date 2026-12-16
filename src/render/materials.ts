@@ -20,6 +20,10 @@ export interface Materials {
   /** Satin chrome for the legs and joint strip: mostly diffuse, so it stays
    *  light in a scene with no environment map to reflect. */
   chromeSatin: THREE.MeshStandardMaterial;
+  /** Brass screw heads on the shelf brackets. */
+  brass: THREE.MeshStandardMaterial;
+  /** Printed paper wrapper round a worktop leg. */
+  legLabel: THREE.MeshStandardMaterial;
   yellow: THREE.MeshStandardMaterial;
   orange: THREE.MeshStandardMaterial;
   /** Clear plastic body of a lidded storage box. */
@@ -32,6 +36,8 @@ export interface Materials {
   hose: THREE.MeshStandardMaterial;
   /** Soft contact shadow under a ceiling step — a gradient decal, not a dark strip. */
   ceilShade: THREE.MeshBasicMaterial;
+  /** Soft contact shadow where a shelf or worktop meets the wall. */
+  contactShade: THREE.MeshBasicMaterial;
   card: THREE.MeshStandardMaterial;
   wallGhost: THREE.MeshStandardMaterial;
   /** White inside of the downlight recess, lifted so it reads as lit. */
@@ -54,57 +60,85 @@ export interface Materials {
 }
 
 /**
- * One floor-texture tile is eight studs, and the reference floor's studs sit on
- * a 40 mm pitch, so a tile covers 320 mm.
+ * One floor-texture tile is twelve studs, and the reference floor's studs sit
+ * on a 30 mm pitch, so a tile covers 360 mm.
  */
-const FLOOR_TILE = 0.32;
+const FLOOR_TILE = 0.36;
 
 export function createMaterials(textures: TextureSet): Materials {
   const base = {
-    wall: new THREE.MeshStandardMaterial({ color: 0xefede8, roughness: 0.68, metalness: 0.02 }),
+    wall: new THREE.MeshStandardMaterial({
+      map: textures.wall,
+      color: 0xffffff,
+      roughness: 0.82,
+      metalness: 0,
+    }),
     /* Ceilings read white in the footage even on the faces turned away from
        the key light: a touch of self-illumination keeps the steps white
        without clipping them flat. */
     ceil: new THREE.MeshStandardMaterial({
       color: 0xf7f5f1,
-      roughness: 0.86,
+      roughness: 0.9,
       emissive: 0xfffdf8,
-      emissiveIntensity: 0.1,
+      emissiveIntensity: 0.06,
     }),
     floor: new THREE.MeshStandardMaterial({
       map: textures.floor,
-      roughness: 0.52,
-      metalness: 0.04,
+      roughness: 0.46,
+      metalness: 0.02,
     }),
     /* White marble-effect laminate, the finish the built top has. Polished,
        so the roughness stays low. */
-    topLeft: new THREE.MeshStandardMaterial({ map: textures.worktopAcross, roughness: 0.28 }),
-    topBack: new THREE.MeshStandardMaterial({ map: textures.worktopAlong, roughness: 0.28 }),
-    shelf: new THREE.MeshStandardMaterial({ color: 0xf7f4ee, roughness: 0.72 }),
+    topLeft: new THREE.MeshStandardMaterial({
+      map: textures.worktopAcross,
+      roughness: 0.2,
+      metalness: 0,
+    }),
+    topBack: new THREE.MeshStandardMaterial({
+      map: textures.worktopAlong,
+      roughness: 0.2,
+      metalness: 0,
+    }),
+    shelf: new THREE.MeshStandardMaterial({
+      color: 0xf6f4ef,
+      roughness: 0.68,
+      emissive: 0xf7f5f0,
+      emissiveIntensity: 0.04,
+    }),
     /* Painted steel in shadow still reads white in the photographs, so it
        carries a touch of its own colour. */
     bracket: new THREE.MeshStandardMaterial({
       color: 0xf7f5ef,
-      roughness: 0.55,
-      metalness: 0.02,
+      roughness: 0.5,
+      metalness: 0.05,
       emissive: 0xf7f5ef,
-      emissiveIntensity: 0.12,
+      emissiveIntensity: 0.08,
     }),
-    dark: new THREE.MeshStandardMaterial({ color: 0x3a4047, roughness: 0.45, metalness: 0.55 }),
-    trim: new THREE.MeshStandardMaterial({ color: 0xfbfaf7, roughness: 0.55 }),
-    socket: new THREE.MeshStandardMaterial({ map: textures.socket, roughness: 0.55 }),
-    ladder: new THREE.MeshStandardMaterial({ color: 0xc4c8cb, roughness: 0.38, metalness: 0.65 }),
-    door: new THREE.MeshStandardMaterial({ color: 0xecebe7, roughness: 0.34, metalness: 0.02 }),
+    dark: new THREE.MeshStandardMaterial({ color: 0x33383d, roughness: 0.55, metalness: 0.35 }),
+    trim: new THREE.MeshStandardMaterial({ color: 0xf8f6f1, roughness: 0.5 }),
+    socket: new THREE.MeshStandardMaterial({ map: textures.socket, roughness: 0.5 }),
+    ladder: new THREE.MeshStandardMaterial({ color: 0xc4c8cb, roughness: 0.32, metalness: 0.72 }),
+    door: new THREE.MeshStandardMaterial({ color: 0xf2f1ec, roughness: 0.3, metalness: 0.02 }),
     doorPanel: new THREE.MeshStandardMaterial({
-      color: 0xf3f2ee,
-      roughness: 0.38,
+      color: 0xf7f6f2,
+      roughness: 0.34,
       metalness: 0.02,
     }),
-    chrome: new THREE.MeshStandardMaterial({ color: 0xc9ced3, roughness: 0.22, metalness: 0.92 }),
+    chrome: new THREE.MeshStandardMaterial({ color: 0xd2d6d9, roughness: 0.12, metalness: 1 }),
+    /** Satin chrome for the legs and joint strip: softer than the lever but
+     *  still reflective, so it reads as metal in the photographs. */
     chromeSatin: new THREE.MeshStandardMaterial({
-      color: 0xd8dcdf,
-      roughness: 0.24,
-      metalness: 0.35,
+      color: 0xdadde0,
+      roughness: 0.19,
+      metalness: 0.72,
+    }),
+    brass: new THREE.MeshStandardMaterial({ color: 0xb5964e, roughness: 0.3, metalness: 0.9 }),
+    /** The paper label wrapped round a leg, printed with grey text. */
+    legLabel: new THREE.MeshStandardMaterial({
+      map: textures.legLabel,
+      roughness: 0.92,
+      metalness: 0,
+      side: THREE.DoubleSide,
     }),
     yellow: new THREE.MeshStandardMaterial({ color: 0xf2b418, roughness: 0.55 }),
     orange: new THREE.MeshStandardMaterial({
@@ -130,6 +164,13 @@ export function createMaterials(textures: TextureSet): Materials {
       map: textures.ceilingShade,
       transparent: true,
       opacity: 0.34,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    }),
+    contactShade: new THREE.MeshBasicMaterial({
+      map: textures.contactShade,
+      transparent: true,
+      opacity: 0.5,
       depthWrite: false,
       side: THREE.DoubleSide,
     }),

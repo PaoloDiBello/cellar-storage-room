@@ -65,9 +65,29 @@ is signed off.
   an inlined SVG favicon rather than none. The contents were then stripped to
   the trug, crate, clear boxes and carton the photographs show, with the airer,
   mop, buckets, stool and toolbox removed.
-- **Presets and link previews** — `?preset=workshop|pantry|bike` opens a finished
-  layout, and the page carries Open Graph metadata so a shared link shows the
-  room rather than a grey rectangle.
+- **Showcase layer** — a command palette on `Ctrl/⌘ K`, `/` or the Commands
+  button that searches every action by label or keyword (`rankActions()` is
+  pure and unit-tested); a four-step guided tour on `T` that fades the chrome
+  and stops when the model is touched; polite toasts for save/reset; a serif
+  display face, segmented view control, branded footer and a vignette over the
+  render.
+- **First-load motion** — the camera opens slightly wide and settles into the
+  framed view, and the panel rises in, both suppressed under
+  `prefers-reduced-motion`.
+- **Reference-accurate graphics** — the three latest close-up photographs drove
+  a PBR pass: a PMREM-prefiltered room environment (ceiling pools, white walls,
+  grey floor) gives the chrome legs, lever, brass screw heads and satin joint
+  strip real reflections; Neutral tone mapping replaced ACES; the marble
+  laminate gained jagged cloudy grey islands with broken cracked contours,
+  wandering fracture seams and branched hairlines at 2048 px; the floor moved to
+  a 30 mm studded rubber pattern; walls carry a
+  faint roller texture and shelves a white emissive floor; contact-shadow decals
+  seat the shelves and worktop against the wall; the socket matches the double
+  UK plate and reads at its real height; legs wear printed paper labels.
+- **Presets removed** — the four named starting points (and their picker,
+  palette entries, `?preset=` handling and tests) were taken out after the
+  close-up review: the study is one real room, and a menu of invented layouts
+  was noise. Share links now carry only views and dimensions.
 - **Share link and slider fills** — `L` or the footer button copies a link built
   from the live state rather than the debounced address bar, with a legacy
   fallback over `file://` and an honest failure state; the dimension sliders
@@ -77,28 +97,18 @@ is signed off.
   and larger toggle hit areas, a focusable canvas with a visible focus ring and
   double-click reset, a panel collapse that is remembered across reloads, a
   fullscreen button in the panel head, and `kbd`-styled shortcut hints.
-- **Showcase layer** — a command palette on `Ctrl/⌘ K`, `/` or the Commands
-  button that searches every action by label or keyword (`rankActions()` is
-  pure and unit-tested); a preset picker that turns to `Custom` on the first
-  hand edit; a four-step guided tour on `T` that fades the chrome and stops when
-  the model is touched; polite toasts for save/reset/preset; a serif display
-  face, segmented view control, branded footer and a vignette over the render.
-- **First-load motion** — the camera opens slightly wide and settles into the
-  framed view, and the panel rises in, both suppressed under
-  `prefers-reduced-motion`.
 
 ## P2 — the next level
 
-| Item                                             | Why                                         | Entry condition                                           |
-| ------------------------------------------------ | ------------------------------------------- | --------------------------------------------------------- |
-| WebGPU renderer behind a flag                    | Better lights/shadows on supported browsers | WebGPU baseline coverage acceptable; keep WebGL2 fallback |
-| Image-based lighting (`RoomEnvironment` + PMREM) | Believable steel and oak                    | Visual A/B approved; bundle budget allows ~10 kB          |
-| GTAO / soft AO behind a “Quality” toggle         | Ground contact and corners                  | 60 fps on integrated GPU at 1080p                         |
-| Measurement tool (click two points)              | Answer “will it fit?” in-scene              | Raycasting + snapping design                              |
-| glTF/GLB asset pipeline (Draco/meshopt, KTX2)    | Real furniture and scanned floor            | An actual asset to load; stays offline-inlined or sidecar |
-| CSG joinery (`three-bvh-csg`)                    | Realistic worktop cut-outs, notched shelves | Only where boxes cannot express the shape                 |
-| DXF/SVG plan import                              | Start from a real drawing                   | A drawing with a known scale                              |
-| WebXR / AR view                                  | Stand in the room with a phone              | Needs a headset test; Pages is already HTTPS              |
+| Item                                          | Why                                         | Entry condition                                           |
+| --------------------------------------------- | ------------------------------------------- | --------------------------------------------------------- |
+| WebGPU renderer behind a flag                 | Better lights/shadows on supported browsers | WebGPU baseline coverage acceptable; keep WebGL2 fallback |
+| GTAO / soft AO behind a “Quality” toggle      | Ground contact and corners                  | 60 fps on integrated GPU at 1080p                         |
+| Measurement tool (click two points)           | Answer “will it fit?” in-scene              | Raycasting + snapping design                              |
+| glTF/GLB asset pipeline (Draco/meshopt, KTX2) | Real furniture and scanned floor            | An actual asset to load; stays offline-inlined or sidecar |
+| CSG joinery (`three-bvh-csg`)                 | Realistic worktop cut-outs, notched shelves | Only where boxes cannot express the shape                 |
+| DXF/SVG plan import                           | Start from a real drawing                   | A drawing with a known scale                              |
+| WebXR / AR view                               | Stand in the room with a phone              | Needs a headset test; Pages is already HTTPS              |
 
 ## Non-goals
 

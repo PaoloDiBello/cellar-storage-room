@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_SPEC, PRESETS } from '../../src/config/defaults';
+import { DEFAULT_SPEC } from '../../src/config/defaults';
 import { derive } from '../../src/model/derive';
 import { buildTakeoff, type BoardPlan } from '../../src/model/takeoff';
 import {
@@ -148,9 +148,15 @@ describe('the take-off draws from real boards', () => {
     { ...DEFAULT_SPEC, width: 1.2, length: 2.0, height: 1.9 },
     { ...DEFAULT_SPEC, width: 2.6, length: 5.0, height: 2.7, worktopDepth: 0.75 },
     { ...DEFAULT_SPEC, length: 5.0 },
-    PRESETS.workshop,
-    PRESETS.pantry,
-    PRESETS.bike,
+    {
+      ...DEFAULT_SPEC,
+      width: 1.8,
+      length: 4.0,
+      worktopHeight: 0.95,
+      worktopDepth: 0.7,
+    },
+    { ...DEFAULT_SPEC, width: 1.4, length: 3.0, worktopDepth: 0.45 },
+    { ...DEFAULT_SPEC, width: 1.2, length: 5.0, worktopDepth: 0.4, worktopStart: 0.6 },
   ];
 
   it('places every board piece soundly, at every room', () => {

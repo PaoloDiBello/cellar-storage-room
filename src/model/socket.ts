@@ -10,7 +10,8 @@ import { box, put } from './helpers';
 export function buildSocket({ spec, mats }: BuildContext): THREE.Group {
   const group = new THREE.Group();
   const plate = box(0.146, 0.086, 0.012, mats.socket);
-  put(plate, Math.min(0.3, spec.width - 0.22), 1.18, spec.length + 0.006, group);
+  const x = Math.min(Math.max(0.3, spec.width * 0.48), spec.width - 0.22);
+  put(plate, x, 1.1, spec.length + 0.006, group);
   plate.receiveShadow = true;
 
   return group;

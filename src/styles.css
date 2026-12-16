@@ -248,7 +248,7 @@ h1 {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 2px;
-  margin: 12px 0 10px;
+  margin: 12px 0 14px;
   padding: 3px;
   border: 1px solid var(--line);
   border-radius: 11px;
@@ -288,60 +288,7 @@ h1 {
   box-shadow: 0 3px 12px rgba(232, 181, 106, 0.28);
 }
 
-/* --------------------------------------------------------------- presets */
-.preset-row {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: center;
-  gap: 9px;
-  margin: 0 0 12px;
-}
-
-.preset-row > label {
-  font-size: 10px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--muted);
-  font-weight: 700;
-}
-
-.select-wrap {
-  position: relative;
-}
-
-.select-wrap::after {
-  content: '';
-  position: absolute;
-  right: 10px;
-  top: 50%;
-  width: 5px;
-  height: 5px;
-  margin-top: -4px;
-  border-right: 1.5px solid var(--muted);
-  border-bottom: 1.5px solid var(--muted);
-  transform: rotate(45deg);
-  pointer-events: none;
-}
-
-#panel .select-wrap select {
-  width: 100%;
-  appearance: none;
-  -webkit-appearance: none;
-  margin: 0;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  color: var(--txt);
-  font: inherit;
-  font-size: 11.5px;
-  padding: 7px 24px 7px 9px;
-  cursor: pointer;
-}
-
-#panel .select-wrap select:hover {
-  background: rgba(255, 255, 255, 0.09);
-}
-
+/* --------------------------------------------------------------- toggles */
 .toggles {
   display: grid;
   grid-template-columns: 1fr 1fr;

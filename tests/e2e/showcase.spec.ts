@@ -1,9 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
 
 /**
- * The showcase layer: command palette, presets and the guided tour, all
- * exercised on the published single-file build over `file://`. Run
- * `npm run build` first.
+ * The showcase layer: command palette and guided tour, both exercised on the
+ * published single-file build over `file://`. Run `npm run build` first.
  */
 const pageUrl = new URL('../../index.html', import.meta.url).href;
 
@@ -95,35 +94,32 @@ test.describe('command palette', () => {
   });
 });
 
-test.describe('presets', () => {
-  test('applies a named layout, confirms it, and returns to Standard', async ({ page }) => {
+test.describe('reset', () => {
+  test('offers a reset after an edit, and restores the default plan in two clicks', async ({
+    page,
+  }) => {
     const errors = trackErrors(page);
     await page.goto(pageUrl);
     await page.waitForFunction(() => Boolean(window.__cellar));
 
-    const preset = page.locator('#preset');
-    await expect(preset).toHaveValue('standard');
+    const resetAll = page.locator('#resetAll');
+    await expect(resetAll).toBeHidden();
 
-    await preset.selectOption('workshop');
-    const state = await page.evaluate(() => window.__cellar?.store.get().spec);
-    expect(state?.width).toBeCloseTo(1.8, 6);
-    expect(state?.length).toBeCloseTo(4.0, 6);
-    await expect(page.locator('#summary')).toContainText('180 × 400 × 220');
-    await expect(page.locator('#toast')).toHaveClass(/on/);
-    await expect(page.locator('#toast')).toHaveText('Workshop preset applied');
-
-    /* A hand edit is no longer a preset, and the footer offers a reset. */
     await page.locator('#sW').evaluate((element) => {
       const input = element as HTMLInputElement;
       input.value = '190';
       input.dispatchEvent(new Event('input', { bubbles: true }));
     });
-    await expect(preset).toHaveValue('custom');
-    await expect(page.locator('#resetAll')).toBeVisible();
+    await expect(resetAll).toBeVisible();
 
-    await preset.selectOption('standard');
-    await expect(preset).toHaveValue('standard');
-    await expect(page.locator('#resetAll')).toBeHidden();
+    await resetAll.click();
+    await expect(resetAll).toHaveText('Click again to reset');
+    await resetAll.click();
+    await expect(page.locator('#toast')).toHaveText('Back to the hand-drawn plan');
+    await expect(resetAll).toBeHidden();
+    const spec = await page.evaluate(() => window.__cellar?.store.get().spec);
+    expect(spec?.width).toBeCloseTo(1.5, 6);
+    await expect(page.locator('#summary')).toContainText('150 × 330 × 220');
     expect(errors).toEqual([]);
   });
 });

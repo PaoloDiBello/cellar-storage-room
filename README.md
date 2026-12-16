@@ -47,12 +47,12 @@ would invent:
   elevation — plus PNG export, shareable URLs and keyboard control.
 - **A command palette that teaches the app.** `Ctrl/⌘ K` (or `/`, or the
   Commands button) lists every action in one searchable list: views, toggles,
-  presets, deliverables, camera and reset. Typing "pdf" finds the build sheet;
-  typing "workshop" finds the preset.
-- **Four presets, one menu.** Standard, Workshop, Pantry and Bike store swap the
-  whole starting spec from a picker under the view buttons — or from the palette,
-  or from `?preset=workshop`. The menu reads `Custom` the moment a dimension is
-  hand-edited.
+  deliverables, camera and reset. Typing "pdf" finds the build sheet.
+- **Materials built from the photographs.** The room is lit by a prefiltered
+  environment made from its own ceiling, walls and floor, so the chrome legs and
+  lever reflect, the laminate has a polished sheen, and the marble carries
+  cloudy grey islands edged with broken fracture seams. Contact shading under the shelves,
+  the worktop and the joint strip keeps every board seated rather than floating.
 - **A guided tour.** `T` (or the play button) walks the four framed views with a
   caption each, hides the panel and hint, and stops on `Esc`, the Stop button or
   a drag of the model.
@@ -71,7 +71,7 @@ would invent:
 
 ### The showcase layer
 
-The palette is the whole app in one searchable list — views, toggles, presets,
+The palette is the whole app in one searchable list — views, toggles,
 deliverables, camera and reset — and the tour is the same four framed views with
 a caption each, on a timer. Both hide the chrome so the room is the only thing
 on screen.
@@ -90,7 +90,7 @@ open index.html
 npm install
 npm run dev        # http://localhost:5173
 npm run build      # typecheck → bundle → publish the root index.html
-npm run check      # typecheck + lint + 93 unit tests
+npm run check      # typecheck + lint + 87 unit tests
 ```
 
 Requires Node 22.12+. Chrome is only needed for the Playwright suite.
@@ -164,9 +164,14 @@ Every one of these is a default you can correct in the panel or the URL; the
 model treats them as assumptions, not survey data.
 
 The worktop is drawn as the white marble-effect laminate the built top has: a
-warm white ground, soft grey clouds and branching grey veins with a darker core.
-The two boards are mitred 45° over the corner under a brushed jointing strip,
-which is how the finished room joins them.
+cool white ground, jagged grey islands with cracked edges, a few wandering
+fracture seams, sharp branches and a scatter of hairline cracks, scaled from
+the reference close-ups. The two boards are mitred
+45° over the corner under a brushed jointing strip with countersunk screws,
+which is how the finished room joins them. The scene carries its own prefiltered
+environment map — ceiling pools, white walls, dark floor — so metal reflects and
+paint has a direction, and soft contact decals seat the shelves and top against
+the wall.
 
 ## Using the view
 
@@ -179,11 +184,9 @@ which is how the finished room joins them.
 
 Other controls: **Dimensions**, **Contents** (trug, crate, clear tubs, carton and
 the ladder), **Cutaway**, **Ceiling**, **Build sheet**, **Save PNG**, **Share
-link**, **Reset view**, and a two-click **Reset to the defaults**. The preset
-menu under the view buttons swaps the whole starting spec; the play button in
-the panel head (or `T`) runs the guided tour; the Commands button opens the
-palette. Saving, resetting and applying a preset confirm themselves with a short
-toast.
+link**, **Reset view**, and a two-click **Reset to the defaults**. The play
+button in the panel head (or `T`) runs the guided tour; the Commands button
+opens the palette. Saving and resetting confirm themselves with a short toast.
 
 | Key                   | Action                                            |
 | --------------------- | ------------------------------------------------- |
@@ -210,21 +213,12 @@ index.html?view=plan
 index.html?view=left&w=160&l=340&th=95&td=55
 ```
 
-| Parameter       | Meaning                                    | Unit |
-| --------------- | ------------------------------------------ | ---- |
-| `view`          | `iso`, `plan`, `entry`, `left`             | —    |
-| `w` / `l` / `h` | room width, length, height                 | cm   |
-| `th` / `td`     | worktop height, depth                      | cm   |
-| `sheet`         | `1` opens the build sheet                  | —    |
-| `preset`        | `standard`, `workshop`, `pantry` or `bike` | —    |
-
-A preset replaces the whole starting spec, so a link can open a finished layout
-rather than the hand-drawn plan; any dimension parameter still overrides it:
-
-```
-index.html?preset=workshop
-index.html?preset=bike&view=plan
-```
+| Parameter       | Meaning                        | Unit |
+| --------------- | ------------------------------ | ---- |
+| `view`          | `iso`, `plan`, `entry`, `left` | —    |
+| `w` / `l` / `h` | room width, length, height     | cm   |
+| `th` / `td`     | worktop height, depth          | cm   |
+| `sheet`         | `1` opens the build sheet      | —    |
 
 **Share link** (or `L`) copies a URL built from the view and dimensions on screen
 right now — not from the address bar, which is only rewritten on a debounce — and
@@ -303,20 +297,20 @@ src/
   app.ts                renderer, camera, controls, views, shortcuts, persistence
   styles.css            panel, labels, hint, palette, tour, responsive rules
   types.ts              Spec, Derived, ViewState, LabelSpec
-  config/               defaults + presets + slider limits, per-view camera definitions
+  config/               defaults + slider limits, per-view camera definitions
   core/                 store, math, seeded RNG, disposal, share URL
   model/                pure derive() + one builder per object
   model/takeoff.ts      cut list, board orders, assembly order
   model/packing.ts      nesting: pieces onto stock at a kerf, cheapest blank wins
-  render/               textures, materials, lighting, DOM labels
-  ui/panel.ts           panel bindings + verdict + spec table + preset picker
+  render/               textures, materials, room environment, lighting, DOM labels
+  ui/panel.ts           panel bindings + verdict + spec table
   ui/palette.ts         command palette + the pure rankActions() search
   ui/tour.ts            the four-step guided tour controller
-  ui/toast.ts           one polite toast, shared by save/reset/preset
+  ui/toast.ts           one polite toast, shared by save/reset
   ui/drawing.ts         scaled plan, elevation and board layouts as standalone SVG
   ui/sheet.ts           the printable A3 sheet overlay
 tests/
-  unit/                 Vitest: derive, presets, camera framing, palette search, store, RNG
+  unit/                 Vitest: derive, take-off, drawing, camera framing, palette, store, RNG
   e2e/                  Playwright: the built file over file://
 docs/                   architecture, decisions, model, roadmap, screenshots
 scripts/publish.mjs     copies dist/index.html to the repository root

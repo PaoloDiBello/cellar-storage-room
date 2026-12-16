@@ -1,12 +1,4 @@
-import {
-  DEFAULT_SPEC,
-  PRESET_LABELS,
-  PRESETS,
-  SPEC_LIMITS,
-  isPresetId,
-  presetFor,
-  type PresetId,
-} from '../config/defaults';
+import { DEFAULT_SPEC, SPEC_LIMITS } from '../config/defaults';
 import { cm } from '../core/math';
 import { buildChecks } from '../model/checks';
 import { derive } from '../model/derive';
@@ -27,8 +19,6 @@ export interface PanelCallbacks {
   onResetAll(): void;
   onSave(): void;
   onBuildSheet(): void;
-  /** Replace the measurements with one of the named starting points. */
-  onPreset(id: PresetId): void;
   /** Start or stop the guided tour. */
   onTour(): void;
   /** Copy the current share link; resolves false when the browser refused. */
@@ -82,7 +72,7 @@ const RESET_WINDOW_MS = 4000;
 const SHARE_LABEL = 'Share link';
 const SHARE_COPIED = 'Link copied';
 const SHARE_FAILED = 'Copy failed';
-const SHARE_FEEDBACK_MS = 1500;
+const SHARE_FEEDBACK_MS = 2200;
 const SHARE_TITLE = 'Copy a link to this view and these dimensions';
 const SHARE_FAILED_TITLE =
   'The browser blocked the clipboard — select the address bar and copy the link.';
@@ -256,25 +246,6 @@ export function createPanel(root: HTMLElement, callbacks: PanelCallbacks): Panel
     );
   }
 
-  /* -- presets --------------------------------------------------------- */
-  const presetSelect = required<HTMLSelectElement>(root, '#preset');
-
-  for (const id of Object.keys(PRESETS) as PresetId[]) {
-    const option = document.createElement('option');
-    option.value = id;
-    option.textContent = PRESET_LABELS[id];
-    presetSelect.append(option);
-  }
-  const customOption = document.createElement('option');
-  customOption.value = 'custom';
-  customOption.textContent = 'Custom';
-  customOption.disabled = true;
-  presetSelect.append(customOption);
-
-  presetSelect.addEventListener('change', () => {
-    if (isPresetId(presetSelect.value)) callbacks.onPreset(presetSelect.value);
-  });
-
   /* -- actions -------------------------------------------------------- */
   required<HTMLButtonElement>(root, '#reset').addEventListener('click', () =>
     callbacks.onResetView(),
@@ -372,8 +343,6 @@ export function createPanel(root: HTMLElement, callbacks: PanelCallbacks): Panel
     for (const toggle of toggleInputs) {
       toggle.input.checked = ui[toggle.key];
     }
-
-    presetSelect.value = presetFor(spec) ?? 'custom';
 
     for (const button of viewButtons) {
       const active = button.dataset.view === ui.view;

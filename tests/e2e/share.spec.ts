@@ -78,8 +78,14 @@ test.describe('share link', () => {
     });
 
     const share = page.locator('#share');
-    await expect(share).toHaveAttribute('data-state', 'copied');
-    await expect(share).toHaveText('Link copied');
+    /* The confirmation is transient, so read its state and label together
+       rather than racing the auto-revert between two assertions. */
+    await expect
+      .poll(async () => ({
+        state: await share.getAttribute('data-state'),
+        text: (await share.textContent())?.trim(),
+      }))
+      .toEqual({ state: 'copied', text: 'Link copied' });
 
     const copied = await readCopied(page);
     expect(copied).toBeTruthy();
