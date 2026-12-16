@@ -8,7 +8,41 @@ import { expect, test, type Page } from '@playwright/test';
  */
 const pageUrl = new URL('../../index.html', import.meta.url).href;
 
-type CopyWindow = Window & { __copied?: string };
+type CopyWindow = Window & {
+  __copied?: string;
+  __shareFeedback?: { state: string | null; text: string }[];
+};
+
+/**
+ * Record every state the Share button passes through. The confirmation is
+ * transient, and on a software renderer a poll can arrive after the revert
+ * even though the label was shown; the observer catches the pair as it lands.
+ */
+async function watchShareFeedback(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    const share = document.querySelector<HTMLButtonElement>('#share');
+    if (!share) throw new Error('share button is missing');
+    const seen: { state: string | null; text: string }[] = [];
+    (window as CopyWindow).__shareFeedback = seen;
+    const record = (): void => {
+      seen.push({
+        state: share.dataset.state ?? null,
+        text: (share.textContent ?? '').trim(),
+      });
+    };
+    new MutationObserver(record).observe(share, {
+      attributes: true,
+      childList: true,
+      characterData: true,
+      subtree: true,
+    });
+    record();
+  });
+}
+
+function shareFeedback(page: Page): Promise<{ state: string | null; text: string }[]> {
+  return page.evaluate(() => (window as CopyWindow).__shareFeedback ?? []);
+}
 
 function trackErrors(page: Page): string[] {
   const errors: string[] = [];
@@ -63,6 +97,7 @@ test.describe('share link', () => {
     await stubClipboard(page);
     await page.goto(pageUrl);
     await page.waitForFunction(() => Boolean(window.__cellar));
+    await watchShareFeedback(page);
 
     /* Change the width, switch view and click Share in one task: the address
        bar still holds the previous state, so the copy must be built fresh. */
@@ -78,14 +113,9 @@ test.describe('share link', () => {
     });
 
     const share = page.locator('#share');
-    /* The confirmation is transient, so read its state and label together
-       rather than racing the auto-revert between two assertions. */
     await expect
-      .poll(async () => ({
-        state: await share.getAttribute('data-state'),
-        text: (await share.textContent())?.trim(),
-      }))
-      .toEqual({ state: 'copied', text: 'Link copied' });
+      .poll(() => shareFeedback(page))
+      .toContainEqual({ state: 'copied', text: 'Link copied' });
 
     const copied = await readCopied(page);
     expect(copied).toBeTruthy();
@@ -109,10 +139,13 @@ test.describe('share link', () => {
     await stubLegacyCopy(page, true);
     await page.goto(pageUrl);
     await page.waitForFunction(() => Boolean(window.__cellar));
+    await watchShareFeedback(page);
 
     await page.locator('#share').click();
 
-    await expect(page.locator('#share')).toHaveAttribute('data-state', 'copied');
+    await expect
+      .poll(() => shareFeedback(page))
+      .toContainEqual({ state: 'copied', text: 'Link copied' });
     const copied = await readCopied(page);
     expect(copied).toBeTruthy();
     expect(new URL(copied ?? '').searchParams.get('view')).toBe('iso');
@@ -124,17 +157,14 @@ test.describe('share link', () => {
     await stubLegacyCopy(page, false);
     await page.goto(pageUrl);
     await page.waitForFunction(() => Boolean(window.__cellar));
+    await watchShareFeedback(page);
 
     const share = page.locator('#share');
     await share.click();
 
-    /* As with the copied state, read the transient state and label together. */
     await expect
-      .poll(async () => ({
-        state: await share.getAttribute('data-state'),
-        text: (await share.textContent())?.trim(),
-      }))
-      .toEqual({ state: 'failed', text: 'Copy failed' });
+      .poll(() => shareFeedback(page))
+      .toContainEqual({ state: 'failed', text: 'Copy failed' });
     await expect(share).toHaveAttribute('title', /address bar/);
 
     await expect(share).toHaveText('Share link');

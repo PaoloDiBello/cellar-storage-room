@@ -470,3 +470,35 @@ extra time building the environment and marble textures once at startup.
 `src/config/defaults.ts` no longer exports any preset data and `?preset=` links
 are ignored. The palette, tour, toasts and first-load motion remain as the
 showcase layer.
+
+---
+
+## ADR-024 — Render on demand instead of in a permanent loop
+
+**Context.** The renderer drove `renderer.setAnimationLoop(loop)`, redrawing
+every animation frame whether or not anything had changed. That is wasteful on
+a laptop GPU and fatal on software WebGL: a single frame of the heavier
+environment, shadows and textures costs hundreds of milliseconds, so the loop
+kept the main thread busy almost continuously. Playwright actions stalled for
+tens of seconds, and transient UI (the 2.2 s Share confirmation, the 4 s reset
+window, the 3 s toast) could expire before a poll ever reached the page.
+CI failed on a different flaky test each run even after cutting workers.
+
+**Decision.** Keep state and camera changes as the source of truth, and paint
+from a single scheduler in `app.ts`: `scheduleFrame()` coalesces requests into
+one `requestAnimationFrame`, and `drawFrame()` steps any tween, updates
+controls, renders, projects labels and increments a frame counter. Requests
+come from store changes, resizes, camera moves, `controls` `change` events
+(which OrbitControls emits during drag, wheel, pan and each damping step until
+inertia settles) and active tweens. Boot paints one synchronous frame before
+exposing the app. Removed the permanent loop; context loss cancels a pending
+frame and restore re-queues one.
+
+**Consequences.** An idle room draws nothing. Motion remains smooth because
+every damping step or tween queues the next frame, and tests can wait for a
+real rendered frame through `window.__cellar.frames()` rather than guessing
+with timeouts. Pixel output is unchanged, so the refreshed baselines stay
+valid. The e2e suite dropped from multi-minute timeouts to ~26 s locally, and
+Share tests observe transient feedback through a `MutationObserver` rather
+than racing the revert. CI keeps two workers and a 60 s per-test budget as a
+safety margin for the GitHub runner's slower software renderer.

@@ -33,20 +33,14 @@ for (const [key, name] of views) {
 
     await page.goto(pageUrl);
     await page.waitForFunction(() => Boolean(window.__cellar));
-    /* The first render lands asynchronously; the labels need a frame too. */
-    await page.waitForTimeout(600);
-
+    /* The first frame is painted before `__cellar` exists (on-demand
+       rendering); wait for the view switch's frame rather than a fixed delay. */
+    const before = await page.evaluate(() => window.__cellar?.frames() ?? 0);
     await page.keyboard.press(key);
-    await page.waitForTimeout(800);
+    await page.waitForFunction((count) => (window.__cellar?.frames() ?? 0) > count, before);
 
-    /*
-     * Playwright waits for two identical frames before capturing; a live render
-     * loop with damping never obliges, which times out on a software renderer.
-     * Stop the loop so the last frame is the only frame.
-     */
-    await page.evaluate(() => window.__cellar?.renderer.setAnimationLoop(null));
-    await page.waitForTimeout(150);
-
+    /* No loop keeps rendering, so the settled frame is the only frame and
+       Playwright's two-frame stability check passes immediately. */
     await expect(page).toHaveScreenshot(`${name}.png`, { timeout: 15_000 });
   });
 }

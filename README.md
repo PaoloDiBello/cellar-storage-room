@@ -59,6 +59,9 @@ would invent:
   itself in the panel instead of quietly moving the plan.
 - **Four framed views** — dollhouse, plan, eye-level entrance and a wall
   elevation — plus PNG export, shareable URLs and keyboard control.
+- **Renders on demand.** A frame is drawn only for a camera change, a view or
+  dimension edit, or a resize. Orbit inertia and camera tweens schedule their
+  own frames until they settle, and an idle room costs no GPU or main thread.
 - **A command palette that teaches the app.** `Ctrl/⌘ K` (or `/`, or the
   Commands button) lists every action in one searchable list: views, toggles,
   deliverables, camera and reset. Typing "pdf" finds the build sheet.

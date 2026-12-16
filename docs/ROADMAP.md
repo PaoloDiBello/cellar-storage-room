@@ -6,17 +6,17 @@ Each item has an entry condition so it does not become decoration.
 
 ## P0 — foundation (shipped in 2.0)
 
-| Item                                            | Acceptance                                                                   |
-| ----------------------------------------------- | ---------------------------------------------------------------------------- |
-| Git repository + `.gitignore` + `.editorconfig` | `git status` clean after a build                                             |
-| TypeScript strict, modular `src/`               | `npm run typecheck` passes; no module-level mutable scene state              |
-| Pure `derive(spec)` + unit tests                | `npm test` covers walkway, knee space, door pier, shelf filtering            |
-| Vite 8 + single-file build                      | `npm run build` writes a self-contained root `index.html`                    |
-| Deterministic textures                          | Two consecutive loads produce identical pixels                               |
-| three.js 0.187 migration                        | No deprecated APIs (`PCFShadowMap`, `setAnimationLoop`, current addon paths) |
-| ESLint 10 + Prettier                            | `npm run lint` and `npm run format:check` pass                               |
-| Playwright over `file://`                       | `npm run test:e2e` opens the built file and switches views                   |
-| Docs                                            | `docs/` explains strategy, architecture, decisions, model                    |
+| Item                                            | Acceptance                                                        |
+| ----------------------------------------------- | ----------------------------------------------------------------- |
+| Git repository + `.gitignore` + `.editorconfig` | `git status` clean after a build                                  |
+| TypeScript strict, modular `src/`               | `npm run typecheck` passes; no module-level mutable scene state   |
+| Pure `derive(spec)` + unit tests                | `npm test` covers walkway, knee space, door pier, shelf filtering |
+| Vite 8 + single-file build                      | `npm run build` writes a self-contained root `index.html`         |
+| Deterministic textures                          | Two consecutive loads produce identical pixels                    |
+| three.js 0.187 migration                        | No deprecated APIs (`PCFShadowMap`, current addon paths)          |
+| ESLint 10 + Prettier                            | `npm run lint` and `npm run format:check` pass                    |
+| Playwright over `file://`                       | `npm run test:e2e` opens the built file and switches views        |
+| Docs                                            | `docs/` explains strategy, architecture, decisions, model         |
 
 ## P1 — product polish (shipped in 2.0)
 
@@ -27,7 +27,7 @@ Each item has an entry condition so it does not become decoration.
 | Keyboard shortcuts                              | `1–4` views, `D/I/C/E` toggles, `R` reset, `S` save                |
 | `prefers-reduced-motion`                        | Camera changes become instant cuts                                 |
 | WebGL2 failure message                          | Readable fallback instead of a black canvas                        |
-| Mobile panel                                    | Full-width panel capped at 52% height below 720 px                 |
+| Mobile panel                                    | Full-width panel capped at 58% height below 720 px                 |
 | Opt-in visual captures                          | `VISUAL=1 npm run test:e2e` writes per-view PNGs to `test-results` |
 
 Remaining polish: promote those captures to committed baselines once the layout
@@ -93,6 +93,14 @@ is signed off.
   fallback over `file://` and an honest failure state; the dimension sliders
   gained filled tracks, larger thumbs and press feedback, and clicking the
   build sheet's backdrop now closes it.
+- **On-demand rendering** — an idle room draws no frames. A single
+  `requestAnimationFrame` is queued per state change, resize, orbit drag or
+  camera tween; `OrbitControls` inertia re-queues itself through `change` until
+  it settles. On software WebGL a permanent 60 Hz loop starved the main thread,
+  so clicks, tests and the share toast all raced against multi-second frames;
+  drawing only when something changes keeps the page responsive and the
+  transient UI (share confirmation, reset window, toasts) observable, and saves
+  battery on a real GPU. CI still runs two Playwright workers on the runner.
 - **Touch, keyboard and presentation polish** — 36 px minimum button heights
   and larger toggle hit areas, a focusable canvas with a visible focus ring and
   double-click reset, a panel collapse that is remembered across reloads, a

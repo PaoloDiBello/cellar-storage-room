@@ -179,6 +179,18 @@ export function createApp({
   let tween: CameraTween | null = null;
   let animateNextView = true;
 
+  /* Rendering is on demand: a frame is drawn for a change, never in a
+     permanent loop. On software WebGL a 60 Hz loop blocks the main thread
+     for most of every second; idle rooms should cost nothing. */
+  let frame: number | undefined;
+  let renderCount = 0;
+  let contextLost = false;
+
+  function scheduleFrame(): void {
+    if (frame !== undefined || contextLost) return;
+    frame = window.requestAnimationFrame(drawFrame);
+  }
+
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const scratchPosition = new THREE.Vector3();
   const scratchTarget = new THREE.Vector3();
@@ -205,6 +217,7 @@ export function createApp({
     camera.fov = pose.fov;
     camera.updateProjectionMatrix();
     controls.update();
+    scheduleFrame();
   }
 
   function moveTo(pose: CameraPose, animate: boolean, duration = 620): void {
@@ -222,6 +235,7 @@ export function createApp({
       start: performance.now(),
       duration,
     };
+    scheduleFrame();
   }
 
   function stepTween(now: number): void {
@@ -632,6 +646,7 @@ export function createApp({
 
     panel.sync(state);
     persist(state);
+    scheduleFrame();
   }
 
   const unsubscribe = store.subscribe(handleChange);
@@ -646,6 +661,7 @@ export function createApp({
     camera.updateProjectionMatrix();
     const view = store.get().ui.view;
     if (view === 'plan' || view === 'left') moveTo(poseFor(view, store.get().spec), false);
+    scheduleFrame();
   }
 
   const resizeObserver = new ResizeObserver(resize);
@@ -751,7 +767,11 @@ export function createApp({
   window.addEventListener('keydown', onKeyDown);
 
   /* -- render loop ---------------------------------------------------- */
-  function loop(now: number): void {
+  /* A frame runs only when asked for: drag, damping, a tween, a state or
+     size change. `controls` emits `change` while inertia is still moving,
+     which queues the next frame until it settles. */
+  function drawFrame(now: number): void {
+    frame = undefined;
     stepTween(now);
     controls.update();
     renderer.render(scene, camera);
@@ -760,16 +780,25 @@ export function createApp({
     if (width > 0 && height > 0) {
       labelLayer.update(camera, width, height, store.get().ui.view);
     }
+    renderCount += 1;
+    if (tween) scheduleFrame();
   }
+
+  controls.addEventListener('change', scheduleFrame);
 
   function onContextLost(event: Event): void {
     event.preventDefault();
-    renderer.setAnimationLoop(null);
+    contextLost = true;
+    if (frame !== undefined) {
+      window.cancelAnimationFrame(frame);
+      frame = undefined;
+    }
   }
 
   function onContextRestored(): void {
+    contextLost = false;
     rebuild(store.get());
-    renderer.setAnimationLoop(loop);
+    scheduleFrame();
   }
 
   /* Double-clicking the room is the gesture twin of the R key. */
@@ -809,7 +838,8 @@ export function createApp({
     moveTo(openingPose, true, 900);
   }
   panel.sync(initial);
-  renderer.setAnimationLoop(loop);
+  /* Paint once synchronously so the first frame never waits on a callback. */
+  drawFrame(performance.now());
 
   /* ?sheet=1 is the shareable, print-ready view of the same model. */
   if (new URLSearchParams(location.search).get('sheet') === '1') {
@@ -838,7 +868,9 @@ export function createApp({
       canvas.removeEventListener('dblclick', onCanvasDblClick);
       canvas.removeEventListener('pointerdown', onCanvasPointerDown);
       if (urlTimer !== undefined) window.clearTimeout(urlTimer);
-      renderer.setAnimationLoop(null);
+      if (frame !== undefined) window.cancelAnimationFrame(frame);
+      frame = undefined;
+      controls.removeEventListener('change', scheduleFrame);
       if (parts) {
         scene.remove(parts.root);
         disposeGeometries(parts.root);
@@ -864,6 +896,7 @@ export function createApp({
     tour,
     palette,
     parts: () => parts,
+    frames: () => renderCount,
   };
 
   return app;
@@ -881,6 +914,7 @@ declare global {
       tour: Tour;
       palette: Palette;
       parts: () => SceneParts | null;
+      frames: () => number;
     };
   }
 }

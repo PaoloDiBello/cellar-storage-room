@@ -21,47 +21,47 @@ re-applies visibility. No module owns a mutable singleton.
 
 ## 2. Module map
 
-| Path                        | Responsibility                                                                                         |
-| --------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `src/index.html`            | Vite entry: canvas, labels host, panel markup, WebGL fallback                                          |
-| `src/main.ts`               | Boot, WebGL2 capability check, mount `App`, surface fatal errors                                       |
-| `src/app.ts`                | Renderer, scene, camera, controls, animation loop, view switching, export, shortcuts, URL/localStorage |
-| `src/types.ts`              | `Spec`, `Derived`, `ViewId`, `ViewState`, `LabelSpec`                                                  |
-| `src/config/defaults.ts`    | `DEFAULT_SPEC`, slider limits, storage key, `sanitizeUi`                                               |
-| `src/config/views.ts`       | Per-view visibility + camera descriptors                                                               |
-| `src/core/store.ts`         | ~40-line typed observable store                                                                        |
-| `src/core/share.ts`         | Pure URL builder for the view + dimensions behind the share link and address bar                       |
-| `src/core/math.ts`          | `clamp`, `cm`, `fitDistance`, `easeInOutCubic`                                                         |
-| `src/core/rng.ts`           | Seeded `mulberry32` + helpers                                                                          |
-| `src/core/dispose.ts`       | Recursive geometry disposal (materials/textures are owned by the app)                                  |
-| `src/model/derive.ts`       | **Pure** `derive(spec): Derived` — every number the builders use                                       |
-| `src/model/shell.ts`        | Floor, skirting, walls, entrance opening, corridor panels, stepped ceiling bands, wall boxing, spots   |
-| `src/model/door.ts`         | Frame, leaf, panels, lever, hinges                                                                     |
-| `src/model/worktop.ts`      | Mitred L top, jointing strip, chrome legs with black feet                                              |
-| `src/model/shelves.ts`      | Two left-wall shelves (the top one wrapping onto the back wall), on white diagonal brackets            |
-| `src/model/socket.ts`       | Double socket on the back wall                                                                         |
-| `src/model/ladder.ts`       | The ladder, leaning on the blank right wall                                                            |
-| `src/model/contents.ts`     | Trug, crate, clear storage tubs, carton, tarpaulin, hose, cable reel                                   |
-| `src/model/dimensions.ts`   | Dimension lines + label descriptors                                                                    |
-| `src/model/build.ts`        | Assembles all parts into `root` and returns named handles                                              |
-| `src/model/takeoff.ts`      | Millimetre cut list, board orders, assembly order, site notes                                          |
-| `src/model/packing.ts`      | Nesting: pieces onto stock at a kerf, cheapest blank that holds them, real offcut                      |
-| `src/render/textures.ts`    | Seeded canvas textures (studded floor, socket, marble laminate, wall, leg label, contact decals)       |
-| `src/render/environment.ts` | Procedural room equirect prefiltered with PMREM, used as `scene.environment`                           |
-| `src/render/materials.ts`   | PBR material library + crate cache                                                                     |
-| `src/render/lighting.ts`    | Hemisphere + key + three ceiling points                                                                |
-| `src/render/labels.ts`      | Projects `LabelSpec`s to DOM each frame                                                                |
-| `src/ui/panel.ts`           | Binds controls, renders the spec table and verdict                                                     |
-| `src/ui/palette.ts`         | Command palette: pure `rankActions()` search plus focus, selection and rendering                       |
-| `src/ui/tour.ts`            | Guided tour: four framed views, captions, auto-advance, stop on Esc/button/pointer                     |
-| `src/ui/toast.ts`           | One polite status toast, shared by save and reset                                                      |
-| `src/ui/clipboard.ts`       | Clipboard API with a selection fallback for `file://`, reporting success honestly                      |
-| `src/ui/drawing.ts`         | Scaled plan, elevation and board cutting layouts as standalone SVG, one user unit per millimetre       |
-| `src/ui/sheet.ts`           | Printable A3 sheet overlay: render, fit to viewport, focus trap, print                                 |
-| `src/styles.css`            | Panel, labels, hint, brand, palette, toast, tour, responsive and motion rules                          |
-| `scripts/publish.mjs`       | Copies `dist/index.html` to the root deliverable and checks it is self-contained                       |
-| `tests/unit/**`             | Vitest specs for `derive`, take-off, drawing scales, palette search, camera framing, store             |
-| `tests/e2e/**`              | Playwright specs against the built file over `file://`                                                 |
+| Path                        | Responsibility                                                                                                    |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `src/index.html`            | Vite entry: canvas, labels host, panel markup, WebGL fallback                                                     |
+| `src/main.ts`               | Boot, WebGL2 capability check, mount `App`, surface fatal errors                                                  |
+| `src/app.ts`                | Renderer, scene, camera, controls, on-demand frame scheduler, view switching, export, shortcuts, URL/localStorage |
+| `src/types.ts`              | `Spec`, `Derived`, `ViewId`, `ViewState`, `LabelSpec`                                                             |
+| `src/config/defaults.ts`    | `DEFAULT_SPEC`, slider limits, storage key, `sanitizeUi`                                                          |
+| `src/config/views.ts`       | Per-view visibility + camera descriptors                                                                          |
+| `src/core/store.ts`         | ~40-line typed observable store                                                                                   |
+| `src/core/share.ts`         | Pure URL builder for the view + dimensions behind the share link and address bar                                  |
+| `src/core/math.ts`          | `clamp`, `cm`, `fitDistance`, `easeInOutCubic`                                                                    |
+| `src/core/rng.ts`           | Seeded `mulberry32` + helpers                                                                                     |
+| `src/core/dispose.ts`       | Recursive geometry disposal (materials/textures are owned by the app)                                             |
+| `src/model/derive.ts`       | **Pure** `derive(spec): Derived` — every number the builders use                                                  |
+| `src/model/shell.ts`        | Floor, skirting, walls, entrance opening, corridor panels, stepped ceiling bands, wall boxing, spots              |
+| `src/model/door.ts`         | Frame, leaf, panels, lever, hinges                                                                                |
+| `src/model/worktop.ts`      | Mitred L top, jointing strip, chrome legs with black feet                                                         |
+| `src/model/shelves.ts`      | Two left-wall shelves (the top one wrapping onto the back wall), on white diagonal brackets                       |
+| `src/model/socket.ts`       | Double socket on the back wall                                                                                    |
+| `src/model/ladder.ts`       | The ladder, leaning on the blank right wall                                                                       |
+| `src/model/contents.ts`     | Trug, crate, clear storage tubs, carton, tarpaulin, hose, cable reel                                              |
+| `src/model/dimensions.ts`   | Dimension lines + label descriptors                                                                               |
+| `src/model/build.ts`        | Assembles all parts into `root` and returns named handles                                                         |
+| `src/model/takeoff.ts`      | Millimetre cut list, board orders, assembly order, site notes                                                     |
+| `src/model/packing.ts`      | Nesting: pieces onto stock at a kerf, cheapest blank that holds them, real offcut                                 |
+| `src/render/textures.ts`    | Seeded canvas textures (studded floor, socket, marble laminate, wall, leg label, contact decals)                  |
+| `src/render/environment.ts` | Procedural room equirect prefiltered with PMREM, used as `scene.environment`                                      |
+| `src/render/materials.ts`   | PBR material library + crate cache                                                                                |
+| `src/render/lighting.ts`    | Hemisphere + key + three ceiling points                                                                           |
+| `src/render/labels.ts`      | Projects `LabelSpec`s to DOM when a frame is drawn                                                                |
+| `src/ui/panel.ts`           | Binds controls, renders the spec table and verdict                                                                |
+| `src/ui/palette.ts`         | Command palette: pure `rankActions()` search plus focus, selection and rendering                                  |
+| `src/ui/tour.ts`            | Guided tour: four framed views, captions, auto-advance, stop on Esc/button/pointer                                |
+| `src/ui/toast.ts`           | One polite status toast, shared by save and reset                                                                 |
+| `src/ui/clipboard.ts`       | Clipboard API with a selection fallback for `file://`, reporting success honestly                                 |
+| `src/ui/drawing.ts`         | Scaled plan, elevation and board cutting layouts as standalone SVG, one user unit per millimetre                  |
+| `src/ui/sheet.ts`           | Printable A3 sheet overlay: render, fit to viewport, focus trap, print                                            |
+| `src/styles.css`            | Panel, labels, hint, brand, palette, toast, tour, responsive and motion rules                                     |
+| `scripts/publish.mjs`       | Copies `dist/index.html` to the root deliverable and checks it is self-contained                                  |
+| `tests/unit/**`             | Vitest specs for `derive`, take-off, drawing scales, palette search, camera framing, store                        |
+| `tests/e2e/**`              | Playwright specs against the built file over `file://`                                                            |
 
 The entrance view is the only one that stands outside the room, so `app.ts`
 shows the corridor panels (two wall extensions either side of the doorway) for
@@ -69,6 +69,13 @@ that view alone; every other view hides them.
 
 Builders take `(ctx)` and return `THREE.Object3D`; they never read the store or
 the camera. `build.ts` is the only place that knows the whole graph.
+
+Rendering is on demand (`app.ts`). A state change, resize, `controls` change or
+camera tween calls `scheduleFrame()`, which queues one `requestAnimationFrame`
+and draws a single frame. `OrbitControls` emits `change` while damping inertia
+moves the camera, and a tween re-queues itself until it finishes, so motion
+stays smooth without a permanent loop. The renderer never runs at 60 Hz on an
+idle room, which also keeps the main thread free on software WebGL.
 
 ## 3. Coordinate system (read this before editing geometry)
 
@@ -182,5 +189,5 @@ opt-in screenshots to committed baselines.
 - Context lost → renderer restores on `webglcontextrestored`; the scene is
   rebuilt once.
 - Corrupt `localStorage` / URL params → sanitised through `clampSpec`.
-- Hidden tab → `setAnimationLoop` pauses automatically.
+- An idle room draws no frames; a hidden tab queues no callbacks at all.
 - Reduced motion → camera cuts instead of tweening.
