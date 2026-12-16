@@ -11,7 +11,11 @@ export default defineConfig({
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
   reporter: [['list']],
-  timeout: 30_000,
+  /* Software WebGL on a 2-core CI runner cannot boot eight pages at once: the
+     heavier environment and marble textures finish after the 30 s test budget.
+     Two workers and a longer budget keep the suite honest without starving it. */
+  workers: process.env.CI ? 2 : undefined,
+  timeout: process.env.CI ? 60_000 : 30_000,
   expect: {
     timeout: 5_000,
     /*

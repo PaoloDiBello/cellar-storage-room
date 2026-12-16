@@ -128,8 +128,13 @@ test.describe('share link', () => {
     const share = page.locator('#share');
     await share.click();
 
-    await expect(share).toHaveAttribute('data-state', 'failed');
-    await expect(share).toHaveText('Copy failed');
+    /* As with the copied state, read the transient state and label together. */
+    await expect
+      .poll(async () => ({
+        state: await share.getAttribute('data-state'),
+        text: (await share.textContent())?.trim(),
+      }))
+      .toEqual({ state: 'failed', text: 'Copy failed' });
     await expect(share).toHaveAttribute('title', /address bar/);
 
     await expect(share).toHaveText('Share link');

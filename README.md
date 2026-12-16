@@ -398,6 +398,10 @@ baselines with the workflow token, and the next push compares against them.
 Documentation-only and UI-only changes that leave the four views untouched do
 not need it.
 
+Because CI's software renderer is slower than a desktop GPU, the workflow runs
+two Playwright workers with a 60-second per-test budget instead of eight
+workers; the same 21 tests and four visual comparisons run either way.
+
 ## Documentation
 
 | Document                                       | Contents                                           |
