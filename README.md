@@ -15,6 +15,20 @@ deploy.
 Built with three.js, TypeScript (strict) and Vite, and shipped as one
 self-contained HTML file that opens offline by double-click.
 
+## Contents
+
+- [A real room, not a demo](#a-real-room-not-a-demo)
+- [What it does](#what-it-does)
+- [The showcase layer](#the-showcase-layer)
+- [Quick start](#quick-start)
+- [The idea](#the-idea)
+- [Using the view](#using-the-view)
+- [Build sheet](#build-sheet)
+- [Stack](#stack)
+- [Project layout](#project-layout)
+- [Commands](#commands)
+- [Documentation](#documentation)
+
 ## A real room, not a demo
 
 The room exists: a cellar store 1.50 × 3.30 × 2.20 m, fitted with an L-shaped
@@ -48,14 +62,20 @@ would invent:
 - **A command palette that teaches the app.** `Ctrl/⌘ K` (or `/`, or the
   Commands button) lists every action in one searchable list: views, toggles,
   deliverables, camera and reset. Typing "pdf" finds the build sheet.
-- **Materials built from the photographs.** The room is lit by a prefiltered
-  environment made from its own ceiling, walls and floor, so the chrome legs and
-  lever reflect, the laminate has a polished sheen, and the marble carries
-  cloudy grey islands edged with broken fracture seams. Contact shading under the shelves,
-  the worktop and the joint strip keeps every board seated rather than floating.
-- **A guided tour.** `T` (or the play button) walks the four framed views with a
-  caption each, hides the panel and hint, and stops on `Esc`, the Stop button or
-  a drag of the model.
+- **A guided tour and first-load motion.** `T` plays the four framed views with
+  a caption each; on load the camera settles into frame and the panel rises in.
+  Both respect `prefers-reduced-motion`.
+- **A complete control surface.** Shareable URLs and a one-click Share link,
+  PNG export, a fullscreen button, a collapsible panel remembered across
+  reloads, a two-click reset to defaults, and polite toast confirmations.
+- **Materials built from the photographs.** The room is lit by a PMREM-filtered
+  environment rendered from its own ceiling, walls and floor, so the chrome
+  legs, satin lever and brass screws reflect, the laminate has a polished sheen,
+  and the marble carries cloudy grey islands edged with broken fracture seams.
+  Procedural textures add a 30 mm studded rubber floor, a faint roller finish on
+  the walls, printed paper leg labels and contact shading under the shelves, the
+  worktop and the joint strip so every board sits against the wall instead of
+  floating. Neutral tone mapping and soft shadows keep the white room white.
 - **A build sheet, not just a picture.** `B` (or `?sheet=1`) opens an A3 sheet
   generated from the same numbers: a plan at 1:30, a 1:20 elevation, every board
   drawn to scale with its pieces marked, a millimetre cut list nested onto
@@ -75,6 +95,24 @@ The palette is the whole app in one searchable list — views, toggles,
 deliverables, camera and reset — and the tour is the same four framed views with
 a caption each, on a timer. Both hide the chrome so the room is the only thing
 on screen.
+
+- **Command palette.** `Ctrl/⌘ K`, `/`, `?` or the Commands button opens the
+  list. Search matches labels and keywords; multi-word queries require every
+  token, and actions whose label starts with the query rank first. Arrow keys,
+  Home and End move the selection, Enter runs it, and Esc or the backdrop closes
+  it. Labels follow live state — "Hide the dimensions" while dimensions are on —
+  so a command always reads as the thing it is about to do.
+- **Guided tour.** `T` or the play button in the panel head plays four
+  captioned stops, one per framed view. It fades the panel, hint and brand
+  through CSS, advances on a timer, and stops on Esc, the Stop button, the last
+  step or any pointer press on the model — taking the camera by hand is a vote
+  against being driven.
+- **Feedback and first-run feel.** Save PNG and Reset to the defaults confirm
+  with a short polite toast; Share link reports `Link copied` or `Copy failed`
+  on the button itself; resetting to defaults needs two clicks inside four
+  seconds so a stray tap cannot discard measurements. On first load the camera
+  opens slightly wide and settles into the framed view while the panel rises
+  in, and all of it becomes an instant cut under `prefers-reduced-motion`.
 
 ![The command palette open over the 3D view](docs/screenshots/palette.jpg)
 
@@ -174,6 +212,21 @@ paint has a direction, and soft contact decals seat the shelves and top against
 the wall.
 
 ## Using the view
+
+The interface is one dark control panel on the left, a brand bar with a source
+link and Commands trigger at the top right, and a small keyboard hint in the
+bottom corner. The panel reads from orientation to action:
+the four-view switcher and the five-clearance verdict first, then the five
+dimension sliders with numeric inputs, the four display toggles, a collapsible
+design-details table and the action row — Build sheet, Reset view, Save PNG and
+Share link. Its head carries Play tour, Fullscreen and Collapse buttons; below
+720 px the panel spans the screen width at the top and is capped at 58% of the
+viewport height, leaving the model usable above it. Everything is keyboard
+reachable with visible focus rings, and the canvas itself is focusable.
+
+The 3D view is a lit, interactive room — drag to orbit, scroll to zoom,
+right-drag to pan, double-click to reset the camera. The three other views are
+still the same live model, framed for a purpose:
 
 | Button        | Shows                                                                              |
 | ------------- | ---------------------------------------------------------------------------------- |
@@ -283,7 +336,7 @@ three shelf pieces (two left runs and the top back run).
 
 The deliverable is generated: `vite build` emits `dist/index.html`,
 `scripts/publish.mjs` copies it to the repository root and refuses to ship a
-file that still references an external asset. The root `index.html` is ~691 kB
+file that still references an external asset. The root `index.html` is ~696 kB
 including three.js, the CSS and every canvas-drawn texture (no image files, no
 fonts, no network). Never edit it by hand — edit `src/` and rebuild.
 
@@ -306,13 +359,15 @@ src/
   ui/panel.ts           panel bindings + verdict + spec table
   ui/palette.ts         command palette + the pure rankActions() search
   ui/tour.ts            the four-step guided tour controller
-  ui/toast.ts           one polite toast, shared by save/reset
+  ui/toast.ts           one polite toast, shared by save and reset
+  ui/clipboard.ts       clipboard API with a legacy execCommand fallback
   ui/drawing.ts         scaled plan, elevation and board layouts as standalone SVG
   ui/sheet.ts           the printable A3 sheet overlay
 tests/
   unit/                 Vitest: derive, take-off, drawing, camera framing, palette, store, RNG
   e2e/                  Playwright: the built file over file://
 docs/                   architecture, decisions, model, roadmap, screenshots
+.github/workflows/      CI gate + manual Visual baselines capture
 scripts/publish.mjs     copies dist/index.html to the repository root
 scripts/screenshots.mjs regenerates docs/screenshots from the built file
 ```
@@ -332,9 +387,16 @@ CI runs `format:check`, `build`, `check` and `test:e2e` on every push to `main`
 (`.github/workflows/ci.yml`), so the file Pages serves is the file the artefact
 suite just opened. Among those e2e tests are four snapshot comparisons against
 baselines rendered **on the runner** — they skip on any machine that has no
-baseline for its platform, so a laptop GPU can never fail the gate, and
-`visual.yml` regenerates them on demand. When one fails, the job uploads the
-expected, actual and diff images as the `visual-diff` artifact.
+baseline for its platform, so a laptop GPU can never fail the gate. When a
+comparison fails, the job uploads the expected, actual and diff images as the
+`visual-diff` artifact.
+
+Renderer or lighting changes alter those pixels, so after any such change
+dispatch **Visual baselines** (`gh workflow run visual.yml` or Actions → Run
+workflow): it re-renders the four views on `ubuntu-latest`, commits the refreshed
+baselines with the workflow token, and the next push compares against them.
+Documentation-only and UI-only changes that leave the four views untouched do
+not need it.
 
 ## Documentation
 
